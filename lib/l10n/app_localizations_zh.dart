@@ -253,6 +253,55 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dayStatusBeforeCreation => '習慣建立之前';
+
+  @override
+  String get backupSection => '備份';
+
+  @override
+  String get exportBackup => '匯出備份';
+
+  @override
+  String get importBackup => '匯入備份';
+
+  @override
+  String get backupFooter => '匯出會把所有習慣、打卡紀錄與設定存成 JSON 檔案。匯入會以備份內容取代目前的全部資料。';
+
+  @override
+  String get importConfirmTitle => '取代全部資料？';
+
+  @override
+  String importConfirmMessage(String date, int habitCount, int checkInCount) {
+    return '這份備份匯出於 $date，包含 $habitCount 個習慣與 $checkInCount 筆打卡紀錄。\n\n匯入後，目前的習慣、打卡紀錄與設定都會被永久取代，無法復原。';
+  }
+
+  @override
+  String get importReplaceAction => '取代';
+
+  @override
+  String get importSuccessTitle => '備份已還原';
+
+  @override
+  String get importSuccessMessage => '習慣、打卡紀錄與設定已還原為備份內容。';
+
+  @override
+  String get backupFailedTitle => '發生問題';
+
+  @override
+  String get exportFailedMessage => '無法建立或分享備份檔案。';
+
+  @override
+  String get importInvalidMessage => '這個檔案不是有效的 Habit Tracker 備份，目前的資料未被更動。';
+
+  @override
+  String importUnsupportedVersionMessage(int version) {
+    return '這份備份的格式版本為 $version，目前的 App 版本不支援。目前的資料未被更動。';
+  }
+
+  @override
+  String get importUnreadableMessage => '無法讀取所選檔案，目前的資料未被更動。';
+
+  @override
+  String get importFailedMessage => '無法匯入這份備份，目前的資料未被更動。';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -503,4 +552,53 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get dayStatusBeforeCreation => '習慣建立之前';
+
+  @override
+  String get backupSection => '備份';
+
+  @override
+  String get exportBackup => '匯出備份';
+
+  @override
+  String get importBackup => '匯入備份';
+
+  @override
+  String get backupFooter => '匯出會把所有習慣、打卡紀錄與設定存成 JSON 檔案。匯入會以備份內容取代目前的全部資料。';
+
+  @override
+  String get importConfirmTitle => '取代全部資料？';
+
+  @override
+  String importConfirmMessage(String date, int habitCount, int checkInCount) {
+    return '這份備份匯出於 $date，包含 $habitCount 個習慣與 $checkInCount 筆打卡紀錄。\n\n匯入後，目前的習慣、打卡紀錄與設定都會被永久取代，無法復原。';
+  }
+
+  @override
+  String get importReplaceAction => '取代';
+
+  @override
+  String get importSuccessTitle => '備份已還原';
+
+  @override
+  String get importSuccessMessage => '習慣、打卡紀錄與設定已還原為備份內容。';
+
+  @override
+  String get backupFailedTitle => '發生問題';
+
+  @override
+  String get exportFailedMessage => '無法建立或分享備份檔案。';
+
+  @override
+  String get importInvalidMessage => '這個檔案不是有效的 Habit Tracker 備份，目前的資料未被更動。';
+
+  @override
+  String importUnsupportedVersionMessage(int version) {
+    return '這份備份的格式版本為 $version，目前的 App 版本不支援。目前的資料未被更動。';
+  }
+
+  @override
+  String get importUnreadableMessage => '無法讀取所選檔案，目前的資料未被更動。';
+
+  @override
+  String get importFailedMessage => '無法匯入這份備份，目前的資料未被更動。';
 }

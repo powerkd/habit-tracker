@@ -255,4 +255,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dayStatusBeforeCreation => 'Before this habit started';
+
+  @override
+  String get backupSection => 'Backup';
+
+  @override
+  String get exportBackup => 'Export backup';
+
+  @override
+  String get importBackup => 'Import backup';
+
+  @override
+  String get backupFooter =>
+      'Export saves all habits, check-ins, and settings as a JSON file. Importing replaces all current data with the backup.';
+
+  @override
+  String get importConfirmTitle => 'Replace all data?';
+
+  @override
+  String importConfirmMessage(String date, int habitCount, int checkInCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      habitCount,
+      locale: localeName,
+      other: '$habitCount habits',
+      one: '1 habit',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      checkInCount,
+      locale: localeName,
+      other: '$checkInCount check-in records',
+      one: '1 check-in record',
+    );
+    return 'This backup was exported on $date and contains $_temp0 and $_temp1.\n\nImporting will permanently replace all current habits, check-ins, and settings. This cannot be undone.';
+  }
+
+  @override
+  String get importReplaceAction => 'Replace';
+
+  @override
+  String get importSuccessTitle => 'Backup restored';
+
+  @override
+  String get importSuccessMessage =>
+      'Your habits, check-ins, and settings now match the backup.';
+
+  @override
+  String get backupFailedTitle => 'Something went wrong';
+
+  @override
+  String get exportFailedMessage =>
+      'The backup file could not be created or shared.';
+
+  @override
+  String get importInvalidMessage =>
+      'This file is not a valid Habit Tracker backup. Your current data was not changed.';
+
+  @override
+  String importUnsupportedVersionMessage(int version) {
+    return 'This backup uses format version $version, which this version of the app does not support. Your current data was not changed.';
+  }
+
+  @override
+  String get importUnreadableMessage =>
+      'The selected file could not be read. Your current data was not changed.';
+
+  @override
+  String get importFailedMessage =>
+      'The backup could not be imported. Your current data was not changed.';
 }

@@ -103,3 +103,14 @@
 - 完成率定義：完成排程天數 ÷ 應計排程天數（建立日起算，排程以目前排程回溯計算）；分母含今天之前的排程天，加「今天已完成」時才含今天——今天未完成不先扣分；無可計天數顯示「—」。完成判定用 check-in 的 targetSnapshot
 - 月曆：週一為週首，可往前翻月、不可超過當月；狀態分完成（習慣色填滿）、進行中（色淡底＋外框）、未完成（次要色）、休息／未來／建立前（更淡）、今天外圈、選取日粗外圈；點日期顯示唯讀日詳情（日期·狀態·次數/目標），不做補打卡
 - 通知 deep-link：點提醒通知切到習慣 tab 並開啟該習慣詳情頁（含冷啟動 payload）
+- 本機驗證：flutter analyze 無問題、83 個測試全過（新增統計邏輯、日曆格線、詳情頁 widget 測試）；已 push（commit f04b54e，120 個文字檔），CI run 49230938244 三個 job 全數成功（Analyze & test 2m 9s、Android 3m 56s、iOS 3m 15s，僅 warning annotations）
+- 下一步：備份還原 UI（第一版功能最後一塊）
+
+## 備份還原 UI（2026-12-14）
+- 作者選擇接著做備份還原 UI，第一版功能最後一塊。套件：share_plus 13.3.1（匯出分享）+ file_picker 13.6.3（匯入挑檔）；平台差異隔離在 core/backup 的 BackupFileGateway 介面後面（share sheet／file picker），application 層 BackupController 協調，測試用 fake
+- 設定頁新增「備份」section（匯出備份／匯入備份＋footer 說明整包取代）。匯出：JSON v1 寫入暫存檔 habit-tracker-backup-YYYYMMDD-HHmm.json，經系統 share sheet 存到檔案／雲端或傳送（iPad 帶 sharePositionOrigin 錨點）；空資料也可匯出；取消分享不報錯
+- 匯入兩段式：先挑 .json 檔並完整驗證（codec 型別化錯誤：格式錯誤 vs 不支援版本，帶版本號），不碰現有資料；確認對話框顯示匯出日期、習慣數、打卡紀錄數與整包取代警告，取消＝無變更，確認＝transaction 整包取代
+- 還原後刷新：外觀設定（主題／主題色）即時套用、已不存在習慣的提醒取消、還原習慣的提醒重新排程；刷新失敗不推翻已完成的還原（重開 App／resume 會再同步）
+- 錯誤處理：格式錯誤、不支援版本、檔案讀不到、匯入失敗各有雙語訊息，皆明示目前資料未被更動；操作中列停用＋spinner 防連點
+- 不與舊版備份相容（全新開始，作者先前決定）；舊版 JSON 會被當格式錯誤擋下
+- 本機驗證：flutter analyze 無問題、101 個測試全過（新增 controller 12、widget 6）；第一版 9 項功能至此全部完成，剩下是打磨與發布決策（拖曳排序、手動語言切換、App icon、iOS 安裝／發布方式、license）

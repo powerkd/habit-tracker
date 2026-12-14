@@ -4,20 +4,24 @@ A calm, reliable habit tracker for Android and iOS, built with Flutter.
 One codebase, an iOS-native look on both platforms, system fonts, and
 Traditional Chinese / English localization.
 
-> **Status: statistics done.** The data layer (Drift schema, domain,
-> repositories, persisted settings, JSON backup v1), the first
-> screens (Today / All habit lists with check-in, create/edit form),
-> and local reminder notifications are implemented. Reminders use
-> next-occurrence scheduling: completing today's target skips
-> today's reminder, and Android scheduling is inexact (may drift a
-> few minutes) to avoid exact-alarm permission requirements.
-> Tapping a habit opens its detail page: completion rate (all time
-> and last 30 days; an unfinished today is not counted against the
-> rate yet), completed days, total check-ins, and a month calendar
-> with read-only day detail. Backup/restore UI is **not implemented
-> yet** (the JSON v1 codec and import/export service already exist).
-> See [docs/SPEC.md](docs/SPEC.md) for the agreed product spec
-> (Traditional Chinese).
+> **Status: v1 feature set complete.** All features picked for the
+> first release are implemented: habit create/edit/delete, daily
+> check-in with per-day target counts, weekly schedules, local
+> reminder notifications, a stats/detail page, JSON backup/restore,
+> dark mode + accent color, and Traditional Chinese / English.
+> Reminders use next-occurrence scheduling: completing today's
+> target skips today's reminder, and Android scheduling is inexact
+> (may drift a few minutes) to avoid exact-alarm permission
+> requirements. Tapping a habit opens its detail page: completion
+> rate (all time and last 30 days; an unfinished today is not
+> counted against the rate yet), completed days, total check-ins,
+> and a month calendar with read-only day detail. Backup export
+> shares a versioned JSON file through the system share sheet;
+> import validates the file, shows what it contains, and only then
+> replaces all current data (no merge, no compatibility with the
+> old app's backups). Signing, installation, and distribution are
+> still to be decided. See [docs/SPEC.md](docs/SPEC.md) for the
+> agreed product spec (Traditional Chinese).
 
 ## Tech stack
 
@@ -36,7 +40,7 @@ Feature-first, with the same layering for every feature:
 lib/
   main.dart
   app/                  # root widget, tab shell
-  core/                 # truly shared infrastructure (database)
+  core/                 # shared infrastructure (database, backup, notifications)
   design_system/        # theme, accent colors, shared components
   features/
     habits/

@@ -576,6 +576,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Before this habit started'**
   String get dayStatusBeforeCreation;
+
+  /// No description provided for @backupSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get backupSection;
+
+  /// No description provided for @exportBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Export backup'**
+  String get exportBackup;
+
+  /// No description provided for @importBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Import backup'**
+  String get importBackup;
+
+  /// No description provided for @backupFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Export saves all habits, check-ins, and settings as a JSON file. Importing replaces all current data with the backup.'**
+  String get backupFooter;
+
+  /// No description provided for @importConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace all data?'**
+  String get importConfirmTitle;
+
+  /// No description provided for @importConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup was exported on {date} and contains {habitCount, plural, =1{1 habit} other{{habitCount} habits}} and {checkInCount, plural, =1{1 check-in record} other{{checkInCount} check-in records}}.\n\nImporting will permanently replace all current habits, check-ins, and settings. This cannot be undone.'**
+  String importConfirmMessage(String date, int habitCount, int checkInCount);
+
+  /// No description provided for @importReplaceAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get importReplaceAction;
+
+  /// No description provided for @importSuccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup restored'**
+  String get importSuccessTitle;
+
+  /// No description provided for @importSuccessMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your habits, check-ins, and settings now match the backup.'**
+  String get importSuccessMessage;
+
+  /// No description provided for @backupFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong'**
+  String get backupFailedTitle;
+
+  /// No description provided for @exportFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup file could not be created or shared.'**
+  String get exportFailedMessage;
+
+  /// No description provided for @importInvalidMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a valid Habit Tracker backup. Your current data was not changed.'**
+  String get importInvalidMessage;
+
+  /// No description provided for @importUnsupportedVersionMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup uses format version {version}, which this version of the app does not support. Your current data was not changed.'**
+  String importUnsupportedVersionMessage(int version);
+
+  /// No description provided for @importUnreadableMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected file could not be read. Your current data was not changed.'**
+  String get importUnreadableMessage;
+
+  /// No description provided for @importFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup could not be imported. Your current data was not changed.'**
+  String get importFailedMessage;
 }
 
 class _AppLocalizationsDelegate

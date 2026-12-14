@@ -36,7 +36,12 @@ class BackupService {
 
   /// Throws [BackupFormatException] for malformed or unsupported input.
   Future<void> importBackup(String source) async {
-    final data = BackupCodec.decode(source);
+    await importData(BackupCodec.decode(source));
+  }
+
+  /// Whole-replace import of already-decoded [data], so callers can
+  /// preview a backup (counts, export date) before confirming.
+  Future<void> importData(BackupData data) async {
     await _database.transaction(() async {
       await _database.delete(_database.checkIns).go();
       await _database.delete(_database.habits).go();

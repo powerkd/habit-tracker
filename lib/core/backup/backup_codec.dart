@@ -5,11 +5,29 @@ import 'package:habit_tracker/features/habits/domain/habit.dart';
 import 'package:habit_tracker/features/habits/domain/local_date.dart';
 import 'package:habit_tracker/features/habits/domain/weekday_schedule.dart';
 
+/// Why a backup could not be decoded, so the UI can explain precisely.
+enum BackupFormatError {
+  /// Not valid backup JSON (malformed, wrong types, broken references).
+  invalid,
+
+  /// A backup, but written by a newer format version than supported.
+  unsupportedVersion,
+}
+
 /// Thrown when backup JSON is malformed or has an unsupported version.
 class BackupFormatException implements Exception {
-  BackupFormatException(this.message);
+  BackupFormatException(
+    this.message, {
+    this.error = BackupFormatError.invalid,
+    this.version,
+  });
 
   final String message;
+  final BackupFormatError error;
+
+  /// The unsupported format version, when [error] is
+  /// [BackupFormatError.unsupportedVersion].
+  final int? version;
 
   @override
   String toString() => 'BackupFormatException: $message';
@@ -97,7 +115,11 @@ abstract final class BackupCodec {
 
     final version = _asInt(map['version'], 'version');
     if (version != currentVersion) {
-      throw BackupFormatException('unsupported backup version: $version');
+      throw BackupFormatException(
+        'unsupported backup version: $version',
+        error: BackupFormatError.unsupportedVersion,
+        version: version,
+      );
     }
 
     final habits = <Habit>[];

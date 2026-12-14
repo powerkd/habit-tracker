@@ -34,6 +34,13 @@ class SettingsController extends Notifier<AppSettings> {
     _persist();
   }
 
+  /// Re-reads persisted settings into state, e.g. after a backup
+  /// restore replaced the settings table. Does not persist — storage
+  /// is already the source of truth here.
+  Future<void> reloadFromStorage() async {
+    state = await ref.read(settingsRepositoryProvider).load();
+  }
+
   void _persist() {
     unawaited(
       ref

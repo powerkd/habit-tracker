@@ -93,5 +93,40 @@
   "dayStatusRest": "Rest day",
   "dayStatusTodayPending": "Not yet today",
   "dayStatusFuture": "Upcoming",
-  "dayStatusBeforeCreation": "Before this habit started"
+  "dayStatusBeforeCreation": "Before this habit started",
+  "backupSection": "Backup",
+  "exportBackup": "Export backup",
+  "importBackup": "Import backup",
+  "backupFooter": "Export saves all habits, check-ins, and settings as a JSON file. Importing replaces all current data with the backup.",
+  "importConfirmTitle": "Replace all data?",
+  "importConfirmMessage": "This backup was exported on {date} and contains {habitCount, plural, =1{1 habit} other{{habitCount} habits}} and {checkInCount, plural, =1{1 check-in record} other{{checkInCount} check-in records}}.\n\nImporting will permanently replace all current habits, check-ins, and settings. This cannot be undone.",
+  "@importConfirmMessage": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "habitCount": {
+        "type": "int"
+      },
+      "checkInCount": {
+        "type": "int"
+      }
+    }
+  },
+  "importReplaceAction": "Replace",
+  "importSuccessTitle": "Backup restored",
+  "importSuccessMessage": "Your habits, check-ins, and settings now match the backup.",
+  "backupFailedTitle": "Something went wrong",
+  "exportFailedMessage": "The backup file could not be created or shared.",
+  "importInvalidMessage": "This file is not a valid Habit Tracker backup. Your current data was not changed.",
+  "importUnsupportedVersionMessage": "This backup uses format version {version}, which this version of the app does not support. Your current data was not changed.",
+  "@importUnsupportedVersionMessage": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "importUnreadableMessage": "The selected file could not be read. Your current data was not changed.",
+  "importFailedMessage": "The backup could not be imported. Your current data was not changed."
 }
