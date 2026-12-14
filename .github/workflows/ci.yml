@@ -60,3 +60,14 @@ jobs:
       # Unsigned build only verifies the iOS target compiles; signing,
       # TestFlight, and distribution are decided later.
       - run: flutter build ios --release --no-codesign
+      # Package the unsigned .app as an IPA for sideloading tools
+      # (AltStore/SideStore re-sign it with a personal Apple ID).
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ipa/Payload/
+          cd build/ipa && zip -r habit-tracker-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: habit-tracker-ios-unsigned-ipa
+          path: build/ipa/habit-tracker-unsigned.ipa
