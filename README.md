@@ -4,12 +4,14 @@ A calm, reliable habit tracker for Android and iOS, built with Flutter.
 One codebase, an iOS-native look on both platforms, system fonts, and
 Traditional Chinese / English localization.
 
-> **Status: habit list + create/edit done.** The data layer
-> (Drift schema, domain, repositories, persisted settings, JSON
-> backup v1) and the first screens are implemented: Today / All
-> habit lists with check-in, and a create/edit form (color, daily
-> target, weekly schedule, reminder time). Statistics and
-> notification scheduling are **not implemented yet**.
+> **Status: reminders done.** The data layer (Drift schema, domain,
+> repositories, persisted settings, JSON backup v1), the first
+> screens (Today / All habit lists with check-in, create/edit form),
+> and local reminder notifications are implemented. Reminders use
+> next-occurrence scheduling: completing today's target skips
+> today's reminder, and Android scheduling is inexact (may drift a
+> few minutes) to avoid exact-alarm permission requirements.
+> Statistics and backup/restore UI are **not implemented yet**.
 > See [docs/SPEC.md](docs/SPEC.md) for the agreed product spec
 > (Traditional Chinese).
 

@@ -83,5 +83,15 @@
 - 本機驗證：flutter analyze 無問題、47 個測試全過（新增 6 個 widget tests：空狀態、今日篩選、休息日、打卡完成／長按 −1、新增驗證儲存、編輯改名／刪除確認）
 - 下一步建議：統計／詳情頁（日曆檢視、完成率）先於提醒通知——資料已齊、純本地邏輯可測；通知涉及雙平台權限與排程服務介面，適合獨立一輪
 
+## 提醒通知（2026-12-14）
+- 作者選擇先做提醒通知（先於統計頁）。套件：flutter_local_notifications 23.0.4 + timezone 0.11.2 + flutter_timezone 5.1.1；平台差異隔離在 core/notifications 的 ReminderScheduler 介面後面
+- 排程模型：next-occurrence（非 OS 週期重複）。每個有 reminderMinutes 的習慣只排下一次：排程星期、時間未過；今日已完成（count >= targetSnapshot）則跳過今日。刷新時機：App 啟動、resume、習慣新增／編輯／刪除、打卡增減。通知 ID 為 UUID 的穩定 hash（31-bit）
+- 權限：只在啟用提醒儲存時請求（iOS alert/badge/sound、Android 13+ POST_NOTIFICATIONS），啟動不請求；被拒時習慣照常儲存並跳說明對話框。設定頁有通知狀態列，可請求或開啟系統設定
+- Android：POST_NOTIFICATIONS + RECEIVE_BOOT_COMPLETED + scheduled/boot receivers、core library desugaring、compileSdk 37；inexactAllowWhileIdle 非精確排程（不需 exact alarm 權限，時間可能漂移數分鐘）；通知 icon 用 @mipmap/ic_launcher
+- iOS：AppDelegate 設定 UNUserNotificationCenter delegate，前台顯示由 plugin 預設處理
+- 通知內容：標題＝習慣名稱，內文雙語「該打卡了。/ Time to check in.」，payload＝habitId；點通知開啟 App 至習慣 tab（deep-link 之後做）
+- 本機驗證：flutter analyze 無問題、62 個測試全過（新增 next-occurrence 純邏輯、coordinator 協調、權限被拒 widget 測試）
+- 下一步：統計／詳情頁、備份還原 UI
+
 ## 待討論
 - 開發節奏（配合打工排班與微積分課程）

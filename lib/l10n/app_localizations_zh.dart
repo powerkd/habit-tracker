@@ -174,6 +174,37 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get accentPink => '粉紅色';
+
+  @override
+  String get reminderNotificationBody => '該打卡了。';
+
+  @override
+  String get reminderChannelName => '習慣提醒';
+
+  @override
+  String get notificationsSection => '通知';
+
+  @override
+  String get notificationsPermissionLabel => '提醒通知';
+
+  @override
+  String get notificationsEnabled => '已開啟';
+
+  @override
+  String get notificationsDisabled => '已關閉';
+
+  @override
+  String get notificationsOpenSettings => '開啟設定';
+
+  @override
+  String get notificationPermissionDeniedTitle => '通知未開啟';
+
+  @override
+  String get notificationPermissionDeniedMessage =>
+      '習慣已儲存，但要到系統設定允許 Habit Tracker 的通知，提醒才會出現。';
+
+  @override
+  String get ok => '好';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -345,4 +376,35 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get accentPink => '粉紅色';
+
+  @override
+  String get reminderNotificationBody => '該打卡了。';
+
+  @override
+  String get reminderChannelName => '習慣提醒';
+
+  @override
+  String get notificationsSection => '通知';
+
+  @override
+  String get notificationsPermissionLabel => '提醒通知';
+
+  @override
+  String get notificationsEnabled => '已開啟';
+
+  @override
+  String get notificationsDisabled => '已關閉';
+
+  @override
+  String get notificationsOpenSettings => '開啟設定';
+
+  @override
+  String get notificationPermissionDeniedTitle => '通知未開啟';
+
+  @override
+  String get notificationPermissionDeniedMessage =>
+      '習慣已儲存，但要到系統設定允許 Habit Tracker 的通知，提醒才會出現。';
+
+  @override
+  String get ok => '好';
 }

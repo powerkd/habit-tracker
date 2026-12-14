@@ -1,6 +1,10 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'dart:async';
+
 import 'package:habit_tracker/design_system/app_theme.dart';
+import 'package:habit_tracker/features/habits/application/habit_providers.dart';
 import 'package:habit_tracker/features/settings/application/settings_controller.dart';
 import 'package:habit_tracker/features/settings/domain/app_settings.dart';
 import 'package:habit_tracker/l10n/app_localizations.dart';
@@ -43,6 +47,29 @@ class SettingsPage extends ConsumerWidget {
           ),
           SliverToBoxAdapter(
             child: CupertinoListSection.insetGrouped(
+              header: Text(l10n.notificationsSection),
+              children: [
+                CupertinoListTile(
+                  title: Text(l10n.notificationsPermissionLabel),
+                  additionalInfo: Text(
+                    ref
+                        .watch(notificationPermissionProvider)
+                        .when(
+                          data: (enabled) => enabled
+                              ? l10n.notificationsEnabled
+                              : l10n.notificationsDisabled,
+                          loading: () => '…',
+                          error: (_, _) => l10n.notificationsDisabled,
+                        ),
+                  ),
+                  trailing: const CupertinoListTileChevron(),
+                  onTap: () => unawaited(_openNotificationSettings(ref)),
+                ),
+              ],
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: CupertinoListSection.insetGrouped(
               header: Text(l10n.accentColorLabel),
               children: [
                 for (final color in AccentColor.values)
@@ -70,6 +97,20 @@ class SettingsPage extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _openNotificationSettings(WidgetRef ref) async {
+    final coordinator = ref.read(reminderCoordinatorProvider);
+    final enabled = await coordinator.areNotificationsEnabled();
+    if (!enabled) {
+      // First ask in-app; if the OS will not prompt again, fall
+      // through to system settings.
+      final granted = await coordinator.requestPermission();
+      if (!granted) await coordinator.openNotificationSettings();
+    } else {
+      await coordinator.openNotificationSettings();
+    }
+    ref.invalidate(notificationPermissionProvider);
   }
 
   String _accentName(AppLocalizations l10n, AccentColor color) {

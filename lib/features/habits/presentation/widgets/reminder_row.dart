@@ -4,8 +4,8 @@ import 'package:habit_tracker/l10n/app_localizations.dart';
 
 /// Reminder on/off switch plus time picker row.
 ///
-/// Only the value is persisted for now; notification scheduling is a
-/// later step.
+/// The value is persisted and scheduled by the reminder
+/// coordinator after save.
 class ReminderRow extends StatelessWidget {
   const ReminderRow({
     super.key,

@@ -176,4 +176,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accentPink => 'Pink';
+
+  @override
+  String get reminderNotificationBody => 'Time to check in.';
+
+  @override
+  String get reminderChannelName => 'Habit reminders';
+
+  @override
+  String get notificationsSection => 'Notifications';
+
+  @override
+  String get notificationsPermissionLabel => 'Reminder notifications';
+
+  @override
+  String get notificationsEnabled => 'On';
+
+  @override
+  String get notificationsDisabled => 'Off';
+
+  @override
+  String get notificationsOpenSettings => 'Open Settings';
+
+  @override
+  String get notificationPermissionDeniedTitle => 'Notifications are off';
+
+  @override
+  String get notificationPermissionDeniedMessage =>
+      'Your habit was saved, but reminders will not appear until notifications are allowed for Habit Tracker in system Settings.';
+
+  @override
+  String get ok => 'OK';
 }

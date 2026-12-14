@@ -9,6 +9,7 @@ import 'package:habit_tracker/features/habits/domain/weekday_schedule.dart';
 import 'package:habit_tracker/features/habits/presentation/habit_form_page.dart';
 import 'package:habit_tracker/features/habits/presentation/habits_page.dart';
 
+import '../../../core/notifications/fake_reminder_scheduler.dart';
 import 'fake_habit_repository.dart';
 
 // 2026-12-14 is a Monday.
@@ -42,6 +43,7 @@ Future<void> _pumpApp(
     ProviderScope(
       overrides: [
         habitRepositoryProvider.overrideWithValue(repository),
+        reminderSchedulerProvider.overrideWithValue(FakeReminderScheduler()),
         todayProvider.overrideWith(() => _FixedToday()),
       ],
       child: const HabitTrackerApp(),

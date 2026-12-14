@@ -53,5 +53,15 @@
   "accentGreen": "綠色",
   "accentOrange": "橘色",
   "accentPurple": "紫色",
-  "accentPink": "粉紅色"
+  "accentPink": "粉紅色",
+  "reminderNotificationBody": "該打卡了。",
+  "reminderChannelName": "習慣提醒",
+  "notificationsSection": "通知",
+  "notificationsPermissionLabel": "提醒通知",
+  "notificationsEnabled": "已開啟",
+  "notificationsDisabled": "已關閉",
+  "notificationsOpenSettings": "開啟設定",
+  "notificationPermissionDeniedTitle": "通知未開啟",
+  "notificationPermissionDeniedMessage": "習慣已儲存，但要到系統設定允許 Habit Tracker 的通知，提醒才會出現。",
+  "ok": "好"
 }

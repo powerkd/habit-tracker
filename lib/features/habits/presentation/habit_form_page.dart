@@ -89,6 +89,34 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
         ),
       );
     }
+    // Permission is requested only when a reminder is enabled. The
+    // habit is saved either way; if permission is denied, explain
+    // that reminders will not appear until it is allowed.
+    var permissionDenied = false;
+    if (_reminderMinutes != null) {
+      final granted = await ref
+          .read(reminderCoordinatorProvider)
+          .requestPermission();
+      permissionDenied = !granted;
+      ref.invalidate(notificationPermissionProvider);
+    }
+    if (!mounted) return;
+    if (permissionDenied) {
+      final l10n = AppLocalizations.of(context);
+      await showCupertinoDialog<void>(
+        context: context,
+        builder: (dialogContext) => CupertinoAlertDialog(
+          title: Text(l10n.notificationPermissionDeniedTitle),
+          content: Text(l10n.notificationPermissionDeniedMessage),
+          actions: [
+            CupertinoDialogAction(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(l10n.ok),
+            ),
+          ],
+        ),
+      );
+    }
     if (mounted) Navigator.of(context).pop();
   }
 

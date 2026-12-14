@@ -67,5 +67,15 @@
   "accentGreen": "Green",
   "accentOrange": "Orange",
   "accentPurple": "Purple",
-  "accentPink": "Pink"
+  "accentPink": "Pink",
+  "reminderNotificationBody": "Time to check in.",
+  "reminderChannelName": "Habit reminders",
+  "notificationsSection": "Notifications",
+  "notificationsPermissionLabel": "Reminder notifications",
+  "notificationsEnabled": "On",
+  "notificationsDisabled": "Off",
+  "notificationsOpenSettings": "Open Settings",
+  "notificationPermissionDeniedTitle": "Notifications are off",
+  "notificationPermissionDeniedMessage": "Your habit was saved, but reminders will not appear until notifications are allowed for Habit Tracker in system Settings.",
+  "ok": "OK"
 }

@@ -1,5 +1,10 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/database/database_provider.dart';
+import 'package:habit_tracker/core/notifications/local_notifications_reminder_scheduler.dart';
+import 'package:habit_tracker/core/notifications/reminder_scheduler.dart';
+import 'package:habit_tracker/features/habits/application/reminder_coordinator.dart';
 import 'package:habit_tracker/features/habits/application/habit_list_state.dart';
 import 'package:habit_tracker/features/habits/data/drift_habit_repository.dart';
 import 'package:habit_tracker/features/habits/domain/check_in.dart';
@@ -7,9 +12,41 @@ import 'package:habit_tracker/features/habits/domain/habit.dart';
 import 'package:habit_tracker/features/habits/domain/habit_repository.dart';
 import 'package:habit_tracker/features/habits/domain/local_date.dart';
 import 'package:habit_tracker/features/habits/domain/weekday_schedule.dart';
+import 'package:habit_tracker/l10n/app_localizations.dart';
 
 final habitRepositoryProvider = Provider<HabitRepository>((ref) {
   return DriftHabitRepository(ref.watch(appDatabaseProvider));
+});
+
+/// Platform notification service. Tests override with a fake.
+final reminderSchedulerProvider = Provider<ReminderScheduler>((ref) {
+  return LocalNotificationsReminderScheduler();
+});
+
+/// Keeps pending reminders in sync with habit data. Notification
+/// text follows the system locale (the app has no manual language
+/// setting yet) and is refreshed on app start/resume.
+final reminderCoordinatorProvider = Provider<ReminderCoordinator>((ref) {
+  final locale = ui.PlatformDispatcher.instance.locale;
+  final l10n = lookupAppLocalizations(
+    AppLocalizations.supportedLocales.contains(ui.Locale(locale.languageCode))
+        ? ui.Locale(locale.languageCode)
+        : const ui.Locale('en'),
+  );
+  return ReminderCoordinator(
+    repository: ref.watch(habitRepositoryProvider),
+    scheduler: ref.watch(reminderSchedulerProvider),
+    strings: ReminderStrings(
+      body: l10n.reminderNotificationBody,
+      channelName: l10n.reminderChannelName,
+    ),
+  );
+});
+
+/// Whether reminder notifications are currently allowed by the OS.
+/// Invalidate after returning from system settings.
+final notificationPermissionProvider = FutureProvider<bool>((ref) {
+  return ref.watch(reminderCoordinatorProvider).areNotificationsEnabled();
 });
 
 /// The current local date. Kept in a notifier so the UI can refresh it
@@ -67,16 +104,23 @@ final todayHabitsProvider = Provider<AsyncValue<List<HabitDayProgress>>>((ref) {
 /// Write actions for the habits feature. Widgets call these instead of
 /// touching the repository directly.
 class HabitActions {
-  HabitActions(this._repository, this._today);
+  HabitActions(this._repository, this._today, this._reminders);
 
   final HabitRepository _repository;
   final LocalDate Function() _today;
+  final ReminderCoordinator _reminders;
 
-  Future<void> increment(String habitId) =>
-      _repository.incrementCheckIn(habitId, _today());
+  Future<void> increment(String habitId) async {
+    await _repository.incrementCheckIn(habitId, _today());
+    // Completing today skips today's reminder.
+    await _reminders.refreshHabit(habitId);
+  }
 
-  Future<void> decrement(String habitId) =>
-      _repository.decrementCheckIn(habitId, _today());
+  Future<void> decrement(String habitId) async {
+    await _repository.decrementCheckIn(habitId, _today());
+    // Un-completing restores today's reminder if still upcoming.
+    await _reminders.refreshHabit(habitId);
+  }
 
   Future<Habit> create({
     required String name,
@@ -85,8 +129,8 @@ class HabitActions {
     required int targetCount,
     required WeekdaySchedule schedule,
     int? reminderMinutes,
-  }) {
-    return _repository.createHabit(
+  }) async {
+    final habit = await _repository.createHabit(
       name: name,
       note: note,
       colorValue: colorValue,
@@ -94,16 +138,25 @@ class HabitActions {
       schedule: schedule,
       reminderMinutes: reminderMinutes,
     );
+    await _reminders.refreshHabit(habit.id);
+    return habit;
   }
 
-  Future<void> update(Habit habit) => _repository.updateHabit(habit);
+  Future<void> update(Habit habit) async {
+    await _repository.updateHabit(habit);
+    await _reminders.refreshHabit(habit.id);
+  }
 
-  Future<void> delete(String habitId) => _repository.deleteHabit(habitId);
+  Future<void> delete(String habitId) async {
+    await _repository.deleteHabit(habitId);
+    await _reminders.cancelHabit(habitId);
+  }
 }
 
 final habitActionsProvider = Provider<HabitActions>((ref) {
   return HabitActions(
     ref.watch(habitRepositoryProvider),
     () => ref.read(todayProvider),
+    ref.watch(reminderCoordinatorProvider),
   );
 });
