@@ -48,15 +48,30 @@
 ## 資料
 - 不與舊版備份相容，新版全新開始（作者決定，2026-12-14）；備份格式從第一版就帶版本號，之後升級有 migration 路徑
 
+## 資料模型（作者核准，2026-12-14）
+- `habits`：id（UUID 文字 PK）、name、note（可空）、colorValue、targetCount（預設 1）、scheduleMask（週一至週日各一 bit）、reminderMinutes（午夜後分鐘數，空值＝不提醒，一個習慣一個提醒）、sortOrder、createdAt、updatedAt；不做習慣圖示，只有顏色
+- `check_ins`：主鍵 (habitId, date)；date 為本地日期字串 YYYY-MM-DD；count 記當日次數，歸零刪列；targetSnapshot 存打卡當下目標，目標日後變更不影響過去完成判定；habit 刪除時 cascade 硬刪（UI 先確認，不做封存／回收桶）
+- `settings`：key-value（深色模式、主題色、語言），加設定不需改 schema
+- 排程變更後，過去統計以新排程計算（第一版不存歷史排程快照）
+- 備份 JSON 版本 1：{version, exportedAt, habits, checkIns, settings}；還原整包取代（先確認），不做合併
+
 ## Repo
-- 開新的 repo，不用既有的空 repo powerkd/v2（作者決定，2026-12-14）；powerkd/habit-tracker 已由作者建立（公開、main 分支、目前只有 README），Muse 已驗證可讀
+- 開新的 repo，不用既有的空 repo powerkd/v2（作者決定，2026-12-14）；powerkd/habit-tracker 已由作者建立（公開、main 分支），Muse 可讀寫（workflow 檔案除外，見骨架狀態）
 
 ## 骨架狀態（2026-12-14）
 - Flutter 專案骨架已在本機完成並驗證（~/workspace/habit-tracker/）：feature-first 四層（habits/settings）、design_system 主題（深色模式＋主題色，Riverpod Notifier、暫不持久化）、Cupertino 風格 shell、gen-l10n 繁中／英文、Drift AppDatabase（schemaVersion 1、尚無 table）、widget＋settings controller 測試、GitHub Actions CI（analyze/test、Android debug APK、iOS unsigned build）
 - 預設值（發佈前可改）：package habit_tracker、org com.powerkd、版本 0.1.0+1、Android/iOS only
 - 本機驗證：flutter analyze 無問題、flutter test 4 個測試全過（Flutter 3.50.3 / Dart 3.14.3，SDK 在 ~/workspace/flutter-sdk）
 - 二進位資產限制：push 通道只支援 UTF-8 文字，app icons／launch images／gradle-wrapper.jar 不進 repo；tool/bootstrap_platform_assets.sh 可一鍵還原（已驗證不動 lib/），CI build 前會自動執行，README 有說明
-- **尚未 push**：第一次 push 被 GitHub 拒絕（403 Resource not accessible by integration），代表 habit-tracker 還沒加入 Muse GitHub App 的授權 repo 清單；作者授權後即可用既有 manifest（~/workspace/habit-tracker-v2/scaffold-manifest.txt，68 個文字檔）直接 push，遠端目前仍只有 README、head 未變
+- **已 push（2026-12-14）**：67 個文字檔已推上 main（commit c1aa74f）。先前 push 403 的真正原因是 `.github/workflows/ci.yml`：GitHub App 有 Contents read/write，但沒有 Workflows 權限，含 workflow 檔案的 push 整包被拒；排除 ci.yml 後一次成功，單獨推 ci.yml 仍 403 已驗證。ci.yml 已由作者手動經 GitHub 網頁新增（commit c42b860），第一次 CI（run 49191448603，2026-12-14）三個 job 全數成功：Analyze & test 2m 25s、Build Android (debug APK) 3m 56s、Build iOS (unsigned) 4m 26s；僅有 Node.js 20 deprecation 等 warning annotations，無錯誤
+
+## 資料層實作狀態（2026-12-14）
+- Drift tables（habits／check_ins／settings）已實作，schemaVersion 維持 1（骨架無 table、未發布）；foreign_keys 開啟，habit 刪除 cascade
+- domain：Habit／CheckIn entity、WeekdaySchedule、LocalDate、完成判定（count >= targetSnapshot），皆有單元測試
+- repository：watch/create/update/delete/reorder、打卡 increment/decrement（歸零刪列、snapshot 保留）、日期範圍與單一 habit 查詢；UUID 用 uuid package
+- settings 持久化：theme/accent 存 key-value table，啟動前載入；尚無語言設定 state（跟系統）
+- 備份：JSON v1 codec（型別化 BackupFormatException 驗證）＋整包取代 import（transaction）；round-trip／錯誤版本／格式錯誤／取代皆有測試
+- 下一步：習慣列表 UI 與 CRUD 畫面
 
 ## 待討論
 - 開發節奏（配合打工排班與微積分課程）

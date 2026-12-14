@@ -6,8 +6,7 @@ import 'package:habit_tracker/features/settings/domain/app_settings.dart';
 import 'package:habit_tracker/l10n/app_localizations.dart';
 
 /// Appearance settings: theme mode and accent color, wired through
-/// [SettingsController]. Choices apply immediately but are not yet
-/// persisted (scaffold stage).
+/// [SettingsController]. Choices apply immediately and persist.
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
 

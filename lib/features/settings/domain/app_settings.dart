@@ -5,11 +5,8 @@ enum AppThemeMode { system, light, dark }
 /// the design system; the domain only knows the choices.
 enum AccentColor { blue, green, orange, purple, pink }
 
-/// Immutable appearance settings.
-///
-/// Persistence is not wired up yet (scaffold stage): the settings
-/// controller keeps this in memory. It will move behind a repository
-/// in the settings data layer once the data model is designed.
+/// Immutable appearance settings, persisted through the settings
+/// repository (key-value table) and loaded before the first frame.
 class AppSettings {
   const AppSettings({
     this.themeMode = AppThemeMode.system,

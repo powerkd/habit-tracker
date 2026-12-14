@@ -4,12 +4,14 @@ A calm, reliable habit tracker for Android and iOS, built with Flutter.
 One codebase, an iOS-native look on both platforms, system fonts, and
 Traditional Chinese / English localization.
 
-> **Status: scaffold stage.** The project structure, theming, settings,
-> localization, database wiring, tests, and CI are in place. Habit
-> features (CRUD, daily check-in, targets, weekly schedule, reminders,
-> statistics, JSON backup/restore) are **not implemented yet** — the
-> data model is the next step. See [docs/SPEC.md](docs/SPEC.md) for the
-> agreed product spec (Traditional Chinese).
+> **Status: data layer done, UI next.** The project structure, theming,
+> localization, tests, and CI are in place, and the data layer is
+> implemented: Drift schema (habits / check-ins / settings), domain
+> entities with unit tests, repositories, persisted appearance
+> settings, and versioned JSON backup export/import. Habit screens
+> (list, CRUD, check-in, statistics) are **not implemented yet**.
+> See [docs/SPEC.md](docs/SPEC.md) for the agreed product spec
+> (Traditional Chinese).
 
 ## Tech stack
 
@@ -99,7 +101,9 @@ pull request to `main`:
   (Android applicationId `com.powerkd.habit_tracker`,
   iOS bundle ID `com.powerkd.habitTracker`)
 - Version starts at `0.1.0+1`
-- Appearance settings are in-memory only until the data model lands
-- The Drift database has `schemaVersion = 1` and no tables yet
+- Appearance settings persist in the key-value `settings` table and
+  load before the first frame
+- The Drift database is `schemaVersion = 1` (first real schema; the
+  scaffold had no tables and nothing was released)
 - No compatibility with the old app's JSON backups; the new backup
-  format will carry a version number from its first release
+  format is version 1 from the first release, restore replaces all data

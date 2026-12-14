@@ -1,5 +1,4 @@
-# Placeholder
+# Settings data
 
-This layer is intentionally empty at the scaffold stage. It will be
-filled in when the data model is designed; see the project README for
-the architecture overview.
+Key-value `settings` table and `DriftSettingsRepository`. Appearance
+choices persist as enum names; unknown values fall back to defaults.

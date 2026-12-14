@@ -1,5 +1,5 @@
-# Placeholder
+# Habits data
 
-This layer is intentionally empty at the scaffold stage. It will be
-filled in when the data model is designed; see the project README for
-the architecture overview.
+Drift tables (`habits`, `check_ins` with cascade delete), row/domain
+mappers, and `DriftHabitRepository` implementing the domain contract.
+Check-in rows are deleted when their count returns to zero.
