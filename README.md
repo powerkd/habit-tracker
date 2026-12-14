@@ -1,7 +1,7 @@
 # Habit Tracker
 
-A calm, reliable habit tracker for Android and iOS, built with Flutter.
-One codebase, an iOS-native look on both platforms, system fonts, and
+A calm, reliable habit tracker for Android, iOS, and Windows, built
+with Flutter. One codebase, an iOS-native look on every platform, system fonts, and
 Traditional Chinese / English localization.
 
 > **Status: v1 feature set complete.** All features picked for the
@@ -29,12 +29,12 @@ Traditional Chinese / English localization.
 
 ## Tech stack
 
-- **Flutter** (stable) + **Dart**, Android + iOS only
+- **Flutter** (stable) + **Dart**, Android + iOS + Windows
 - **Riverpod** for state management (manual providers / `Notifier`, no
   Riverpod code generation)
 - **Drift** (SQLite) for local storage, with `build_runner` codegen
 - **gen-l10n** (ARB files) for zh-TW / English strings
-- **Cupertino UI** on both platforms; dark mode + accent color
+- **Cupertino UI** on all platforms; dark mode + accent color
 
 ## Project structure
 
@@ -78,6 +78,21 @@ dart run build_runner build   # Drift codegen (output is committed too)
 flutter run
 ```
 
+### Windows desktop
+
+```bash
+flutter run -d windows          # run on Windows
+flutter build windows --release # exe + dlls in build/windows/x64/runner/Release/
+```
+
+The desktop layout centers content in a readable column on wide
+windows. Data is stored locally per device (Drift/SQLite in the
+documents directory); use JSON backup export/import to move data
+between phone and desktop — there is no cloud sync. Reminder
+notifications are mobile-only; on Windows the settings page shows
+them as unavailable. Backup export on desktop opens a save-file
+dialog instead of a share sheet.
+
 Run checks the same way CI does:
 
 ```bash
@@ -106,8 +121,11 @@ pull request to `main`:
   `flutter test`
 - **Build Android** (Ubuntu): debug APK
 - **Build iOS** (macOS): unsigned release build
-  (`flutter build ios --release --no-codesign`) — signing and
-  distribution are decided later
+  (`flutter build ios --release --no-codesign`), packaged as an
+  unsigned IPA artifact for sideloading
+- **Build Windows** (Windows): release build, zipped as the
+  `habit-tracker-windows` artifact (unzip and run
+  `habit_tracker.exe`)
 
 ## Assumptions (pre-release, changeable)
 

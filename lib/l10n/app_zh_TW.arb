@@ -60,6 +60,7 @@
   "notificationsPermissionLabel": "提醒通知",
   "notificationsEnabled": "已開啟",
   "notificationsDisabled": "已關閉",
+  "notificationsUnavailable": "桌面版不支援",
   "notificationsOpenSettings": "開啟設定",
   "notificationPermissionDeniedTitle": "通知未開啟",
   "notificationPermissionDeniedMessage": "習慣已儲存，但要到系統設定允許 Habit Tracker 的通知，提醒才會出現。",

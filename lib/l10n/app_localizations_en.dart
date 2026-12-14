@@ -196,6 +196,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsDisabled => 'Off';
 
   @override
+  String get notificationsUnavailable => 'Unavailable on desktop';
+
+  @override
   String get notificationsOpenSettings => 'Open Settings';
 
   @override

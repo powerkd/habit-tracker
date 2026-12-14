@@ -194,6 +194,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notificationsDisabled => '已關閉';
 
   @override
+  String get notificationsUnavailable => '桌面版不支援';
+
+  @override
   String get notificationsOpenSettings => '開啟設定';
 
   @override
@@ -503,6 +506,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get notificationsDisabled => '已關閉';
+
+  @override
+  String get notificationsUnavailable => '桌面版不支援';
 
   @override
   String get notificationsOpenSettings => '開啟設定';

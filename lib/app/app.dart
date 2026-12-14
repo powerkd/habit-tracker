@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart'
     hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/app/app_shell.dart';
+import 'package:habit_tracker/app/desktop_layout.dart';
 import 'package:habit_tracker/design_system/app_theme.dart';
 import 'package:habit_tracker/features/settings/application/settings_controller.dart';
 import 'package:habit_tracker/l10n/app_localizations.dart';
@@ -25,7 +26,8 @@ class HabitTrackerApp extends ConsumerWidget {
         GlobalWidgetsLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: const AppShell(),
+      scrollBehavior: const DesktopScrollBehavior(),
+      home: const DesktopContentFrame(child: AppShell()),
     );
   }
 }

@@ -17,14 +17,14 @@ tmp_dir="$(mktemp -d)"
 trap 'rm -rf "$tmp_dir"' EXIT
 
 flutter create \
-  --platforms=android,ios \
+  --platforms=android,ios,windows \
   --org com.powerkd \
   --project-name habit_tracker \
   "$tmp_dir/bootstrap" >/dev/null
 
 cd "$tmp_dir/bootstrap"
 # Binary assets + Gradle wrapper (text scripts, but gitignored upstream).
-find android ios -type f \( -name '*.png' -o -name 'gradle-wrapper.jar' \
+find android ios windows -type f \( -name '*.png' -o -name '*.ico' -o -name 'gradle-wrapper.jar' \
   -o -name 'gradlew' -o -name 'gradlew.bat' \) -print0 |
 while IFS= read -r -d '' file; do
   mkdir -p "$repo_root/$(dirname "$file")"

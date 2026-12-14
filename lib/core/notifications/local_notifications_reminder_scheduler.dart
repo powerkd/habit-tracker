@@ -23,7 +23,7 @@ class LocalNotificationsReminderScheduler implements ReminderScheduler {
 
   @override
   Future<void> initialize({void Function(String habitId)? onTap}) async {
-    if (_initialized) return;
+    if (_initialized || !remindersSupportedOnThisPlatform) return;
     try {
       tz_data.initializeTimeZones();
       try {

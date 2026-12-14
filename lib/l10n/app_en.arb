@@ -74,6 +74,7 @@
   "notificationsPermissionLabel": "Reminder notifications",
   "notificationsEnabled": "On",
   "notificationsDisabled": "Off",
+  "notificationsUnavailable": "Unavailable on desktop",
   "notificationsOpenSettings": "Open Settings",
   "notificationPermissionDeniedTitle": "Notifications are off",
   "notificationPermissionDeniedMessage": "Your habit was saved, but reminders will not appear until notifications are allowed for Habit Tracker in system Settings.",

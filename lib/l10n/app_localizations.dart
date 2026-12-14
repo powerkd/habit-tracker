@@ -456,6 +456,12 @@ abstract class AppLocalizations {
   /// **'Off'**
   String get notificationsDisabled;
 
+  /// No description provided for @notificationsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable on desktop'**
+  String get notificationsUnavailable;
+
   /// No description provided for @notificationsOpenSettings.
   ///
   /// In en, this message translates to:

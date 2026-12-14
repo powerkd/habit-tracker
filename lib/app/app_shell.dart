@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
-import 'package:flutter/services.dart' show SystemNavigator;
+import 'package:flutter/services.dart'
+    show KeyDownEvent, LogicalKeyboardKey, SystemNavigator;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/app/glass_tab_bar.dart';
 import 'package:habit_tracker/design_system/glass.dart';
@@ -98,12 +99,13 @@ class _AppShellState extends ConsumerState<AppShell>
     });
   }
 
-  /// System back pops the current tab's navigator first.
-  void _onSystemBack() {
+  /// System back pops the current tab's navigator first. On
+  /// desktop, Escape does the same and never exits the app.
+  void _onSystemBack({bool fromEscape = false}) {
     final navigator = _navigatorKeys[_index].currentState;
     if (navigator != null && navigator.canPop()) {
       navigator.pop();
-    } else {
+    } else if (!fromEscape) {
       unawaited(SystemNavigator.pop());
     }
   }
@@ -111,56 +113,67 @@ class _AppShellState extends ConsumerState<AppShell>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _onSystemBack();
+    return Focus(
+      autofocus: true,
+      onKeyEvent: (node, event) {
+        if (event is KeyDownEvent &&
+            event.logicalKey == LogicalKeyboardKey.escape) {
+          _onSystemBack(fromEscape: true);
+          return KeyEventResult.handled;
+        }
+        return KeyEventResult.ignored;
       },
-      child: Stack(
-        children: [
-          NotificationListener<UserScrollNotification>(
-            onNotification: _onScroll,
-            child: IndexedStack(
-              index: _index,
-              children: [
-                _tabNavigator(0, const HabitsPage()),
-                _tabNavigator(1, const SettingsPage()),
-              ],
+      child: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _onSystemBack();
+        },
+        child: Stack(
+          children: [
+            NotificationListener<UserScrollNotification>(
+              onNotification: _onScroll,
+              child: IndexedStack(
+                index: _index,
+                children: [
+                  _tabNavigator(0, const HabitsPage()),
+                  _tabNavigator(1, const SettingsPage()),
+                ],
+              ),
             ),
-          ),
-          const Positioned(
-            left: 0,
-            right: 0,
-            top: 0,
-            child: GlassScrollEdge(edge: VerticalDirection.up, height: 72),
-          ),
-          const Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: GlassScrollEdge(edge: VerticalDirection.down, height: 120),
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: GlassTabBar(
-              minimized: _tabBarMinimized,
-              currentIndex: _index,
-              onTap: _onTabTap,
-              items: [
-                GlassTabItem(
-                  icon: CupertinoIcons.check_mark_circled,
-                  label: l10n.habitsTab,
-                ),
-                GlassTabItem(
-                  icon: CupertinoIcons.settings,
-                  label: l10n.settingsTab,
-                ),
-              ],
+            const Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              child: GlassScrollEdge(edge: VerticalDirection.up, height: 72),
             ),
-          ),
-        ],
+            const Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: GlassScrollEdge(edge: VerticalDirection.down, height: 120),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: GlassTabBar(
+                minimized: _tabBarMinimized,
+                currentIndex: _index,
+                onTap: _onTabTap,
+                items: [
+                  GlassTabItem(
+                    icon: CupertinoIcons.check_mark_circled,
+                    label: l10n.habitsTab,
+                  ),
+                  GlassTabItem(
+                    icon: CupertinoIcons.settings,
+                    label: l10n.settingsTab,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

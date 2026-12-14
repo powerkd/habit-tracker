@@ -5,6 +5,7 @@ import 'dart:async';
 
 import 'package:habit_tracker/design_system/app_theme.dart';
 import 'package:habit_tracker/design_system/glass.dart';
+import 'package:habit_tracker/core/notifications/reminder_scheduler.dart';
 import 'package:habit_tracker/features/habits/application/habit_providers.dart';
 import 'package:habit_tracker/features/settings/application/settings_controller.dart';
 import 'package:habit_tracker/features/settings/presentation/backup_section.dart';
@@ -58,18 +59,24 @@ class SettingsPage extends ConsumerWidget {
                 CupertinoListTile(
                   title: Text(l10n.notificationsPermissionLabel),
                   additionalInfo: Text(
-                    ref
-                        .watch(notificationPermissionProvider)
-                        .when(
-                          data: (enabled) => enabled
-                              ? l10n.notificationsEnabled
-                              : l10n.notificationsDisabled,
-                          loading: () => '…',
-                          error: (_, _) => l10n.notificationsDisabled,
-                        ),
+                    !remindersSupportedOnThisPlatform
+                        ? l10n.notificationsUnavailable
+                        : ref
+                              .watch(notificationPermissionProvider)
+                              .when(
+                                data: (enabled) => enabled
+                                    ? l10n.notificationsEnabled
+                                    : l10n.notificationsDisabled,
+                                loading: () => '…',
+                                error: (_, _) => l10n.notificationsDisabled,
+                              ),
                   ),
-                  trailing: const CupertinoListTileChevron(),
-                  onTap: () => unawaited(_openNotificationSettings(ref)),
+                  trailing: remindersSupportedOnThisPlatform
+                      ? const CupertinoListTileChevron()
+                      : null,
+                  onTap: remindersSupportedOnThisPlatform
+                      ? () => unawaited(_openNotificationSettings(ref))
+                      : null,
                 ),
               ],
             ),

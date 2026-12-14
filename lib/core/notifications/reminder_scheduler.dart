@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// Platform boundary for local reminder notifications.
 ///
 /// The application layer depends only on this interface; the concrete
@@ -5,6 +7,12 @@
 /// fake. All methods are best-effort: implementations should not throw
 /// for ordinary platform failures (permission denied, missing plugin),
 /// because a reminder problem must never break habit tracking.
+/// Reminder notifications are mobile-only for now; desktop builds
+/// (Windows) show an unavailable state instead of scheduling.
+bool get remindersSupportedOnThisPlatform =>
+    defaultTargetPlatform == TargetPlatform.android ||
+    defaultTargetPlatform == TargetPlatform.iOS;
+
 abstract interface class ReminderScheduler {
   /// Initializes the underlying plugin. [onTap] receives the habit id
   /// payload when the user taps a notification. Must not request

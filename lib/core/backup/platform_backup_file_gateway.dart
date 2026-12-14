@@ -3,13 +3,16 @@ import 'dart:io';
 import 'dart:ui' show Rect;
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:habit_tracker/core/backup/backup_file_gateway.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
-/// [BackupFileGateway] backed by share_plus (export) and file_picker
-/// (import). Neither flow needs extra permissions: the share sheet
-/// and the system picker grant access to exactly what the user picks.
+/// [BackupFileGateway] backed by share_plus (mobile export),
+/// file_picker's save dialog (desktop export, where share sheets
+/// are unreliable), and file_picker (import). Neither flow needs
+/// extra permissions: the share sheet and the system picker grant
+/// access to exactly what the user picks.
 class PlatformBackupFileGateway implements BackupFileGateway {
   @override
   Future<bool> shareBackupFile({
@@ -17,6 +20,18 @@ class PlatformBackupFileGateway implements BackupFileGateway {
     required String contents,
     Rect? sharePositionOrigin,
   }) async {
+    final desktop =
+        defaultTargetPlatform == TargetPlatform.windows ||
+        defaultTargetPlatform == TargetPlatform.macOS ||
+        defaultTargetPlatform == TargetPlatform.linux;
+    if (desktop) {
+      final saved = await FilePicker.saveFile(
+        fileName: fileName,
+        bytes: utf8.encode(contents),
+        mimeType: 'application/json',
+      );
+      return saved != null;
+    }
     final directory = await getTemporaryDirectory();
     final file = File('${directory.path}/$fileName');
     await file.writeAsString(contents, flush: true);
