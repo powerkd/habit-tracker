@@ -66,12 +66,22 @@
 - **已 push（2026-12-14）**：67 個文字檔已推上 main（commit c1aa74f）。先前 push 403 的真正原因是 `.github/workflows/ci.yml`：GitHub App 有 Contents read/write，但沒有 Workflows 權限，含 workflow 檔案的 push 整包被拒；排除 ci.yml 後一次成功，單獨推 ci.yml 仍 403 已驗證。ci.yml 已由作者手動經 GitHub 網頁新增（commit c42b860），第一次 CI（run 49191448603，2026-12-14）三個 job 全數成功：Analyze & test 2m 25s、Build Android (debug APK) 3m 56s、Build iOS (unsigned) 4m 26s；僅有 Node.js 20 deprecation 等 warning annotations，無錯誤
 
 ## 資料層實作狀態（2026-12-14）
-- Drift tables（habits／check_ins／settings）已實作，schemaVersion 維持 1（骨架無 table、未發布）；foreign_keys 開啟，habit 刪除 cascade
+- Drift tables（habits／check_ins／settings）已實作並 push（commit 109c6ad），schemaVersion 維持 1（骨架無 table、未發布）；foreign_keys 開啟，habit 刪除 cascade
 - domain：Habit／CheckIn entity、WeekdaySchedule、LocalDate、完成判定（count >= targetSnapshot），皆有單元測試
 - repository：watch/create/update/delete/reorder、打卡 increment/decrement（歸零刪列、snapshot 保留）、日期範圍與單一 habit 查詢；UUID 用 uuid package
 - settings 持久化：theme/accent 存 key-value table，啟動前載入；尚無語言設定 state（跟系統）
 - 備份：JSON v1 codec（型別化 BackupFormatException 驗證）＋整包取代 import（transaction）；round-trip／錯誤版本／格式錯誤／取代皆有測試
+- 本機驗證：flutter analyze 無問題、41 個測試全過；CI run 49199747594 三個 job 全數成功（Analyze & test 1m 48s、Android 3m 53s、iOS 2m 50s）
 - 下一步：習慣列表 UI 與 CRUD 畫面
+
+## 習慣列表與新增／編輯畫面（2026-12-14）
+- 習慣 tab：今日／全部 segmented control。今日只顯示當日排程習慣，色點＋名稱＋備註＋「count / target」＋圓形打卡鈕（可超過目標，完成為填滿勾選、文字轉次要色，無慶祝動畫）；左滑或長按 −1；點列進編輯。全部顯示所有習慣與排程摘要，點進編輯
+- 空狀態：無習慣（提示新增）、今日無排程（休息日訊息），皆雙語
+- 新增／編輯表單（modal）：名稱（必填驗證）、備註、8 色色盤、每日目標 stepper（1–20）、週一至週日排程切換（至少一天，附每天／平日 preset）、提醒開關＋時間選擇（只存 reminderMinutes，通知排程之後做）；編輯含刪除＋確認對話框（明示紀錄一併永久刪除）
+- application：todayProvider（可注入固定日期、App resume 時跨日刷新）、今日打卡 stream 合併 view state、HabitActions
+- 拖曳排序 UI 暫緩（repository 已支援 reorder，Cupertino inset grouped list 無原生 reorder，之後評估）
+- 本機驗證：flutter analyze 無問題、47 個測試全過（新增 6 個 widget tests：空狀態、今日篩選、休息日、打卡完成／長按 −1、新增驗證儲存、編輯改名／刪除確認）
+- 下一步建議：統計／詳情頁（日曆檢視、完成率）先於提醒通知——資料已齊、純本地邏輯可測；通知涉及雙平台權限與排程服務介面，適合獨立一輪
 
 ## 待討論
 - 開發節奏（配合打工排班與微積分課程）

@@ -22,7 +22,125 @@ class AppLocalizationsZh extends AppLocalizations {
   String get habitsEmptyTitle => '還沒有習慣';
 
   @override
-  String get habitsEmptyMessage => '習慣功能即將推出，這個版本只驗證專案骨架。';
+  String get habitsEmptyMessage => '點右上角的 + 新增你的第一個習慣。';
+
+  @override
+  String get todayEmptyTitle => '今天沒有排定的習慣';
+
+  @override
+  String get todayEmptyMessage => '好好休息。所有習慣都在「全部」列表裡。';
+
+  @override
+  String get todaySegment => '今日';
+
+  @override
+  String get allSegment => '全部';
+
+  @override
+  String get addHabit => '新增習慣';
+
+  @override
+  String get newHabitTitle => '新增習慣';
+
+  @override
+  String get editHabitTitle => '編輯習慣';
+
+  @override
+  String get cancel => '取消';
+
+  @override
+  String get save => '儲存';
+
+  @override
+  String get delete => '刪除';
+
+  @override
+  String get habitNameLabel => '名稱';
+
+  @override
+  String get habitNamePlaceholder => '例如：讀 10 頁書';
+
+  @override
+  String get habitNoteLabel => '備註';
+
+  @override
+  String get habitNotePlaceholder => '選填';
+
+  @override
+  String get colorLabel => '顏色';
+
+  @override
+  String get dailyTargetLabel => '每日目標';
+
+  @override
+  String targetPerDay(int count) {
+    return '每天 $count 次';
+  }
+
+  @override
+  String get scheduleLabel => '排程';
+
+  @override
+  String get scheduleRequiredHint => '至少選一天。';
+
+  @override
+  String get everyDay => '每天';
+
+  @override
+  String get weekdaysPreset => '平日';
+
+  @override
+  String get weekendsPreset => '週末';
+
+  @override
+  String get reminderLabel => '提醒';
+
+  @override
+  String get reminderTimeLabel => '時間';
+
+  @override
+  String get deleteHabit => '刪除習慣';
+
+  @override
+  String get deleteHabitConfirmTitle => '要刪除這個習慣嗎？';
+
+  @override
+  String get deleteHabitConfirmMessage => '這個習慣和它的全部打卡紀錄都會被永久刪除，無法復原。';
+
+  @override
+  String get checkInAction => '打卡';
+
+  @override
+  String get decrementAction => '減少一次打卡';
+
+  @override
+  String get loadErrorMessage => '載入習慣時發生問題。';
+
+  @override
+  String get weekdayShort1 => '一';
+
+  @override
+  String get weekdayShort2 => '二';
+
+  @override
+  String get weekdayShort3 => '三';
+
+  @override
+  String get weekdayShort4 => '四';
+
+  @override
+  String get weekdayShort5 => '五';
+
+  @override
+  String get weekdayShort6 => '六';
+
+  @override
+  String get weekdayShort7 => '日';
+
+  @override
+  String weekdaySummaryItem(String day) {
+    return '週$day';
+  }
 
   @override
   String get appearanceSection => '外觀';
@@ -75,7 +193,125 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get habitsEmptyTitle => '還沒有習慣';
 
   @override
-  String get habitsEmptyMessage => '習慣功能即將推出，這個版本只驗證專案骨架。';
+  String get habitsEmptyMessage => '點右上角的 + 新增你的第一個習慣。';
+
+  @override
+  String get todayEmptyTitle => '今天沒有排定的習慣';
+
+  @override
+  String get todayEmptyMessage => '好好休息。所有習慣都在「全部」列表裡。';
+
+  @override
+  String get todaySegment => '今日';
+
+  @override
+  String get allSegment => '全部';
+
+  @override
+  String get addHabit => '新增習慣';
+
+  @override
+  String get newHabitTitle => '新增習慣';
+
+  @override
+  String get editHabitTitle => '編輯習慣';
+
+  @override
+  String get cancel => '取消';
+
+  @override
+  String get save => '儲存';
+
+  @override
+  String get delete => '刪除';
+
+  @override
+  String get habitNameLabel => '名稱';
+
+  @override
+  String get habitNamePlaceholder => '例如：讀 10 頁書';
+
+  @override
+  String get habitNoteLabel => '備註';
+
+  @override
+  String get habitNotePlaceholder => '選填';
+
+  @override
+  String get colorLabel => '顏色';
+
+  @override
+  String get dailyTargetLabel => '每日目標';
+
+  @override
+  String targetPerDay(int count) {
+    return '每天 $count 次';
+  }
+
+  @override
+  String get scheduleLabel => '排程';
+
+  @override
+  String get scheduleRequiredHint => '至少選一天。';
+
+  @override
+  String get everyDay => '每天';
+
+  @override
+  String get weekdaysPreset => '平日';
+
+  @override
+  String get weekendsPreset => '週末';
+
+  @override
+  String get reminderLabel => '提醒';
+
+  @override
+  String get reminderTimeLabel => '時間';
+
+  @override
+  String get deleteHabit => '刪除習慣';
+
+  @override
+  String get deleteHabitConfirmTitle => '要刪除這個習慣嗎？';
+
+  @override
+  String get deleteHabitConfirmMessage => '這個習慣和它的全部打卡紀錄都會被永久刪除，無法復原。';
+
+  @override
+  String get checkInAction => '打卡';
+
+  @override
+  String get decrementAction => '減少一次打卡';
+
+  @override
+  String get loadErrorMessage => '載入習慣時發生問題。';
+
+  @override
+  String get weekdayShort1 => '一';
+
+  @override
+  String get weekdayShort2 => '二';
+
+  @override
+  String get weekdayShort3 => '三';
+
+  @override
+  String get weekdayShort4 => '四';
+
+  @override
+  String get weekdayShort5 => '五';
+
+  @override
+  String get weekdayShort6 => '六';
+
+  @override
+  String get weekdayShort7 => '日';
+
+  @override
+  String weekdaySummaryItem(String day) {
+    return '週$day';
+  }
 
   @override
   String get appearanceSection => '外觀';

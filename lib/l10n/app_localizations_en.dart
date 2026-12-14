@@ -22,8 +22,127 @@ class AppLocalizationsEn extends AppLocalizations {
   String get habitsEmptyTitle => 'No habits yet';
 
   @override
-  String get habitsEmptyMessage =>
-      'Habit tracking is coming soon. This build only verifies the project scaffold.';
+  String get habitsEmptyMessage => 'Add your first habit with the + button.';
+
+  @override
+  String get todayEmptyTitle => 'Nothing scheduled today';
+
+  @override
+  String get todayEmptyMessage =>
+      'Enjoy your rest day. Your habits are in the All list.';
+
+  @override
+  String get todaySegment => 'Today';
+
+  @override
+  String get allSegment => 'All';
+
+  @override
+  String get addHabit => 'Add habit';
+
+  @override
+  String get newHabitTitle => 'New Habit';
+
+  @override
+  String get editHabitTitle => 'Edit Habit';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get habitNameLabel => 'Name';
+
+  @override
+  String get habitNamePlaceholder => 'e.g. Read 10 pages';
+
+  @override
+  String get habitNoteLabel => 'Note';
+
+  @override
+  String get habitNotePlaceholder => 'Optional';
+
+  @override
+  String get colorLabel => 'Color';
+
+  @override
+  String get dailyTargetLabel => 'Daily target';
+
+  @override
+  String targetPerDay(int count) {
+    return '$count× a day';
+  }
+
+  @override
+  String get scheduleLabel => 'Schedule';
+
+  @override
+  String get scheduleRequiredHint => 'Pick at least one day.';
+
+  @override
+  String get everyDay => 'Every day';
+
+  @override
+  String get weekdaysPreset => 'Weekdays';
+
+  @override
+  String get weekendsPreset => 'Weekends';
+
+  @override
+  String get reminderLabel => 'Reminder';
+
+  @override
+  String get reminderTimeLabel => 'Time';
+
+  @override
+  String get deleteHabit => 'Delete Habit';
+
+  @override
+  String get deleteHabitConfirmTitle => 'Delete this habit?';
+
+  @override
+  String get deleteHabitConfirmMessage =>
+      'The habit and all of its check-in records will be permanently deleted. This cannot be undone.';
+
+  @override
+  String get checkInAction => 'Check in';
+
+  @override
+  String get decrementAction => 'Remove one check-in';
+
+  @override
+  String get loadErrorMessage => 'Something went wrong loading your habits.';
+
+  @override
+  String get weekdayShort1 => 'Mon';
+
+  @override
+  String get weekdayShort2 => 'Tue';
+
+  @override
+  String get weekdayShort3 => 'Wed';
+
+  @override
+  String get weekdayShort4 => 'Thu';
+
+  @override
+  String get weekdayShort5 => 'Fri';
+
+  @override
+  String get weekdayShort6 => 'Sat';
+
+  @override
+  String get weekdayShort7 => 'Sun';
+
+  @override
+  String weekdaySummaryItem(String day) {
+    return '$day';
+  }
 
   @override
   String get appearanceSection => 'Appearance';

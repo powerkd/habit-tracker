@@ -4,12 +4,12 @@ A calm, reliable habit tracker for Android and iOS, built with Flutter.
 One codebase, an iOS-native look on both platforms, system fonts, and
 Traditional Chinese / English localization.
 
-> **Status: data layer done, UI next.** The project structure, theming,
-> localization, tests, and CI are in place, and the data layer is
-> implemented: Drift schema (habits / check-ins / settings), domain
-> entities with unit tests, repositories, persisted appearance
-> settings, and versioned JSON backup export/import. Habit screens
-> (list, CRUD, check-in, statistics) are **not implemented yet**.
+> **Status: habit list + create/edit done.** The data layer
+> (Drift schema, domain, repositories, persisted settings, JSON
+> backup v1) and the first screens are implemented: Today / All
+> habit lists with check-in, and a create/edit form (color, daily
+> target, weekly schedule, reminder time). Statistics and
+> notification scheduling are **not implemented yet**.
 > See [docs/SPEC.md](docs/SPEC.md) for the agreed product spec
 > (Traditional Chinese).
 

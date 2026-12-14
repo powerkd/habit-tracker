@@ -4,7 +4,59 @@
   "habitsTab": "Habits",
   "settingsTab": "Settings",
   "habitsEmptyTitle": "No habits yet",
-  "habitsEmptyMessage": "Habit tracking is coming soon. This build only verifies the project scaffold.",
+  "habitsEmptyMessage": "Add your first habit with the + button.",
+  "todayEmptyTitle": "Nothing scheduled today",
+  "todayEmptyMessage": "Enjoy your rest day. Your habits are in the All list.",
+  "todaySegment": "Today",
+  "allSegment": "All",
+  "addHabit": "Add habit",
+  "newHabitTitle": "New Habit",
+  "editHabitTitle": "Edit Habit",
+  "cancel": "Cancel",
+  "save": "Save",
+  "delete": "Delete",
+  "habitNameLabel": "Name",
+  "habitNamePlaceholder": "e.g. Read 10 pages",
+  "habitNoteLabel": "Note",
+  "habitNotePlaceholder": "Optional",
+  "colorLabel": "Color",
+  "dailyTargetLabel": "Daily target",
+  "targetPerDay": "{count}× a day",
+  "@targetPerDay": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleLabel": "Schedule",
+  "scheduleRequiredHint": "Pick at least one day.",
+  "everyDay": "Every day",
+  "weekdaysPreset": "Weekdays",
+  "weekendsPreset": "Weekends",
+  "reminderLabel": "Reminder",
+  "reminderTimeLabel": "Time",
+  "deleteHabit": "Delete Habit",
+  "deleteHabitConfirmTitle": "Delete this habit?",
+  "deleteHabitConfirmMessage": "The habit and all of its check-in records will be permanently deleted. This cannot be undone.",
+  "checkInAction": "Check in",
+  "decrementAction": "Remove one check-in",
+  "loadErrorMessage": "Something went wrong loading your habits.",
+  "weekdayShort1": "Mon",
+  "weekdayShort2": "Tue",
+  "weekdayShort3": "Wed",
+  "weekdayShort4": "Thu",
+  "weekdayShort5": "Fri",
+  "weekdayShort6": "Sat",
+  "weekdayShort7": "Sun",
+  "weekdaySummaryItem": "{day}",
+  "@weekdaySummaryItem": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
   "appearanceSection": "Appearance",
   "themeModeLabel": "Theme",
   "themeSystem": "System",

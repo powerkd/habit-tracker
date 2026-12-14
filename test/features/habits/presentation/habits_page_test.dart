@@ -1,0 +1,210 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:habit_tracker/app/app.dart';
+import 'package:habit_tracker/features/habits/application/habit_providers.dart';
+import 'package:habit_tracker/features/habits/domain/habit.dart';
+import 'package:habit_tracker/features/habits/domain/local_date.dart';
+import 'package:habit_tracker/features/habits/domain/weekday_schedule.dart';
+import 'package:habit_tracker/features/habits/presentation/habit_form_page.dart';
+import 'package:habit_tracker/features/habits/presentation/habits_page.dart';
+
+import 'fake_habit_repository.dart';
+
+// 2026-12-14 is a Monday.
+final _monday = LocalDate(2026, 12, 14);
+
+Habit _habit({
+  required String id,
+  required String name,
+  WeekdaySchedule schedule = WeekdaySchedule.everyDay,
+  int targetCount = 1,
+  int sortOrder = 0,
+}) {
+  final now = DateTime(2026, 12, 1);
+  return Habit(
+    id: id,
+    name: name,
+    colorValue: 0xFF007AFF,
+    targetCount: targetCount,
+    schedule: schedule,
+    sortOrder: sortOrder,
+    createdAt: now,
+    updatedAt: now,
+  );
+}
+
+Future<void> _pumpApp(
+  WidgetTester tester,
+  FakeHabitRepository repository,
+) async {
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        habitRepositoryProvider.overrideWithValue(repository),
+        todayProvider.overrideWith(() => _FixedToday()),
+      ],
+      child: const HabitTrackerApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+class _FixedToday extends TodayController {
+  @override
+  LocalDate build() => _monday;
+}
+
+void main() {
+  testWidgets('empty state prompts to add the first habit', (tester) async {
+    await _pumpApp(tester, FakeHabitRepository());
+
+    expect(find.text('No habits yet'), findsOneWidget);
+    expect(find.byKey(const ValueKey('add-habit-button')), findsOneWidget);
+  });
+
+  testWidgets('today shows only habits scheduled today; All shows every '
+      'habit with its schedule', (tester) async {
+    final repository = FakeHabitRepository([
+      _habit(
+        id: 'mon',
+        name: 'Monday run',
+        schedule: const WeekdaySchedule(0x01),
+      ),
+      _habit(
+        id: 'tue',
+        name: 'Tuesday swim',
+        schedule: const WeekdaySchedule(0x02),
+        sortOrder: 1,
+      ),
+    ]);
+    await _pumpApp(tester, repository);
+
+    expect(find.text('Monday run'), findsOneWidget);
+    expect(find.text('Tuesday swim'), findsNothing);
+
+    await tester.tap(find.text('All'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Monday run'), findsOneWidget);
+    expect(find.text('Tuesday swim'), findsOneWidget);
+    expect(find.textContaining('Mon'), findsWidgets);
+  });
+
+  testWidgets('rest day message when nothing is scheduled today', (
+    tester,
+  ) async {
+    final repository = FakeHabitRepository([
+      _habit(
+        id: 'tue',
+        name: 'Tuesday swim',
+        schedule: const WeekdaySchedule(0x02),
+      ),
+    ]);
+    await _pumpApp(tester, repository);
+
+    expect(find.text('Nothing scheduled today'), findsOneWidget);
+  });
+
+  testWidgets('check-in increments progress, completes, and long-press '
+      'decrements', (tester) async {
+    final repository = FakeHabitRepository([
+      _habit(id: 'read', name: 'Read', targetCount: 2),
+    ]);
+    await _pumpApp(tester, repository);
+
+    expect(find.text('0 / 2'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('check-in-read')));
+    await tester.pumpAndSettle();
+    expect(find.text('1 / 2'), findsOneWidget);
+    expect(find.byIcon(CupertinoIcons.check_mark), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('check-in-read')));
+    await tester.pumpAndSettle();
+    expect(find.text('2 / 2'), findsOneWidget);
+    expect(find.byIcon(CupertinoIcons.check_mark), findsOneWidget);
+
+    await tester.longPress(find.text('Read'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 / 2'), findsOneWidget);
+  });
+
+  testWidgets('create form validates name and saves a new habit', (
+    tester,
+  ) async {
+    final repository = FakeHabitRepository();
+    await _pumpApp(tester, repository);
+
+    await tester.tap(find.byKey(const ValueKey('add-habit-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('New Habit'), findsOneWidget);
+
+    // Save is disabled until a name is entered.
+    final saveButton = tester.widget<CupertinoButton>(
+      find.byKey(const ValueKey('habit-save')),
+    );
+    expect(saveButton.onPressed, isNull);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('habit-name-field')),
+      'Meditate',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('habit-save')));
+    await tester.pumpAndSettle();
+
+    expect(repository.habits, hasLength(1));
+    expect(repository.habits.single.name, 'Meditate');
+    expect(find.byType(HabitsPage), findsOneWidget);
+    expect(find.text('Meditate'), findsOneWidget);
+  });
+
+  testWidgets('edit renames a habit; delete asks for confirmation', (
+    tester,
+  ) async {
+    final repository = FakeHabitRepository([_habit(id: 'read', name: 'Read')]);
+    await _pumpApp(tester, repository);
+
+    await tester.tap(find.text('All'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Read'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit Habit'), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('habit-name-field')),
+      'Read books',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('habit-save')));
+    await tester.pumpAndSettle();
+    expect(repository.habits.single.name, 'Read books');
+
+    // Reopen and delete, cancelling first.
+    await tester.tap(find.text('Read books'));
+    await tester.pumpAndSettle();
+    await tester.drag(
+      find.descendant(
+        of: find.byType(HabitFormPage),
+        matching: find.byType(ListView),
+      ),
+      const Offset(0, -500),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete Habit'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete this habit?'), findsOneWidget);
+
+    await tester.tap(find.text('Cancel').last);
+    await tester.pumpAndSettle();
+    expect(repository.habits, hasLength(1));
+
+    await tester.tap(find.text('Delete Habit'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(repository.habits, isEmpty);
+    expect(find.text('No habits yet'), findsOneWidget);
+  });
+}

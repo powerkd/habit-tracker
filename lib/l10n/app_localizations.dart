@@ -124,8 +124,236 @@ abstract class AppLocalizations {
   /// No description provided for @habitsEmptyMessage.
   ///
   /// In en, this message translates to:
-  /// **'Habit tracking is coming soon. This build only verifies the project scaffold.'**
+  /// **'Add your first habit with the + button.'**
   String get habitsEmptyMessage;
+
+  /// No description provided for @todayEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing scheduled today'**
+  String get todayEmptyTitle;
+
+  /// No description provided for @todayEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Enjoy your rest day. Your habits are in the All list.'**
+  String get todayEmptyMessage;
+
+  /// No description provided for @todaySegment.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get todaySegment;
+
+  /// No description provided for @allSegment.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allSegment;
+
+  /// No description provided for @addHabit.
+  ///
+  /// In en, this message translates to:
+  /// **'Add habit'**
+  String get addHabit;
+
+  /// No description provided for @newHabitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New Habit'**
+  String get newHabitTitle;
+
+  /// No description provided for @editHabitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Habit'**
+  String get editHabitTitle;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @habitNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get habitNameLabel;
+
+  /// No description provided for @habitNamePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Read 10 pages'**
+  String get habitNamePlaceholder;
+
+  /// No description provided for @habitNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get habitNoteLabel;
+
+  /// No description provided for @habitNotePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get habitNotePlaceholder;
+
+  /// No description provided for @colorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get colorLabel;
+
+  /// No description provided for @dailyTargetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily target'**
+  String get dailyTargetLabel;
+
+  /// No description provided for @targetPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}× a day'**
+  String targetPerDay(int count);
+
+  /// No description provided for @scheduleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get scheduleLabel;
+
+  /// No description provided for @scheduleRequiredHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick at least one day.'**
+  String get scheduleRequiredHint;
+
+  /// No description provided for @everyDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get everyDay;
+
+  /// No description provided for @weekdaysPreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekdays'**
+  String get weekdaysPreset;
+
+  /// No description provided for @weekendsPreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekends'**
+  String get weekendsPreset;
+
+  /// No description provided for @reminderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get reminderLabel;
+
+  /// No description provided for @reminderTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get reminderTimeLabel;
+
+  /// No description provided for @deleteHabit.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Habit'**
+  String get deleteHabit;
+
+  /// No description provided for @deleteHabitConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this habit?'**
+  String get deleteHabitConfirmTitle;
+
+  /// No description provided for @deleteHabitConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The habit and all of its check-in records will be permanently deleted. This cannot be undone.'**
+  String get deleteHabitConfirmMessage;
+
+  /// No description provided for @checkInAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in'**
+  String get checkInAction;
+
+  /// No description provided for @decrementAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove one check-in'**
+  String get decrementAction;
+
+  /// No description provided for @loadErrorMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong loading your habits.'**
+  String get loadErrorMessage;
+
+  /// No description provided for @weekdayShort1.
+  ///
+  /// In en, this message translates to:
+  /// **'Mon'**
+  String get weekdayShort1;
+
+  /// No description provided for @weekdayShort2.
+  ///
+  /// In en, this message translates to:
+  /// **'Tue'**
+  String get weekdayShort2;
+
+  /// No description provided for @weekdayShort3.
+  ///
+  /// In en, this message translates to:
+  /// **'Wed'**
+  String get weekdayShort3;
+
+  /// No description provided for @weekdayShort4.
+  ///
+  /// In en, this message translates to:
+  /// **'Thu'**
+  String get weekdayShort4;
+
+  /// No description provided for @weekdayShort5.
+  ///
+  /// In en, this message translates to:
+  /// **'Fri'**
+  String get weekdayShort5;
+
+  /// No description provided for @weekdayShort6.
+  ///
+  /// In en, this message translates to:
+  /// **'Sat'**
+  String get weekdayShort6;
+
+  /// No description provided for @weekdayShort7.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun'**
+  String get weekdayShort7;
+
+  /// No description provided for @weekdaySummaryItem.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}'**
+  String weekdaySummaryItem(String day);
 
   /// No description provided for @appearanceSection.
   ///
