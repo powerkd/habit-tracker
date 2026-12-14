@@ -345,4 +345,35 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get selectHabitMessage =>
       'Select a habit from the list to see its statistics and calendar.';
+
+  @override
+  String get desktopSection => 'Desktop';
+
+  @override
+  String get closeToTrayLabel => 'Close to system tray';
+
+  @override
+  String get closeToTrayFooter =>
+      'When on, closing the window keeps Habit Tracker running in the system tray so reminders can fire. Quit from the tray icon to exit.';
+
+  @override
+  String get launchAtStartupLabel => 'Launch at sign-in';
+
+  @override
+  String get notificationsDesktopFooter =>
+      'On Windows, reminders fire while Habit Tracker is running, including in the system tray. They do not fire after quitting the app, so keep close-to-tray or launch-at-sign-in on. If toasts never appear, check Windows Settings → System → Notifications.';
+
+  @override
+  String get trayOpen => 'Open Habit Tracker';
+
+  @override
+  String get trayQuit => 'Quit';
+
+  @override
+  String get trayAllDone => 'All done today';
+
+  @override
+  String trayRemaining(int count) {
+    return '$count remaining today';
+  }
 }

@@ -57,6 +57,12 @@ class SettingsPage extends ConsumerWidget {
           SliverToBoxAdapter(
             child: CupertinoListSection.insetGrouped(
               header: Text(l10n.notificationsSection),
+              footer: isWindowsPlatform
+                  ? Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text(l10n.notificationsDesktopFooter),
+                    )
+                  : null,
               children: [
                 CupertinoListTile(
                   title: Text(l10n.notificationsPermissionLabel),
@@ -83,6 +89,32 @@ class SettingsPage extends ConsumerWidget {
               ],
             ),
           ),
+          if (isWindowsPlatform)
+            SliverToBoxAdapter(
+              child: CupertinoListSection.insetGrouped(
+                header: Text(l10n.desktopSection),
+                footer: Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(l10n.closeToTrayFooter),
+                ),
+                children: [
+                  CupertinoListTile(
+                    title: Text(l10n.closeToTrayLabel),
+                    trailing: CupertinoSwitch(
+                      value: settings.closeToTray,
+                      onChanged: controller.setCloseToTray,
+                    ),
+                  ),
+                  CupertinoListTile(
+                    title: Text(l10n.launchAtStartupLabel),
+                    trailing: CupertinoSwitch(
+                      value: settings.launchAtStartup,
+                      onChanged: controller.setLaunchAtStartup,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           SliverToBoxAdapter(
             child: CupertinoListSection.insetGrouped(
               header: Text(l10n.accentColorLabel),

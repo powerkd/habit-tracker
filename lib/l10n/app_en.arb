@@ -135,5 +135,21 @@
   "importUnreadableMessage": "The selected file could not be read. Your current data was not changed.",
   "importFailedMessage": "The backup could not be imported. Your current data was not changed.",
   "selectHabitTitle": "No habit selected",
-  "selectHabitMessage": "Select a habit from the list to see its statistics and calendar."
+  "selectHabitMessage": "Select a habit from the list to see its statistics and calendar.",
+  "desktopSection": "Desktop",
+  "closeToTrayLabel": "Close to system tray",
+  "closeToTrayFooter": "When on, closing the window keeps Habit Tracker running in the system tray so reminders can fire. Quit from the tray icon to exit.",
+  "launchAtStartupLabel": "Launch at sign-in",
+  "notificationsDesktopFooter": "On Windows, reminders fire while Habit Tracker is running, including in the system tray. They do not fire after quitting the app, so keep close-to-tray or launch-at-sign-in on. If toasts never appear, check Windows Settings → System → Notifications.",
+  "trayOpen": "Open Habit Tracker",
+  "trayQuit": "Quit",
+  "trayAllDone": "All done today",
+  "trayRemaining": "{count} remaining today",
+  "@trayRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -13,6 +13,8 @@ class DriftSettingsRepository implements SettingsRepository {
 
   static const String themeModeKey = 'themeMode';
   static const String accentColorKey = 'accentColor';
+  static const String closeToTrayKey = 'closeToTray';
+  static const String launchAtStartupKey = 'launchAtStartup';
 
   @override
   Future<AppSettings> load() async {
@@ -29,6 +31,8 @@ class DriftSettingsRepository implements SettingsRepository {
         values[accentColorKey],
         AccentColor.blue,
       ),
+      closeToTray: values[closeToTrayKey] != 'false',
+      launchAtStartup: values[launchAtStartupKey] == 'true',
     );
   }
 
@@ -37,6 +41,8 @@ class DriftSettingsRepository implements SettingsRepository {
     await _database.transaction(() async {
       await _put(themeModeKey, settings.themeMode.name);
       await _put(accentColorKey, settings.accentColor.name);
+      await _put(closeToTrayKey, settings.closeToTray.toString());
+      await _put(launchAtStartupKey, settings.launchAtStartup.toString());
     });
   }
 

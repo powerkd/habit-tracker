@@ -104,10 +104,26 @@ Keyboard shortcuts (desktop):
 
 Data is stored locally per device (Drift/SQLite in the
 documents directory); use JSON backup export/import to move data
-between phone and desktop — there is no cloud sync. Reminder
-notifications are mobile-only for now; on Windows the settings
-page shows them as unavailable. Backup export on desktop opens
-a save-file dialog instead of a share sheet.
+between phone and desktop — there is no cloud sync. Backup export
+on desktop opens a save-file dialog instead of a share sheet.
+
+Desktop integration (Windows): the app lives in the system tray
+(menu shows today's remaining count; click to reopen, Quit to
+exit). Closing the window minimizes to the tray by default —
+toggle in Settings → Desktop — and launch-at-sign-in can be
+enabled there too. Window size/position/maximized state persist
+across restarts. Reminder notifications work on Windows as
+native toasts, but only while the app is running (tray counts);
+they do not fire after quitting, which is why close-to-tray and
+launch-at-sign-in matter. If toasts never appear, check
+Windows Settings → System → Notifications.
+
+Distribution: CI produces both a portable zip
+(`habit-tracker-windows`) and an Inno Setup installer
+(`habit-tracker-windows-installer`, per-user install, Start
+menu shortcut, optional desktop shortcut / launch-at-sign-in).
+The installer is unsigned, so SmartScreen may warn on first run
+("More info" → "Run anyway").
 
 Run checks the same way CI does:
 

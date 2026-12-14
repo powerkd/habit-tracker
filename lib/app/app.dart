@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart'
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/app/app_shell.dart';
 import 'package:habit_tracker/app/desktop_layout.dart';
+import 'package:habit_tracker/core/desktop/desktop_integration.dart';
 import 'package:habit_tracker/design_system/app_theme.dart';
 import 'package:habit_tracker/features/settings/application/settings_controller.dart';
 import 'package:habit_tracker/l10n/app_localizations.dart';
@@ -27,7 +28,9 @@ class HabitTrackerApp extends ConsumerWidget {
       ],
       supportedLocales: AppLocalizations.supportedLocales,
       scrollBehavior: const DesktopScrollBehavior(),
-      home: const DesktopContentFrame(child: AppShell()),
+      home: const DesktopIntegration(
+        child: DesktopContentFrame(child: AppShell()),
+      ),
     );
   }
 }

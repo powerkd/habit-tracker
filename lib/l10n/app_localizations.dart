@@ -707,6 +707,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select a habit from the list to see its statistics and calendar.'**
   String get selectHabitMessage;
+
+  /// No description provided for @desktopSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Desktop'**
+  String get desktopSection;
+
+  /// No description provided for @closeToTrayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Close to system tray'**
+  String get closeToTrayLabel;
+
+  /// No description provided for @closeToTrayFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'When on, closing the window keeps Habit Tracker running in the system tray so reminders can fire. Quit from the tray icon to exit.'**
+  String get closeToTrayFooter;
+
+  /// No description provided for @launchAtStartupLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Launch at sign-in'**
+  String get launchAtStartupLabel;
+
+  /// No description provided for @notificationsDesktopFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'On Windows, reminders fire while Habit Tracker is running, including in the system tray. They do not fire after quitting the app, so keep close-to-tray or launch-at-sign-in on. If toasts never appear, check Windows Settings → System → Notifications.'**
+  String get notificationsDesktopFooter;
+
+  /// No description provided for @trayOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Habit Tracker'**
+  String get trayOpen;
+
+  /// No description provided for @trayQuit.
+  ///
+  /// In en, this message translates to:
+  /// **'Quit'**
+  String get trayQuit;
+
+  /// No description provided for @trayAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All done today'**
+  String get trayAllDone;
+
+  /// No description provided for @trayRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} remaining today'**
+  String trayRemaining(int count);
 }
 
 class _AppLocalizationsDelegate

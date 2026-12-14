@@ -11,15 +11,31 @@ class AppSettings {
   const AppSettings({
     this.themeMode = AppThemeMode.system,
     this.accentColor = AccentColor.blue,
+    this.closeToTray = true,
+    this.launchAtStartup = false,
   });
 
   final AppThemeMode themeMode;
   final AccentColor accentColor;
 
-  AppSettings copyWith({AppThemeMode? themeMode, AccentColor? accentColor}) {
+  /// Windows: closing the window hides it to the system tray
+  /// instead of quitting. Ignored on mobile.
+  final bool closeToTray;
+
+  /// Windows: start automatically at sign-in. Ignored on mobile.
+  final bool launchAtStartup;
+
+  AppSettings copyWith({
+    AppThemeMode? themeMode,
+    AccentColor? accentColor,
+    bool? closeToTray,
+    bool? launchAtStartup,
+  }) {
     return AppSettings(
       themeMode: themeMode ?? this.themeMode,
       accentColor: accentColor ?? this.accentColor,
+      closeToTray: closeToTray ?? this.closeToTray,
+      launchAtStartup: launchAtStartup ?? this.launchAtStartup,
     );
   }
 
@@ -27,8 +43,11 @@ class AppSettings {
   bool operator ==(Object other) =>
       other is AppSettings &&
       other.themeMode == themeMode &&
-      other.accentColor == accentColor;
+      other.accentColor == accentColor &&
+      other.closeToTray == closeToTray &&
+      other.launchAtStartup == launchAtStartup;
 
   @override
-  int get hashCode => Object.hash(themeMode, accentColor);
+  int get hashCode =>
+      Object.hash(themeMode, accentColor, closeToTray, launchAtStartup);
 }

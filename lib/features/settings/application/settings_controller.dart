@@ -34,6 +34,16 @@ class SettingsController extends Notifier<AppSettings> {
     _persist();
   }
 
+  void setCloseToTray(bool value) {
+    state = state.copyWith(closeToTray: value);
+    _persist();
+  }
+
+  void setLaunchAtStartup(bool value) {
+    state = state.copyWith(launchAtStartup: value);
+    _persist();
+  }
+
   /// Re-reads persisted settings into state, e.g. after a backup
   /// restore replaced the settings table. Does not persist — storage
   /// is already the source of truth here.

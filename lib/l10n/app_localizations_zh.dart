@@ -323,6 +323,37 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get selectHabitMessage => '從左邊列表選擇一個習慣，查看它的統計與月曆。';
+
+  @override
+  String get desktopSection => '桌面';
+
+  @override
+  String get closeToTrayLabel => '關閉時縮到系統匣';
+
+  @override
+  String get closeToTrayFooter =>
+      '開啟時，關閉視窗會讓 Habit Tracker 繼續在系統匣執行，提醒才能跳出。要完全結束請從系統匣圖示選「結束」。';
+
+  @override
+  String get launchAtStartupLabel => '登入時自動啟動';
+
+  @override
+  String get notificationsDesktopFooter =>
+      'Windows 版提醒在 App 執行中（包含縮在系統匣）才會跳出，完全結束 App 後不會提醒，建議保持「關閉時縮到系統匣」或「登入時自動啟動」開啟。若通知一直沒出現，請檢查 Windows 設定 → 系統 → 通知。';
+
+  @override
+  String get trayOpen => '開啟 Habit Tracker';
+
+  @override
+  String get trayQuit => '結束';
+
+  @override
+  String get trayAllDone => '今天全部完成';
+
+  @override
+  String trayRemaining(int count) {
+    return '今天還剩 $count 個';
+  }
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -643,4 +674,35 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get selectHabitMessage => '從左邊列表選擇一個習慣，查看它的統計與月曆。';
+
+  @override
+  String get desktopSection => '桌面';
+
+  @override
+  String get closeToTrayLabel => '關閉時縮到系統匣';
+
+  @override
+  String get closeToTrayFooter =>
+      '開啟時，關閉視窗會讓 Habit Tracker 繼續在系統匣執行，提醒才能跳出。要完全結束請從系統匣圖示選「結束」。';
+
+  @override
+  String get launchAtStartupLabel => '登入時自動啟動';
+
+  @override
+  String get notificationsDesktopFooter =>
+      'Windows 版提醒在 App 執行中（包含縮在系統匣）才會跳出，完全結束 App 後不會提醒，建議保持「關閉時縮到系統匣」或「登入時自動啟動」開啟。若通知一直沒出現，請檢查 Windows 設定 → 系統 → 通知。';
+
+  @override
+  String get trayOpen => '開啟 Habit Tracker';
+
+  @override
+  String get trayQuit => '結束';
+
+  @override
+  String get trayAllDone => '今天全部完成';
+
+  @override
+  String trayRemaining(int count) {
+    return '今天還剩 $count 個';
+  }
 }

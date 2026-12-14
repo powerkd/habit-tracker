@@ -7,11 +7,15 @@ import 'package:flutter/foundation.dart';
 /// fake. All methods are best-effort: implementations should not throw
 /// for ordinary platform failures (permission denied, missing plugin),
 /// because a reminder problem must never break habit tracking.
-/// Reminder notifications are mobile-only for now; desktop builds
-/// (Windows) show an unavailable state instead of scheduling.
+/// Supported on Android, iOS, and Windows. On Windows reminders
+/// fire while the app is running (including minimized to the
+/// system tray); they do not fire after quitting the app.
 bool get remindersSupportedOnThisPlatform =>
     defaultTargetPlatform == TargetPlatform.android ||
-    defaultTargetPlatform == TargetPlatform.iOS;
+    defaultTargetPlatform == TargetPlatform.iOS ||
+    defaultTargetPlatform == TargetPlatform.windows;
+
+bool get isWindowsPlatform => defaultTargetPlatform == TargetPlatform.windows;
 
 abstract interface class ReminderScheduler {
   /// Initializes the underlying plugin. [onTap] receives the habit id
