@@ -14,10 +14,14 @@ class AllHabitsSection extends StatelessWidget {
     required this.editing,
     required this.onTapHabit,
     required this.onReorder,
+    this.selectedHabitId,
   });
 
   final List<Habit> habits;
   final bool editing;
+
+  /// Habit shown in the detail pane (two-pane desktop), if any.
+  final String? selectedHabitId;
   final void Function(Habit habit) onTapHabit;
   final void Function(int oldIndex, int newIndex) onReorder;
 
@@ -29,7 +33,11 @@ class AllHabitsSection extends StatelessWidget {
     return CupertinoListSection.insetGrouped(
       children: [
         for (final habit in habits)
-          AllHabitTile(habit: habit, onTap: () => onTapHabit(habit)),
+          AllHabitTile(
+            habit: habit,
+            selected: habit.id == selectedHabitId,
+            onTap: () => onTapHabit(habit),
+          ),
       ],
     );
   }
@@ -43,9 +51,13 @@ class TodayHabitsSection extends StatelessWidget {
     required this.onIncrement,
     required this.onDecrement,
     required this.onTapHabit,
+    this.selectedHabitId,
   });
 
   final List<HabitDayProgress> progressList;
+
+  /// Habit shown in the detail pane (two-pane desktop), if any.
+  final String? selectedHabitId;
   final void Function(String habitId) onIncrement;
   final void Function(String habitId) onDecrement;
   final void Function(Habit habit) onTapHabit;
@@ -57,6 +69,7 @@ class TodayHabitsSection extends StatelessWidget {
         for (final progress in progressList)
           TodayHabitTile(
             progress: progress,
+            selected: progress.habit.id == selectedHabitId,
             onIncrement: () => onIncrement(progress.habit.id),
             onDecrement: () => onDecrement(progress.habit.id),
             onTap: () => onTapHabit(progress.habit),

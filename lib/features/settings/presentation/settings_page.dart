@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:async';
 
 import 'package:habit_tracker/design_system/app_theme.dart';
+import 'package:habit_tracker/app/desktop_layout.dart';
 import 'package:habit_tracker/design_system/glass.dart';
+import 'package:habit_tracker/design_system/hover_highlight.dart';
 import 'package:habit_tracker/core/notifications/reminder_scheduler.dart';
 import 'package:habit_tracker/features/habits/application/habit_providers.dart';
 import 'package:habit_tracker/features/settings/application/settings_controller.dart';
@@ -86,30 +88,37 @@ class SettingsPage extends ConsumerWidget {
               header: Text(l10n.accentColorLabel),
               children: [
                 for (final color in AccentColor.values)
-                  CupertinoListTile(
-                    leading: Container(
-                      width: 24,
-                      height: 24,
-                      decoration: BoxDecoration(
-                        color: AppTheme.accentColor(color),
-                        shape: BoxShape.circle,
+                  HoverRegion(
+                    builder: (context, hovered) => CupertinoListTile(
+                      backgroundColor: rowBackgroundColor(
+                        context,
+                        hovered: hovered,
+                        selected: settings.accentColor == color,
                       ),
+                      leading: Container(
+                        width: 24,
+                        height: 24,
+                        decoration: BoxDecoration(
+                          color: AppTheme.accentColor(color),
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      title: Text(_accentName(l10n, color)),
+                      trailing: settings.accentColor == color
+                          ? Icon(
+                              CupertinoIcons.check_mark,
+                              color: CupertinoTheme.of(context).primaryColor,
+                            )
+                          : null,
+                      onTap: () => controller.setAccentColor(color),
                     ),
-                    title: Text(_accentName(l10n, color)),
-                    trailing: settings.accentColor == color
-                        ? Icon(
-                            CupertinoIcons.check_mark,
-                            color: CupertinoTheme.of(context).primaryColor,
-                          )
-                        : null,
-                    onTap: () => controller.setAccentColor(color),
                   ),
               ],
             ),
           ),
           const SliverToBoxAdapter(child: BackupSection()),
-          const SliverToBoxAdapter(
-            child: SizedBox(height: kGlassTabBarClearance),
+          SliverToBoxAdapter(
+            child: SizedBox(height: bottomScrollClearance(context)),
           ),
         ],
       ),

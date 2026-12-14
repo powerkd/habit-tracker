@@ -134,3 +134,18 @@ final pendingHabitDetailProvider =
     NotifierProvider<PendingHabitDetailController, String?>(
       PendingHabitDetailController.new,
     );
+
+/// "New habit" requests from the app shell's Ctrl+N shortcut,
+/// consumed by the habits page which owns the form presentation.
+/// A counter so repeated presses each register.
+class NewHabitRequestController extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void request() => state++;
+}
+
+final newHabitRequestProvider =
+    NotifierProvider<NewHabitRequestController, int>(
+      NewHabitRequestController.new,
+    );

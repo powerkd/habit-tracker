@@ -85,13 +85,29 @@ flutter run -d windows          # run on Windows
 flutter build windows --release # exe + dlls in build/windows/x64/runner/Release/
 ```
 
-The desktop layout centers content in a readable column on wide
-windows. Data is stored locally per device (Drift/SQLite in the
+Windows is the primary platform; Android/iOS are retained with
+the same codebase and feature set. The layout adapts to window
+width: at 900pt and wider a glass sidebar replaces the bottom
+tab bar, and the habits view becomes two panes (list + detail,
+add/edit as a centered dialog); narrower windows keep the mobile
+layout and navigation. Rows and buttons have mouse hover states.
+
+Keyboard shortcuts (desktop):
+
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl+N` | New habit |
+| `Ctrl+1` / `Ctrl+2` | Go to Habits / Settings |
+| `↑` / `↓` | Move habit selection |
+| `Enter` / `Space` | Check in the selected habit |
+| `Esc` | Close dialog / go back |
+
+Data is stored locally per device (Drift/SQLite in the
 documents directory); use JSON backup export/import to move data
 between phone and desktop — there is no cloud sync. Reminder
-notifications are mobile-only; on Windows the settings page shows
-them as unavailable. Backup export on desktop opens a save-file
-dialog instead of a share sheet.
+notifications are mobile-only for now; on Windows the settings
+page shows them as unavailable. Backup export on desktop opens
+a save-file dialog instead of a share sheet.
 
 Run checks the same way CI does:
 

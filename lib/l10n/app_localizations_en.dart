@@ -338,4 +338,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get importFailedMessage =>
       'The backup could not be imported. Your current data was not changed.';
+
+  @override
+  String get selectHabitTitle => 'No habit selected';
+
+  @override
+  String get selectHabitMessage =>
+      'Select a habit from the list to see its statistics and calendar.';
 }

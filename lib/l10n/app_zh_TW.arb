@@ -99,5 +99,7 @@
   "importInvalidMessage": "這個檔案不是有效的 Habit Tracker 備份，目前的資料未被更動。",
   "importUnsupportedVersionMessage": "這份備份的格式版本為 {version}，目前的 App 版本不支援。目前的資料未被更動。",
   "importUnreadableMessage": "無法讀取所選檔案，目前的資料未被更動。",
-  "importFailedMessage": "無法匯入這份備份，目前的資料未被更動。"
+  "importFailedMessage": "無法匯入這份備份，目前的資料未被更動。",
+  "selectHabitTitle": "尚未選擇習慣",
+  "selectHabitMessage": "從左邊列表選擇一個習慣，查看它的統計與月曆。"
 }

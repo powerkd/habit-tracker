@@ -133,5 +133,7 @@
     }
   },
   "importUnreadableMessage": "The selected file could not be read. Your current data was not changed.",
-  "importFailedMessage": "The backup could not be imported. Your current data was not changed."
+  "importFailedMessage": "The backup could not be imported. Your current data was not changed.",
+  "selectHabitTitle": "No habit selected",
+  "selectHabitMessage": "Select a habit from the list to see its statistics and calendar."
 }

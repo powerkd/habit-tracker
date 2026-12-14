@@ -1,0 +1,128 @@
+part of 'habits_page.dart';
+
+/// Keyboard selection/check-in and list body construction for
+/// [HabitsPage], split out to keep the page file readable.
+extension _HabitsPageSections on _HabitsPageState {
+  /// Desktop keyboard: arrows move the selection through the
+  /// visible list, Enter/Space checks the selected habit in
+  /// (only when it is scheduled today). Text fields live in the
+  /// form dialog/sheet on another route, so they never see this.
+  bool _onHardwareKey(KeyEvent event) {
+    if (event is! KeyDownEvent || _editingAll || !mounted) return false;
+    // Only while the habits list itself is visible: not on the
+    // settings destination, under a modal form, or behind a
+    // pushed detail page.
+    if (ref.read(activeDestinationProvider) != 0) return false;
+    if (Navigator.of(context, rootNavigator: true).canPop()) return false;
+    if (Navigator.of(context).canPop()) return false;
+    final key = event.logicalKey;
+    if (key == LogicalKeyboardKey.arrowDown ||
+        key == LogicalKeyboardKey.arrowUp) {
+      if (_visibleHabits.isEmpty) return false;
+      final current = _visibleHabits.indexWhere(
+        (habit) => habit.id == _selectedHabitId,
+      );
+      final delta = key == LogicalKeyboardKey.arrowDown ? 1 : -1;
+      final next = current < 0
+          ? (delta > 0 ? 0 : _visibleHabits.length - 1)
+          : (current + delta).clamp(0, _visibleHabits.length - 1);
+      _selectHabit(_visibleHabits[next].id);
+      return true;
+    }
+    if (key == LogicalKeyboardKey.enter ||
+        key == LogicalKeyboardKey.numpadEnter ||
+        key == LogicalKeyboardKey.space) {
+      final id = _selectedHabitId;
+      if (id == null) return false;
+      final today = ref.read(todayHabitsProvider).asData?.value ?? const [];
+      if (!today.any((progress) => progress.habit.id == id)) {
+        return false;
+      }
+      unawaited(ref.read(habitActionsProvider).increment(id));
+      return true;
+    }
+    return false;
+  }
+
+  List<Widget> _bodySlivers(
+    BuildContext context,
+    AppLocalizations l10n,
+    AsyncValue<List<Habit>> habits,
+    AsyncValue<List<HabitDayProgress>> todayHabits,
+    HabitActions actions, {
+    required bool editing,
+  }) {
+    return habits.when(
+      loading: () => const [_loadingSliver],
+      error: (_, _) => [_messageSliver(l10n.loadErrorMessage)],
+      data: (allHabits) {
+        if (allHabits.isEmpty) {
+          return [
+            _messageSliver(
+              l10n.habitsEmptyTitle,
+              icon: CupertinoIcons.check_mark_circled,
+              message: l10n.habitsEmptyMessage,
+            ),
+          ];
+        }
+        if (_segment == _HabitsSegment.all) {
+          final ordered = _optimisticOrder.apply(allHabits);
+          return [
+            SliverToBoxAdapter(
+              child: AllHabitsSection(
+                habits: ordered,
+                editing: editing,
+                selectedHabitId: _twoPane ? _selectedHabitId : null,
+                onTapHabit: _openDetail,
+                onReorder: (oldIndex, newIndex) =>
+                    unawaited(_onReorder(ordered, oldIndex, newIndex, actions)),
+              ),
+            ),
+          ];
+        }
+        return todayHabits.when(
+          loading: () => const [_loadingSliver],
+          error: (_, _) => [_messageSliver(l10n.loadErrorMessage)],
+          data: (progressList) {
+            if (progressList.isEmpty) {
+              return [
+                _messageSliver(
+                  l10n.todayEmptyTitle,
+                  icon: CupertinoIcons.moon,
+                  message: l10n.todayEmptyMessage,
+                ),
+              ];
+            }
+            return [
+              SliverToBoxAdapter(
+                child: TodayHabitsSection(
+                  progressList: progressList,
+                  selectedHabitId: _twoPane ? _selectedHabitId : null,
+                  onIncrement: (id) => unawaited(actions.increment(id)),
+                  onDecrement: (id) => unawaited(actions.decrement(id)),
+                  onTapHabit: _openDetail,
+                ),
+              ),
+            ];
+          },
+        );
+      },
+    );
+  }
+}
+
+const _loadingSliver = SliverFillRemaining(
+  hasScrollBody: false,
+  child: Center(child: CupertinoActivityIndicator()),
+);
+
+Widget _messageSliver(
+  String title, {
+  IconData icon = CupertinoIcons.exclamationmark_circle,
+  String message = '',
+}) {
+  return SliverFillRemaining(
+    hasScrollBody: false,
+    child: HabitsEmptyState(icon: icon, title: title, message: message),
+  );
+}

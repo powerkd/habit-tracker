@@ -96,6 +96,7 @@ class _GlassPressable extends StatefulWidget {
 
 class _GlassPressableState extends State<_GlassPressable> {
   bool _pressed = false;
+  bool _hovered = false;
 
   @override
   Widget build(BuildContext context) {
@@ -104,41 +105,48 @@ class _GlassPressableState extends State<_GlassPressable> {
       button: true,
       enabled: enabled,
       label: widget.semanticLabel,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: enabled ? (_) => setState(() => _pressed = true) : null,
-        onTapCancel: enabled ? () => setState(() => _pressed = false) : null,
-        onTapUp: enabled ? (_) => setState(() => _pressed = false) : null,
-        onTap: widget.onPressed,
-        child: AnimatedScale(
-          scale: _pressed ? 1.07 : 1,
-          duration: Duration(milliseconds: _pressed ? 140 : 320),
-          curve: _pressed ? Curves.easeOut : Curves.elasticOut,
-          child: AnimatedOpacity(
-            opacity: enabled ? 1 : 0.45,
-            duration: const Duration(milliseconds: 120),
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                widget.child,
-                // Brightening wash while pressed. All glass buttons
-                // are pills/circles, so a pill clip matches them.
-                Positioned.fill(
-                  child: IgnorePointer(
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 140),
-                      decoration: ShapeDecoration(
-                        color: CupertinoColors.white.withValues(
-                          alpha: _pressed ? 0.22 : 0,
-                        ),
-                        shape: const RoundedSuperellipseBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(999)),
+      child: MouseRegion(
+        cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
+        onEnter: enabled ? (_) => setState(() => _hovered = true) : null,
+        onExit: enabled ? (_) => setState(() => _hovered = false) : null,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: enabled ? (_) => setState(() => _pressed = true) : null,
+          onTapCancel: enabled ? () => setState(() => _pressed = false) : null,
+          onTapUp: enabled ? (_) => setState(() => _pressed = false) : null,
+          onTap: widget.onPressed,
+          child: AnimatedScale(
+            scale: _pressed ? 1.07 : (_hovered ? 1.03 : 1),
+            duration: Duration(milliseconds: _pressed ? 140 : 320),
+            curve: _pressed ? Curves.easeOut : Curves.elasticOut,
+            child: AnimatedOpacity(
+              opacity: enabled ? 1 : 0.45,
+              duration: const Duration(milliseconds: 120),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  widget.child,
+                  // Brightening wash while pressed. All glass buttons
+                  // are pills/circles, so a pill clip matches them.
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 140),
+                        decoration: ShapeDecoration(
+                          color: CupertinoColors.white.withValues(
+                            alpha: _pressed ? 0.22 : (_hovered ? 0.1 : 0),
+                          ),
+                          shape: const RoundedSuperellipseBorder(
+                            borderRadius: BorderRadius.all(
+                              Radius.circular(999),
+                            ),
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

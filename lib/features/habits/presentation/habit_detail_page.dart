@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/design_system/glass.dart';
@@ -7,7 +5,8 @@ import 'package:habit_tracker/features/habits/application/habit_detail_state.dar
 import 'package:habit_tracker/features/habits/domain/habit.dart';
 import 'package:habit_tracker/features/habits/domain/habit_stats.dart';
 import 'package:habit_tracker/features/habits/domain/local_date.dart';
-import 'package:habit_tracker/features/habits/presentation/habit_form_page.dart';
+import 'package:habit_tracker/app/desktop_layout.dart';
+import 'package:habit_tracker/features/habits/presentation/habit_form_presentation.dart';
 import 'package:habit_tracker/features/habits/presentation/schedule_summary.dart';
 import 'package:habit_tracker/features/habits/presentation/widgets/habit_calendar.dart';
 import 'package:habit_tracker/features/habits/presentation/widgets/habit_stats_summary.dart';
@@ -17,10 +16,22 @@ import 'package:intl/intl.dart';
 /// Habit detail: header, completion statistics, and a month
 /// calendar. Read-only apart from the Edit button — tapping a day
 /// shows that day's record, there is no make-up check-in editing.
+///
+/// Pushed as a page on narrow windows; [embedded] in the right
+/// pane of the two-pane desktop layout, where there is no back
+/// button and deletion reports through [onDeleted] instead of
+/// popping a route.
 class HabitDetailPage extends ConsumerStatefulWidget {
-  const HabitDetailPage({super.key, required this.habitId});
+  const HabitDetailPage({
+    super.key,
+    required this.habitId,
+    this.embedded = false,
+    this.onDeleted,
+  });
 
   final String habitId;
+  final bool embedded;
+  final VoidCallback? onDeleted;
 
   @override
   ConsumerState<HabitDetailPage> createState() => _HabitDetailPageState();
@@ -30,17 +41,7 @@ class _HabitDetailPageState extends ConsumerState<HabitDetailPage> {
   LocalDate? _selectedDate;
   bool _poppedAfterDelete = false;
 
-  void _openEdit(Habit habit) {
-    unawaited(
-      // Modal form covers the floating tab bar, iOS-style.
-      Navigator.of(context, rootNavigator: true).push(
-        CupertinoPageRoute<void>(
-          fullscreenDialog: true,
-          builder: (_) => HabitFormPage(habit: habit),
-        ),
-      ),
-    );
-  }
+  void _openEdit(Habit habit) => showHabitForm(context, habit: habit);
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +58,7 @@ class _HabitDetailPageState extends ConsumerState<HabitDetailPage> {
         navigationBar: CupertinoNavigationBar(
           backgroundColor: glassNavBarBackground(context),
           border: null,
-          leading: _backButton(context),
+          leading: widget.embedded ? null : _backButton(context),
         ),
         child: Center(child: Text(l10n.loadErrorMessage)),
       ),
@@ -69,7 +70,12 @@ class _HabitDetailPageState extends ConsumerState<HabitDetailPage> {
           if (!_poppedAfterDelete) {
             _poppedAfterDelete = true;
             WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) Navigator.of(context).pop();
+              if (!mounted) return;
+              if (widget.embedded) {
+                widget.onDeleted?.call();
+              } else {
+                Navigator.of(context).pop();
+              }
             });
           }
           return const CupertinoPageScaffold(
@@ -92,7 +98,7 @@ class _HabitDetailPageState extends ConsumerState<HabitDetailPage> {
                 backgroundColor: glassNavBarBackground(context),
                 border: null,
                 automaticallyImplyLeading: false,
-                leading: _backButton(context),
+                leading: widget.embedded ? null : _backButton(context),
                 trailing: GlassPillButton(
                   key: const ValueKey('habit-detail-edit'),
                   label: l10n.edit,
@@ -144,11 +150,11 @@ class _HabitDetailPageState extends ConsumerState<HabitDetailPage> {
               ),
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
+                  padding: EdgeInsets.fromLTRB(
                     32,
                     4,
                     32,
-                    kGlassTabBarClearance,
+                    bottomScrollClearance(context),
                   ),
                   child: Text(
                     _dayDetailLine(l10n, state, selectedDate),

@@ -317,6 +317,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get importFailedMessage => '無法匯入這份備份，目前的資料未被更動。';
+
+  @override
+  String get selectHabitTitle => '尚未選擇習慣';
+
+  @override
+  String get selectHabitMessage => '從左邊列表選擇一個習慣，查看它的統計與月曆。';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -631,4 +637,10 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get importFailedMessage => '無法匯入這份備份，目前的資料未被更動。';
+
+  @override
+  String get selectHabitTitle => '尚未選擇習慣';
+
+  @override
+  String get selectHabitMessage => '從左邊列表選擇一個習慣，查看它的統計與月曆。';
 }

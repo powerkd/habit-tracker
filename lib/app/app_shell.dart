@@ -3,9 +3,12 @@ import 'dart:async';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter/services.dart'
-    show KeyDownEvent, LogicalKeyboardKey, SystemNavigator;
+    show HardwareKeyboard, KeyDownEvent, LogicalKeyboardKey, SystemNavigator;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:habit_tracker/app/desktop_layout.dart';
+import 'package:habit_tracker/app/glass_sidebar.dart';
 import 'package:habit_tracker/app/glass_tab_bar.dart';
+import 'package:habit_tracker/app/shell_state.dart';
 import 'package:habit_tracker/design_system/glass.dart';
 import 'package:habit_tracker/features/habits/application/habit_detail_state.dart';
 import 'package:habit_tracker/features/habits/application/habit_providers.dart';
@@ -13,9 +16,12 @@ import 'package:habit_tracker/features/habits/presentation/habits_page.dart';
 import 'package:habit_tracker/features/settings/presentation/settings_page.dart';
 import 'package:habit_tracker/l10n/app_localizations.dart';
 
-/// Bottom tab shell with a floating glass tab bar (iOS 26 style);
-/// content scrolls under it. Each tab keeps its own navigator so
-/// pushed pages stay inside the tab, as with CupertinoTabScaffold.
+/// Adaptive shell: bottom floating glass tab bar (iOS 26 style)
+/// on narrow windows, left glass sidebar on wide (desktop)
+/// windows. Content scrolls under the chrome. Each destination
+/// keeps its own navigator so pushed pages stay inside it, as
+/// with CupertinoTabScaffold. Desktop shortcuts: Ctrl+1/Ctrl+2
+/// switch destinations, Ctrl+N starts a new habit, Esc goes back.
 ///
 /// Also owns reminder refresh on start/resume so pending
 /// notifications track date, timezone, and completion changes, and
@@ -40,11 +46,15 @@ class _AppShellState extends ConsumerState<AppShell>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Global handler: focus-based shortcuts break when the
+    // IndexedStack hides the focused destination.
+    HardwareKeyboard.instance.addHandler(_onHardwareKey);
     unawaited(_refreshReminders());
   }
 
   @override
   void dispose() {
+    HardwareKeyboard.instance.removeHandler(_onHardwareKey);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -87,16 +97,48 @@ class _AppShellState extends ConsumerState<AppShell>
     return false;
   }
 
+  /// Ctrl+1/Ctrl+2/Ctrl+N/Esc, scoped away from modal routes
+  /// (form dialog/sheet handle their own Escape and text input).
+  bool _onHardwareKey(KeyEvent event) {
+    if (event is! KeyDownEvent || !mounted) return false;
+    if (Navigator.of(context, rootNavigator: true).canPop()) return false;
+    if (event.logicalKey == LogicalKeyboardKey.escape) {
+      _onSystemBack(fromEscape: true);
+      return true;
+    }
+    final keyboard = HardwareKeyboard.instance;
+    if (!keyboard.isControlPressed && !keyboard.isMetaPressed) {
+      return false;
+    }
+    switch (event.logicalKey) {
+      case LogicalKeyboardKey.digit1:
+        _onTabTap(0);
+      case LogicalKeyboardKey.digit2:
+        _onTabTap(1);
+      case LogicalKeyboardKey.keyN:
+        if (_index != 0) _selectTab(0);
+        ref.read(newHabitRequestProvider.notifier).request();
+      default:
+        return false;
+    }
+    return true;
+  }
+
+  void _selectTab(int index) {
+    setState(() {
+      _index = index;
+      _tabBarMinimized = false;
+    });
+    ref.read(activeDestinationProvider.notifier).select(index);
+  }
+
   void _onTabTap(int index) {
     if (index == _index) {
       // Re-tapping the current tab pops it back to its root, iOS-style.
       _navigatorKeys[index].currentState?.popUntil((route) => route.isFirst);
       return;
     }
-    setState(() {
-      _index = index;
-      _tabBarMinimized = false;
-    });
+    _selectTab(index);
   }
 
   /// System back pops the current tab's navigator first. On
@@ -113,39 +155,55 @@ class _AppShellState extends ConsumerState<AppShell>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Focus(
-      autofocus: true,
-      onKeyEvent: (node, event) {
-        if (event is KeyDownEvent &&
-            event.logicalKey == LogicalKeyboardKey.escape) {
-          _onSystemBack(fromEscape: true);
-          return KeyEventResult.handled;
-        }
-        return KeyEventResult.ignored;
+    final wide = isWideLayout(context);
+    final items = [
+      GlassTabItem(
+        icon: CupertinoIcons.check_mark_circled,
+        label: l10n.habitsTab,
+      ),
+      GlassTabItem(icon: CupertinoIcons.settings, label: l10n.settingsTab),
+    ];
+    final content = NotificationListener<UserScrollNotification>(
+      onNotification: _onScroll,
+      child: IndexedStack(
+        index: _index,
+        children: [
+          _tabNavigator(0, const HabitsPage()),
+          _tabNavigator(1, const SettingsPage()),
+        ],
+      ),
+    );
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _onSystemBack();
       },
-      child: PopScope(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) _onSystemBack();
-        },
-        child: Stack(
-          children: [
-            NotificationListener<UserScrollNotification>(
-              onNotification: _onScroll,
-              child: IndexedStack(
-                index: _index,
-                children: [
-                  _tabNavigator(0, const HabitsPage()),
-                  _tabNavigator(1, const SettingsPage()),
-                ],
-              ),
+      child: Stack(
+        children: [
+          if (wide)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                GlassSidebar(
+                  items: items,
+                  currentIndex: _index,
+                  onTap: _onTabTap,
+                ),
+                Expanded(child: content),
+              ],
+            )
+          else
+            content,
+          Positioned(
+            left: wide ? GlassSidebar.width : 0,
+            right: 0,
+            top: 0,
+            child: const GlassScrollEdge(
+              edge: VerticalDirection.up,
+              height: 72,
             ),
-            const Positioned(
-              left: 0,
-              right: 0,
-              top: 0,
-              child: GlassScrollEdge(edge: VerticalDirection.up, height: 72),
-            ),
+          ),
+          if (!wide) ...[
             const Positioned(
               left: 0,
               right: 0,
@@ -160,20 +218,11 @@ class _AppShellState extends ConsumerState<AppShell>
                 minimized: _tabBarMinimized,
                 currentIndex: _index,
                 onTap: _onTabTap,
-                items: [
-                  GlassTabItem(
-                    icon: CupertinoIcons.check_mark_circled,
-                    label: l10n.habitsTab,
-                  ),
-                  GlassTabItem(
-                    icon: CupertinoIcons.settings,
-                    label: l10n.settingsTab,
-                  ),
-                ],
+                items: items,
               ),
             ),
           ],
-        ),
+        ],
       ),
     );
   }

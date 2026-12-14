@@ -1,0 +1,49 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
+
+/// Mouse hover tracking for desktop rows and buttons. Touch
+/// devices never trigger it, so mobile appearance is unchanged.
+class HoverRegion extends StatefulWidget {
+  const HoverRegion({super.key, required this.builder, this.cursor});
+
+  final Widget Function(BuildContext context, bool hovered) builder;
+
+  /// Pointer shown while hovering; defaults to the click cursor
+  /// for tappable rows.
+  final MouseCursor? cursor;
+
+  @override
+  State<HoverRegion> createState() => _HoverRegionState();
+}
+
+class _HoverRegionState extends State<HoverRegion> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: widget.cursor ?? SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: widget.builder(context, _hovered),
+    );
+  }
+}
+
+/// Background for a list row in its resting / hovered / selected
+/// states, shared by habit rows and settings rows. Returns null
+/// for the resting state so the grouped-list default shows.
+Color? rowBackgroundColor(
+  BuildContext context, {
+  required bool hovered,
+  bool selected = false,
+}) {
+  final accent = CupertinoTheme.of(context).primaryColor;
+  if (selected) return accent.withValues(alpha: 0.14);
+  if (hovered) {
+    final dark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
+    return CupertinoColors.systemGrey
+        .resolveFrom(context)
+        .withValues(alpha: dark ? 0.22 : 0.12);
+  }
+  return null;
+}

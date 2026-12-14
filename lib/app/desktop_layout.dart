@@ -2,10 +2,28 @@ import 'dart:ui' show PointerDeviceKind;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 
-/// Desktop adaptation: on wide windows (Windows) the phone layout
-/// is centered in a readable column instead of stretching full
-/// width, over the grouped background. Narrow windows and phones
-/// are untouched.
+/// Window width at which the desktop shell takes over: left
+/// sidebar navigation instead of the bottom glass tab bar.
+/// Windows is the primary platform and its default window
+/// (1100×760) lands well above this; phones stay below it.
+const double kWideLayoutBreakpoint = 900;
+
+/// Whether the window is wide enough for the desktop shell.
+bool isWideLayout(BuildContext context) =>
+    MediaQuery.sizeOf(context).width >= kWideLayoutBreakpoint;
+
+/// Trailing scroll clearance: the floating tab bar only exists in
+/// the narrow shell, so wide windows need just a little breathing
+/// room at the end of a scroll view.
+double bottomScrollClearance(BuildContext context) =>
+    isWideLayout(context) ? 32 : 104;
+
+/// Desktop adaptation for in-between widths (small desktop window,
+/// tablet): the phone layout is centered in a readable column
+/// instead of stretching full width, over the grouped background.
+/// Narrow windows and phones are untouched, and wide windows use
+/// the full width — the sidebar shell and two-pane habits view
+/// lay themselves out.
 class DesktopContentFrame extends StatelessWidget {
   const DesktopContentFrame({super.key, required this.child});
 
@@ -17,6 +35,7 @@ class DesktopContentFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
+        if (constraints.maxWidth >= kWideLayoutBreakpoint) return child;
         if (constraints.maxWidth <= maxContentWidth + 48) return child;
         return ColoredBox(
           color: CupertinoColors.systemGroupedBackground.resolveFrom(context),

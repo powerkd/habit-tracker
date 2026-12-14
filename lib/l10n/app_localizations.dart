@@ -695,6 +695,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The backup could not be imported. Your current data was not changed.'**
   String get importFailedMessage;
+
+  /// No description provided for @selectHabitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No habit selected'**
+  String get selectHabitTitle;
+
+  /// No description provided for @selectHabitMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a habit from the list to see its statistics and calendar.'**
+  String get selectHabitMessage;
 }
 
 class _AppLocalizationsDelegate

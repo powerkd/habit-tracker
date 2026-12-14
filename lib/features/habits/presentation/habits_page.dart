@@ -1,6 +1,10 @@
 import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/services.dart'
+    show HardwareKeyboard, KeyDownEvent, LogicalKeyboardKey;
+import 'package:habit_tracker/app/desktop_layout.dart';
+import 'package:habit_tracker/app/shell_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/design_system/glass.dart';
 import 'package:habit_tracker/features/habits/application/habit_detail_state.dart';
@@ -9,18 +13,27 @@ import 'package:habit_tracker/features/habits/application/habit_providers.dart';
 import 'package:habit_tracker/features/habits/application/optimistic_order.dart';
 import 'package:habit_tracker/features/habits/domain/habit.dart';
 import 'package:habit_tracker/features/habits/presentation/habit_detail_page.dart';
-import 'package:habit_tracker/features/habits/presentation/habit_form_page.dart';
+import 'package:habit_tracker/features/habits/presentation/habit_form_presentation.dart';
+import 'package:habit_tracker/features/habits/presentation/widgets/habit_detail_pane.dart';
 import 'package:habit_tracker/features/habits/presentation/widgets/habit_list_sections.dart';
 import 'package:habit_tracker/features/habits/presentation/widgets/habits_empty_state.dart';
 import 'package:habit_tracker/l10n/app_localizations.dart';
 
+part 'habits_page_sections.dart';
+
 enum _HabitsSegment { today, all }
 
 /// Habits tab: today's scheduled habits with check-in, and an All
-/// list of every habit. Tapping a row opens the habit detail page
+/// list of every habit. Tapping a row opens the habit detail
 /// (statistics + calendar); editing lives behind its Edit button.
 /// The All list has an iOS-style edit mode (Edit/Done in the nav bar)
 /// for drag-to-reorder; Today always follows the saved order.
+///
+/// On wide (desktop) windows the list becomes the left pane of a
+/// two-pane view and tapping selects into the right detail pane
+/// instead of pushing a page; narrow windows keep push navigation
+/// exactly as on mobile. Desktop keyboard: arrow keys move the
+/// selection, Enter/Space checks the selected habit in.
 class HabitsPage extends ConsumerStatefulWidget {
   const HabitsPage({super.key});
 
@@ -37,14 +50,34 @@ class _HabitsPageState extends ConsumerState<HabitsPage>
 
   final _optimisticOrder = OptimisticOrder();
 
+  /// Habit shown in the detail pane (two-pane) / highlighted for
+  /// keyboard check-in. Null until the user picks one.
+  String? _selectedHabitId;
+
+  /// Habits currently visible in the active segment, refreshed on
+  /// every build for arrow-key navigation.
+  List<Habit> _visibleHabits = const [];
+
+  /// Whether the last build used the two-pane layout.
+  bool _twoPane = false;
+
+  bool _formOpen = false;
+
+  /// List pane width in the two-pane layout; the detail pane
+  /// takes the rest. Two-pane needs room for both.
+  static const double _listPaneWidth = 380;
+  static const double _twoPaneMinWidth = 760;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    HardwareKeyboard.instance.addHandler(_onHardwareKey);
   }
 
   @override
   void dispose() {
+    HardwareKeyboard.instance.removeHandler(_onHardwareKey);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -57,7 +90,12 @@ class _HabitsPageState extends ConsumerState<HabitsPage>
     }
   }
 
+  void _selectHabit(String? habitId) =>
+      setState(() => _selectedHabitId = habitId);
+
   void _openDetail(Habit habit) {
+    setState(() => _selectedHabitId = habit.id);
+    if (_twoPane) return; // Selection updates the right pane.
     unawaited(
       Navigator.of(context).push(
         CupertinoPageRoute<void>(
@@ -67,16 +105,14 @@ class _HabitsPageState extends ConsumerState<HabitsPage>
     );
   }
 
-  void _openForm([Habit? habit]) {
-    unawaited(
-      // Modal form covers the floating tab bar, iOS-style.
-      Navigator.of(context, rootNavigator: true).push(
-        CupertinoPageRoute<void>(
-          fullscreenDialog: true,
-          builder: (_) => HabitFormPage(habit: habit),
-        ),
-      ),
-    );
+  Future<void> _openForm([Habit? habit]) async {
+    if (_formOpen) return;
+    _formOpen = true;
+    try {
+      await showHabitForm(context, habit: habit);
+    } finally {
+      _formOpen = false;
+    }
   }
 
   Future<void> _onReorder(
@@ -125,6 +161,8 @@ class _HabitsPageState extends ConsumerState<HabitsPage>
       _openingPendingDetail = false;
       if (!mounted) return;
       ref.read(pendingHabitDetailProvider.notifier).clear();
+      setState(() => _selectedHabitId = habitId);
+      if (_twoPane) return;
       unawaited(
         Navigator.of(context).push(
           CupertinoPageRoute<void>(
@@ -143,6 +181,13 @@ class _HabitsPageState extends ConsumerState<HabitsPage>
     });
     final pending = ref.read(pendingHabitDetailProvider);
     if (pending != null) _consumePendingDetail(pending);
+
+    // Ctrl+N from the shell opens the new-habit form.
+    ref.listen(newHabitRequestProvider, (_, _) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_openForm());
+      });
+    });
 
     // Once the stored order catches up with the optimistic reorder,
     // drop the override so later external changes (e.g. a backup
@@ -165,7 +210,23 @@ class _HabitsPageState extends ConsumerState<HabitsPage>
     final canReorder = _segment == _HabitsSegment.all && habitCount >= 2;
     final editing = _editingAll && canReorder;
 
-    return CupertinoPageScaffold(
+    // Selection is only meaningful while the habit exists.
+    final allHabits = habits.asData?.value;
+    final selectedId =
+        allHabits != null &&
+            allHabits.any((habit) => habit.id == _selectedHabitId)
+        ? _selectedHabitId
+        : null;
+    _visibleHabits = switch (_segment) {
+      _HabitsSegment.all => _optimisticOrder.apply(allHabits ?? const []),
+      _HabitsSegment.today => [
+        for (final progress
+            in todayHabits.asData?.value ?? const <HabitDayProgress>[])
+          progress.habit,
+      ],
+    };
+
+    final listScaffold = CupertinoPageScaffold(
       child: CustomScrollView(
         slivers: [
           CupertinoSliverNavigationBar(
@@ -190,7 +251,7 @@ class _HabitsPageState extends ConsumerState<HabitsPage>
                     key: const ValueKey('add-habit-button'),
                     icon: CupertinoIcons.add,
                     semanticLabel: l10n.addHabit,
-                    onPressed: () => _openForm(),
+                    onPressed: () => unawaited(_openForm()),
                   ),
                 ],
               ],
@@ -199,26 +260,30 @@ class _HabitsPageState extends ConsumerState<HabitsPage>
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-              child: CupertinoSlidingSegmentedControl<_HabitsSegment>(
-                groupValue: _segment,
-                onValueChanged: (segment) {
-                  if (segment == null) return;
-                  setState(() {
-                    _segment = segment;
-                    // Switching segments leaves edit mode.
-                    _editingAll = false;
-                  });
-                },
-                children: {
-                  _HabitsSegment.today: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Text(l10n.todaySegment),
-                  ),
-                  _HabitsSegment.all: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Text(l10n.allSegment),
-                  ),
-                },
+              // Arrow keys move habit selection on desktop, so the
+              // segmented control must not take keyboard focus.
+              child: ExcludeFocus(
+                child: CupertinoSlidingSegmentedControl<_HabitsSegment>(
+                  groupValue: _segment,
+                  onValueChanged: (segment) {
+                    if (segment == null) return;
+                    setState(() {
+                      _segment = segment;
+                      // Switching segments leaves edit mode.
+                      _editingAll = false;
+                    });
+                  },
+                  children: {
+                    _HabitsSegment.today: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Text(l10n.todaySegment),
+                    ),
+                    _HabitsSegment.all: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Text(l10n.allSegment),
+                    ),
+                  },
+                ),
               ),
             ),
           ),
@@ -230,91 +295,32 @@ class _HabitsPageState extends ConsumerState<HabitsPage>
             actions,
             editing: editing,
           ),
-          const SliverToBoxAdapter(
-            child: SizedBox(height: kGlassTabBarClearance),
+          SliverToBoxAdapter(
+            child: SizedBox(height: bottomScrollClearance(context)),
           ),
         ],
       ),
     );
-  }
 
-  List<Widget> _bodySlivers(
-    BuildContext context,
-    AppLocalizations l10n,
-    AsyncValue<List<Habit>> habits,
-    AsyncValue<List<HabitDayProgress>> todayHabits,
-    HabitActions actions, {
-    required bool editing,
-  }) {
-    return habits.when(
-      loading: () => const [_loadingSliver],
-      error: (_, _) => [_messageSliver(l10n.loadErrorMessage)],
-      data: (allHabits) {
-        if (allHabits.isEmpty) {
-          return [
-            _messageSliver(
-              l10n.habitsEmptyTitle,
-              icon: CupertinoIcons.check_mark_circled,
-              message: l10n.habitsEmptyMessage,
-            ),
-          ];
-        }
-        if (_segment == _HabitsSegment.all) {
-          final ordered = _optimisticOrder.apply(allHabits);
-          return [
-            SliverToBoxAdapter(
-              child: AllHabitsSection(
-                habits: ordered,
-                editing: editing,
-                onTapHabit: _openDetail,
-                onReorder: (oldIndex, newIndex) =>
-                    unawaited(_onReorder(ordered, oldIndex, newIndex, actions)),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        _twoPane = constraints.maxWidth >= _twoPaneMinWidth;
+        if (!_twoPane) return listScaffold;
+        final separator = CupertinoColors.separator.resolveFrom(context);
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(width: _listPaneWidth, child: listScaffold),
+            Container(width: 0.5, color: separator),
+            Expanded(
+              child: HabitDetailPane(
+                habitId: selectedId,
+                onDeleted: () => setState(() => _selectedHabitId = null),
               ),
             ),
-          ];
-        }
-        return todayHabits.when(
-          loading: () => const [_loadingSliver],
-          error: (_, _) => [_messageSliver(l10n.loadErrorMessage)],
-          data: (progressList) {
-            if (progressList.isEmpty) {
-              return [
-                _messageSliver(
-                  l10n.todayEmptyTitle,
-                  icon: CupertinoIcons.moon,
-                  message: l10n.todayEmptyMessage,
-                ),
-              ];
-            }
-            return [
-              SliverToBoxAdapter(
-                child: TodayHabitsSection(
-                  progressList: progressList,
-                  onIncrement: (id) => unawaited(actions.increment(id)),
-                  onDecrement: (id) => unawaited(actions.decrement(id)),
-                  onTapHabit: _openDetail,
-                ),
-              ),
-            ];
-          },
+          ],
         );
       },
     );
   }
-}
-
-const _loadingSliver = SliverFillRemaining(
-  hasScrollBody: false,
-  child: Center(child: CupertinoActivityIndicator()),
-);
-
-Widget _messageSliver(
-  String title, {
-  IconData icon = CupertinoIcons.exclamationmark_circle,
-  String message = '',
-}) {
-  return SliverFillRemaining(
-    hasScrollBody: false,
-    child: HabitsEmptyState(icon: icon, title: title, message: message),
-  );
 }
