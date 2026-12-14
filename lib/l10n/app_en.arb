@@ -1,0 +1,19 @@
+{
+  "@@locale": "en",
+  "appTitle": "Habit Tracker",
+  "habitsTab": "Habits",
+  "settingsTab": "Settings",
+  "habitsEmptyTitle": "No habits yet",
+  "habitsEmptyMessage": "Habit tracking is coming soon. This build only verifies the project scaffold.",
+  "appearanceSection": "Appearance",
+  "themeModeLabel": "Theme",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "accentColorLabel": "Accent color",
+  "accentBlue": "Blue",
+  "accentGreen": "Green",
+  "accentOrange": "Orange",
+  "accentPurple": "Purple",
+  "accentPink": "Pink"
+}

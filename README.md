@@ -1,2 +1,105 @@
-# habit-tracker
+# Habit Tracker
+
 A calm, reliable habit tracker for Android and iOS, built with Flutter.
+One codebase, an iOS-native look on both platforms, system fonts, and
+Traditional Chinese / English localization.
+
+> **Status: scaffold stage.** The project structure, theming, settings,
+> localization, database wiring, tests, and CI are in place. Habit
+> features (CRUD, daily check-in, targets, weekly schedule, reminders,
+> statistics, JSON backup/restore) are **not implemented yet** — the
+> data model is the next step. See [docs/SPEC.md](docs/SPEC.md) for the
+> agreed product spec (Traditional Chinese).
+
+## Tech stack
+
+- **Flutter** (stable) + **Dart**, Android + iOS only
+- **Riverpod** for state management (manual providers / `Notifier`, no
+  Riverpod code generation)
+- **Drift** (SQLite) for local storage, with `build_runner` codegen
+- **gen-l10n** (ARB files) for zh-TW / English strings
+- **Cupertino UI** on both platforms; dark mode + accent color
+
+## Project structure
+
+Feature-first, with the same layering for every feature:
+
+```text
+lib/
+  main.dart
+  app/                  # root widget, tab shell
+  core/                 # truly shared infrastructure (database)
+  design_system/        # theme, accent colors, shared components
+  features/
+    habits/
+      presentation/     # pages & widgets
+      application/      # Riverpod notifiers / use cases
+      domain/           # entities & pure logic (unit-tested)
+      data/             # repositories, Drift DAOs
+    settings/           # same four layers
+  l10n/                 # ARB files + generated localizations
+test/                   # mirrors lib/ where practical
+```
+
+Conventions: files stay around 300 lines or less, one main
+widget/class per file, domain logic ships with unit tests, and
+platform differences (notifications, files) sit behind service
+interfaces.
+
+## Getting started
+
+You need the Flutter stable SDK on your PATH.
+
+```bash
+git clone https://github.com/powerkd/habit-tracker.git
+cd habit-tracker
+
+# One-time: restore binary platform assets (see note below)
+bash tool/bootstrap_platform_assets.sh
+
+flutter pub get
+dart run build_runner build   # Drift codegen (output is committed too)
+flutter run
+```
+
+Run checks the same way CI does:
+
+```bash
+flutter analyze
+flutter test
+```
+
+### Note on binary assets
+
+App icons, launch images, and the Gradle wrapper jar are **not
+committed** to this repository: the initial scaffold was pushed
+through a text-only channel that cannot carry binary files.
+`tool/bootstrap_platform_assets.sh` regenerates exactly those files
+from a throwaway `flutter create` project and copies only the
+binaries in — it never touches `lib/` or any committed text file.
+CI runs the same script before building. Once the project is cloned
+and developed normally, the regenerated icons can simply be committed
+like any other file and this step becomes unnecessary.
+
+## CI
+
+GitHub Actions (`.github/workflows/ci.yml`) runs on every push and
+pull request to `main`:
+
+- **Analyze & test** (Ubuntu): codegen, `flutter analyze`,
+  `flutter test`
+- **Build Android** (Ubuntu): debug APK
+- **Build iOS** (macOS): unsigned release build
+  (`flutter build ios --release --no-codesign`) — signing and
+  distribution are decided later
+
+## Assumptions (pre-release, changeable)
+
+- Dart package name `habit_tracker`, org `com.powerkd`
+  (Android applicationId `com.powerkd.habit_tracker`,
+  iOS bundle ID `com.powerkd.habitTracker`)
+- Version starts at `0.1.0+1`
+- Appearance settings are in-memory only until the data model lands
+- The Drift database has `schemaVersion = 1` and no tables yet
+- No compatibility with the old app's JSON backups; the new backup
+  format will carry a version number from its first release

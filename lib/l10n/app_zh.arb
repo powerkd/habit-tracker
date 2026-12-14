@@ -1,0 +1,19 @@
+{
+  "@@locale": "zh",
+  "appTitle": "習慣追蹤",
+  "habitsTab": "習慣",
+  "settingsTab": "設定",
+  "habitsEmptyTitle": "還沒有習慣",
+  "habitsEmptyMessage": "習慣功能即將推出，這個版本只驗證專案骨架。",
+  "appearanceSection": "外觀",
+  "themeModeLabel": "主題",
+  "themeSystem": "系統",
+  "themeLight": "淺色",
+  "themeDark": "深色",
+  "accentColorLabel": "主題色",
+  "accentBlue": "藍色",
+  "accentGreen": "綠色",
+  "accentOrange": "橘色",
+  "accentPurple": "紫色",
+  "accentPink": "粉紅色"
+}

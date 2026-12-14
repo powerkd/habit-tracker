@@ -1,0 +1,85 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:habit_tracker/design_system/app_theme.dart';
+import 'package:habit_tracker/features/settings/application/settings_controller.dart';
+import 'package:habit_tracker/features/settings/domain/app_settings.dart';
+import 'package:habit_tracker/l10n/app_localizations.dart';
+
+/// Appearance settings: theme mode and accent color, wired through
+/// [SettingsController]. Choices apply immediately but are not yet
+/// persisted (scaffold stage).
+class SettingsPage extends ConsumerWidget {
+  const SettingsPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final settings = ref.watch(settingsControllerProvider);
+    final controller = ref.read(settingsControllerProvider.notifier);
+
+    return CupertinoPageScaffold(
+      child: CustomScrollView(
+        slivers: [
+          CupertinoSliverNavigationBar(largeTitle: Text(l10n.settingsTab)),
+          SliverToBoxAdapter(
+            child: CupertinoListSection.insetGrouped(
+              header: Text(l10n.appearanceSection),
+              children: [
+                CupertinoListTile(
+                  title: Text(l10n.themeModeLabel),
+                  trailing: CupertinoSlidingSegmentedControl<AppThemeMode>(
+                    groupValue: settings.themeMode,
+                    onValueChanged: (mode) {
+                      if (mode != null) controller.setThemeMode(mode);
+                    },
+                    children: {
+                      AppThemeMode.system: Text(l10n.themeSystem),
+                      AppThemeMode.light: Text(l10n.themeLight),
+                      AppThemeMode.dark: Text(l10n.themeDark),
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: CupertinoListSection.insetGrouped(
+              header: Text(l10n.accentColorLabel),
+              children: [
+                for (final color in AccentColor.values)
+                  CupertinoListTile(
+                    leading: Container(
+                      width: 24,
+                      height: 24,
+                      decoration: BoxDecoration(
+                        color: AppTheme.accentColor(color),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    title: Text(_accentName(l10n, color)),
+                    trailing: settings.accentColor == color
+                        ? Icon(
+                            CupertinoIcons.check_mark,
+                            color: CupertinoTheme.of(context).primaryColor,
+                          )
+                        : null,
+                    onTap: () => controller.setAccentColor(color),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _accentName(AppLocalizations l10n, AccentColor color) {
+    return switch (color) {
+      AccentColor.blue => l10n.accentBlue,
+      AccentColor.green => l10n.accentGreen,
+      AccentColor.orange => l10n.accentOrange,
+      AccentColor.purple => l10n.accentPurple,
+      AccentColor.pink => l10n.accentPink,
+    };
+  }
+}
