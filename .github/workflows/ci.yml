@@ -16,6 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # tray/window native-assets hook needs GTK/X11 dev headers on Linux.
+      - run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libx11-dev libxi-dev
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -73,7 +75,7 @@ jobs:
           path: build/ipa/habit-tracker-unsigned.ipa
 
   build-windows:
-    name: Build Windows (release zip)
+    name: Build Windows (release zip + installer)
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -95,3 +97,14 @@ jobs:
         with:
           name: habit-tracker-windows
           path: habit-tracker-windows.zip
+      # Inno Setup ships on the windows-latest runner image.
+      - name: Build installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path pubspec.yaml -Pattern '^version:\s*(\S+)').Matches[0].Groups[1].Value.Split('+')[0]
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DAppVersion=$version" installer\habit_tracker.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: habit-tracker-windows-installer
+          path: build/installer/HabitTracker-Setup.exe
