@@ -77,5 +77,21 @@
   "notificationsOpenSettings": "Open Settings",
   "notificationPermissionDeniedTitle": "Notifications are off",
   "notificationPermissionDeniedMessage": "Your habit was saved, but reminders will not appear until notifications are allowed for Habit Tracker in system Settings.",
-  "ok": "OK"
+  "ok": "OK",
+  "edit": "Edit",
+  "statisticsSection": "Statistics",
+  "completionRateLabel": "Completion rate",
+  "last30DaysLabel": "Last 30 days",
+  "allTimeLabel": "All time",
+  "completedDaysLabel": "Completed days",
+  "totalCheckInsLabel": "Total check-ins",
+  "previousMonth": "Previous month",
+  "nextMonth": "Next month",
+  "dayStatusCompleted": "Completed",
+  "dayStatusPartial": "In progress",
+  "dayStatusMissed": "Missed",
+  "dayStatusRest": "Rest day",
+  "dayStatusTodayPending": "Not yet today",
+  "dayStatusFuture": "Upcoming",
+  "dayStatusBeforeCreation": "Before this habit started"
 }

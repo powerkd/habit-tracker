@@ -10,7 +10,14 @@ import 'package:habit_tracker/features/habits/domain/weekday_schedule.dart';
 /// implementation's semantics (snapshot on first check-in, delete on
 /// zero, cascade delete).
 class FakeHabitRepository implements HabitRepository {
-  FakeHabitRepository([List<Habit> habits = const []]) : _habits = [...habits];
+  FakeHabitRepository([
+    List<Habit> habits = const [],
+    List<CheckIn> checkIns = const [],
+  ]) : _habits = [...habits] {
+    for (final checkIn in checkIns) {
+      _checkIns[_key(checkIn.habitId, checkIn.date)] = checkIn;
+    }
+  }
 
   final List<Habit> _habits;
   final Map<String, CheckIn> _checkIns = {};

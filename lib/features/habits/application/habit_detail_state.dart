@@ -1,0 +1,136 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:habit_tracker/features/habits/application/habit_providers.dart';
+import 'package:habit_tracker/features/habits/domain/calendar_month.dart';
+import 'package:habit_tracker/features/habits/domain/check_in.dart';
+import 'package:habit_tracker/features/habits/domain/habit.dart';
+import 'package:habit_tracker/features/habits/domain/habit_stats.dart';
+import 'package:habit_tracker/features/habits/domain/local_date.dart';
+
+/// All check-ins for one habit, updating live.
+final habitCheckInsProvider = StreamProvider.family<List<CheckIn>, String>((
+  ref,
+  habitId,
+) {
+  return ref.watch(habitRepositoryProvider).watchCheckInsForHabit(habitId);
+});
+
+/// Everything the habit detail page renders, derived from the habit
+/// and its check-ins. [habit] is null after the habit is deleted, so
+/// the page can pop itself instead of showing stale data.
+class HabitDetailState {
+  const HabitDetailState({
+    required this.habit,
+    required this.checkInsByDate,
+    required this.allTimeStats,
+    required this.last30DaysStats,
+    required this.today,
+  });
+
+  final Habit? habit;
+  final Map<LocalDate, CheckIn> checkInsByDate;
+  final HabitStats allTimeStats;
+  final HabitStats last30DaysStats;
+  final LocalDate today;
+
+  CheckIn? checkInOn(LocalDate date) => checkInsByDate[date];
+
+  HabitDayStatus statusOn(LocalDate date) {
+    final habit = this.habit;
+    if (habit == null) return HabitDayStatus.beforeCreation;
+    return classifyHabitDay(
+      habit: habit,
+      date: date,
+      today: today,
+      checkIn: checkInsByDate[date],
+    );
+  }
+}
+
+final habitDetailProvider =
+    Provider.family<AsyncValue<HabitDetailState>, String>((ref, habitId) {
+      final today = ref.watch(todayProvider);
+      final habits = ref.watch(habitsProvider);
+      final checkIns = ref.watch(habitCheckInsProvider(habitId));
+      return habits.when(
+        data: (habits) => checkIns.when(
+          data: (checkIns) {
+            Habit? habit;
+            for (final candidate in habits) {
+              if (candidate.id == habitId) habit = candidate;
+            }
+            const empty = HabitStats(
+              completedDays: 0,
+              scheduledDays: 0,
+              totalCheckIns: 0,
+            );
+            return AsyncValue.data(
+              HabitDetailState(
+                habit: habit,
+                checkInsByDate: {for (final c in checkIns) c.date: c},
+                allTimeStats: habit == null
+                    ? empty
+                    : computeHabitStats(
+                        habit: habit,
+                        checkIns: checkIns,
+                        today: today,
+                      ),
+                last30DaysStats: habit == null
+                    ? empty
+                    : computeHabitStats(
+                        habit: habit,
+                        checkIns: checkIns,
+                        today: today,
+                        windowStart: today.addDays(-29),
+                      ),
+                today: today,
+              ),
+            );
+          },
+          error: AsyncValue.error,
+          loading: AsyncValue.loading,
+        ),
+        error: AsyncValue.error,
+        loading: AsyncValue.loading,
+      );
+    });
+
+/// Month shown by the detail calendar. Starts at the current month
+/// and never navigates past it.
+class DetailMonthController extends Notifier<CalendarMonth> {
+  @override
+  CalendarMonth build() => CalendarMonth.of(ref.watch(todayProvider));
+
+  void previous() => state = state.previous;
+
+  void next() {
+    final current = CalendarMonth.of(ref.read(todayProvider));
+    if (state.isBefore(current)) state = state.next;
+  }
+
+  bool get canGoNext =>
+      state.isBefore(CalendarMonth.of(ref.read(todayProvider)));
+}
+
+// Auto-disposed so each visit to a detail page starts on the
+// current month again.
+final detailMonthProvider =
+    NotifierProvider.autoDispose<DetailMonthController, CalendarMonth>(
+      DetailMonthController.new,
+    );
+
+/// Habit id from a tapped reminder notification, waiting for the
+/// habits tab to open its detail page. Set by the app shell, consumed
+/// (and cleared) by the habits page.
+class PendingHabitDetailController extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void open(String habitId) => state = habitId;
+
+  void clear() => state = null;
+}
+
+final pendingHabitDetailProvider =
+    NotifierProvider<PendingHabitDetailController, String?>(
+      PendingHabitDetailController.new,
+    );

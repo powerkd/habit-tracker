@@ -4,14 +4,18 @@ A calm, reliable habit tracker for Android and iOS, built with Flutter.
 One codebase, an iOS-native look on both platforms, system fonts, and
 Traditional Chinese / English localization.
 
-> **Status: reminders done.** The data layer (Drift schema, domain,
+> **Status: statistics done.** The data layer (Drift schema, domain,
 > repositories, persisted settings, JSON backup v1), the first
 > screens (Today / All habit lists with check-in, create/edit form),
 > and local reminder notifications are implemented. Reminders use
 > next-occurrence scheduling: completing today's target skips
 > today's reminder, and Android scheduling is inexact (may drift a
 > few minutes) to avoid exact-alarm permission requirements.
-> Statistics and backup/restore UI are **not implemented yet**.
+> Tapping a habit opens its detail page: completion rate (all time
+> and last 30 days; an unfinished today is not counted against the
+> rate yet), completed days, total check-ins, and a month calendar
+> with read-only day detail. Backup/restore UI is **not implemented
+> yet** (the JSON v1 codec and import/export service already exist).
 > See [docs/SPEC.md](docs/SPEC.md) for the agreed product spec
 > (Traditional Chinese).
 

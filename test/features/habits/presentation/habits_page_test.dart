@@ -170,7 +170,11 @@ void main() {
 
     await tester.tap(find.text('All'));
     await tester.pumpAndSettle();
+    // Row tap opens the detail page; editing is behind its Edit button.
     await tester.tap(find.text('Read'));
+    await tester.pumpAndSettle();
+    expect(find.text('Statistics'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('habit-detail-edit')));
     await tester.pumpAndSettle();
     expect(find.text('Edit Habit'), findsOneWidget);
 
@@ -183,8 +187,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(repository.habits.single.name, 'Read books');
 
-    // Reopen and delete, cancelling first.
-    await tester.tap(find.text('Read books'));
+    // Saving returns to the detail page. Reopen the form and delete,
+    // cancelling first.
+    expect(find.byKey(const ValueKey('habit-detail-edit')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('habit-detail-edit')));
     await tester.pumpAndSettle();
     await tester.drag(
       find.descendant(

@@ -51,6 +51,15 @@ class LocalNotificationsReminderScheduler implements ReminderScheduler {
         },
       );
       _initialized = true;
+      // Cold start from a tapped notification: deliver its payload
+      // the same way as a tap while running.
+      final launch = await _plugin.getNotificationAppLaunchDetails();
+      final payload = launch?.notificationResponse?.payload;
+      if ((launch?.didNotificationLaunchApp ?? false) &&
+          payload != null &&
+          payload.isNotEmpty) {
+        onTap?.call(payload);
+      }
     } on Object catch (error) {
       debugPrint('Reminder initialization failed: $error');
     }

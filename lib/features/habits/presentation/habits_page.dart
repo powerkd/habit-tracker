@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:habit_tracker/features/habits/application/habit_detail_state.dart';
 import 'package:habit_tracker/features/habits/application/habit_list_state.dart';
 import 'package:habit_tracker/features/habits/application/habit_providers.dart';
 import 'package:habit_tracker/features/habits/domain/habit.dart';
+import 'package:habit_tracker/features/habits/presentation/habit_detail_page.dart';
 import 'package:habit_tracker/features/habits/presentation/habit_form_page.dart';
 import 'package:habit_tracker/features/habits/presentation/widgets/all_habit_tile.dart';
 import 'package:habit_tracker/features/habits/presentation/widgets/habits_empty_state.dart';
@@ -14,7 +16,8 @@ import 'package:habit_tracker/l10n/app_localizations.dart';
 enum _HabitsSegment { today, all }
 
 /// Habits tab: today's scheduled habits with check-in, and an All
-/// list where every habit stays editable.
+/// list of every habit. Tapping a row opens the habit detail page
+/// (statistics + calendar); editing lives behind its Edit button.
 class HabitsPage extends ConsumerStatefulWidget {
   const HabitsPage({super.key});
 
@@ -46,6 +49,16 @@ class _HabitsPageState extends ConsumerState<HabitsPage>
     }
   }
 
+  void _openDetail(Habit habit) {
+    unawaited(
+      Navigator.of(context).push(
+        CupertinoPageRoute<void>(
+          builder: (_) => HabitDetailPage(habitId: habit.id),
+        ),
+      ),
+    );
+  }
+
   void _openForm([Habit? habit]) {
     unawaited(
       Navigator.of(context).push(
@@ -57,8 +70,34 @@ class _HabitsPageState extends ConsumerState<HabitsPage>
     );
   }
 
+  bool _openingPendingDetail = false;
+
+  void _consumePendingDetail(String? habitId) {
+    if (habitId == null || _openingPendingDetail) return;
+    _openingPendingDetail = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _openingPendingDetail = false;
+      if (!mounted) return;
+      ref.read(pendingHabitDetailProvider.notifier).clear();
+      unawaited(
+        Navigator.of(context).push(
+          CupertinoPageRoute<void>(
+            builder: (_) => HabitDetailPage(habitId: habitId),
+          ),
+        ),
+      );
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    // A tapped reminder notification asks for a habit's detail page.
+    ref.listen(pendingHabitDetailProvider, (_, habitId) {
+      _consumePendingDetail(habitId);
+    });
+    final pending = ref.read(pendingHabitDetailProvider);
+    if (pending != null) _consumePendingDetail(pending);
+
     final l10n = AppLocalizations.of(context);
     final habits = ref.watch(habitsProvider);
     final todayHabits = ref.watch(todayHabitsProvider);
@@ -146,7 +185,7 @@ class _HabitsPageState extends ConsumerState<HabitsPage>
               child: CupertinoListSection.insetGrouped(
                 children: [
                   for (final habit in allHabits)
-                    AllHabitTile(habit: habit, onTap: () => _openForm(habit)),
+                    AllHabitTile(habit: habit, onTap: () => _openDetail(habit)),
                 ],
               ),
             ),
@@ -193,7 +232,7 @@ class _HabitsPageState extends ConsumerState<HabitsPage>
                             unawaited(actions.increment(progress.habit.id)),
                         onDecrement: () =>
                             unawaited(actions.decrement(progress.habit.id)),
-                        onTap: () => _openForm(progress.habit),
+                        onTap: () => _openDetail(progress.habit),
                       ),
                   ],
                 ),

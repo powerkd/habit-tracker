@@ -63,5 +63,21 @@
   "notificationsOpenSettings": "開啟設定",
   "notificationPermissionDeniedTitle": "通知未開啟",
   "notificationPermissionDeniedMessage": "習慣已儲存，但要到系統設定允許 Habit Tracker 的通知，提醒才會出現。",
-  "ok": "好"
+  "ok": "好",
+  "edit": "編輯",
+  "statisticsSection": "統計",
+  "completionRateLabel": "完成率",
+  "last30DaysLabel": "最近 30 天",
+  "allTimeLabel": "全部期間",
+  "completedDaysLabel": "完成天數",
+  "totalCheckInsLabel": "總打卡次數",
+  "previousMonth": "上個月",
+  "nextMonth": "下個月",
+  "dayStatusCompleted": "已完成",
+  "dayStatusPartial": "進行中",
+  "dayStatusMissed": "未完成",
+  "dayStatusRest": "休息日",
+  "dayStatusTodayPending": "今天還沒打卡",
+  "dayStatusFuture": "尚未到來",
+  "dayStatusBeforeCreation": "習慣建立之前"
 }

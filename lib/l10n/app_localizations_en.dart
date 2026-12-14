@@ -207,4 +207,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ok => 'OK';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get statisticsSection => 'Statistics';
+
+  @override
+  String get completionRateLabel => 'Completion rate';
+
+  @override
+  String get last30DaysLabel => 'Last 30 days';
+
+  @override
+  String get allTimeLabel => 'All time';
+
+  @override
+  String get completedDaysLabel => 'Completed days';
+
+  @override
+  String get totalCheckInsLabel => 'Total check-ins';
+
+  @override
+  String get previousMonth => 'Previous month';
+
+  @override
+  String get nextMonth => 'Next month';
+
+  @override
+  String get dayStatusCompleted => 'Completed';
+
+  @override
+  String get dayStatusPartial => 'In progress';
+
+  @override
+  String get dayStatusMissed => 'Missed';
+
+  @override
+  String get dayStatusRest => 'Rest day';
+
+  @override
+  String get dayStatusTodayPending => 'Not yet today';
+
+  @override
+  String get dayStatusFuture => 'Upcoming';
+
+  @override
+  String get dayStatusBeforeCreation => 'Before this habit started';
 }

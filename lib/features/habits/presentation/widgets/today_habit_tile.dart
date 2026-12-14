@@ -6,7 +6,7 @@ import 'package:habit_tracker/l10n/app_localizations.dart';
 ///
 /// Tap the circle to check in (+1, allowed past the target). Swipe
 /// left or long-press the row to remove one check-in (−1). Tapping
-/// the row itself opens the edit form. Completion is shown calmly:
+/// the row itself opens the habit detail page. Completion is shown calmly:
 /// a filled check and secondary text, no celebration.
 class TodayHabitTile extends StatelessWidget {
   const TodayHabitTile({

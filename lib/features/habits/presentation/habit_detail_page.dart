@@ -1,0 +1,175 @@
+import 'dart:async';
+
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:habit_tracker/features/habits/application/habit_detail_state.dart';
+import 'package:habit_tracker/features/habits/domain/habit.dart';
+import 'package:habit_tracker/features/habits/domain/habit_stats.dart';
+import 'package:habit_tracker/features/habits/domain/local_date.dart';
+import 'package:habit_tracker/features/habits/presentation/habit_form_page.dart';
+import 'package:habit_tracker/features/habits/presentation/schedule_summary.dart';
+import 'package:habit_tracker/features/habits/presentation/widgets/habit_calendar.dart';
+import 'package:habit_tracker/features/habits/presentation/widgets/habit_stats_summary.dart';
+import 'package:habit_tracker/l10n/app_localizations.dart';
+import 'package:intl/intl.dart';
+
+/// Habit detail: header, completion statistics, and a month
+/// calendar. Read-only apart from the Edit button — tapping a day
+/// shows that day's record, there is no make-up check-in editing.
+class HabitDetailPage extends ConsumerStatefulWidget {
+  const HabitDetailPage({super.key, required this.habitId});
+
+  final String habitId;
+
+  @override
+  ConsumerState<HabitDetailPage> createState() => _HabitDetailPageState();
+}
+
+class _HabitDetailPageState extends ConsumerState<HabitDetailPage> {
+  LocalDate? _selectedDate;
+  bool _poppedAfterDelete = false;
+
+  void _openEdit(Habit habit) {
+    unawaited(
+      Navigator.of(context).push(
+        CupertinoPageRoute<void>(
+          fullscreenDialog: true,
+          builder: (_) => HabitFormPage(habit: habit),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final detail = ref.watch(habitDetailProvider(widget.habitId));
+    final month = ref.watch(detailMonthProvider);
+    final monthController = ref.read(detailMonthProvider.notifier);
+
+    return detail.when(
+      loading: () => const CupertinoPageScaffold(
+        child: Center(child: CupertinoActivityIndicator()),
+      ),
+      error: (_, _) => CupertinoPageScaffold(
+        navigationBar: const CupertinoNavigationBar(),
+        child: Center(child: Text(l10n.loadErrorMessage)),
+      ),
+      data: (state) {
+        final habit = state.habit;
+        if (habit == null) {
+          // Deleted from the edit form: leave instead of showing a
+          // stale habit.
+          if (!_poppedAfterDelete) {
+            _poppedAfterDelete = true;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) Navigator.of(context).pop();
+            });
+          }
+          return const CupertinoPageScaffold(
+            child: Center(child: CupertinoActivityIndicator()),
+          );
+        }
+
+        final selectedDate = _selectedDate ?? state.today;
+        final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
+        final summary =
+            '${scheduleSummary(l10n, habit.schedule)}'
+            ' · ${l10n.targetPerDay(habit.targetCount)}'
+            '${habit.reminderMinutes == null ? '' : ' · ${formatReminderMinutes(habit.reminderMinutes!)}'}';
+
+        return CupertinoPageScaffold(
+          child: CustomScrollView(
+            slivers: [
+              CupertinoSliverNavigationBar(
+                largeTitle: Text(habit.name),
+                trailing: CupertinoButton(
+                  key: const ValueKey('habit-detail-edit'),
+                  padding: EdgeInsets.zero,
+                  onPressed: () => _openEdit(habit),
+                  child: Text(l10n.edit),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: CupertinoListSection.insetGrouped(
+                  children: [
+                    CupertinoListTile(
+                      leading: Container(
+                        width: 12,
+                        height: 12,
+                        decoration: BoxDecoration(
+                          color: Color(habit.colorValue),
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      title: Text(
+                        habit.note == null || habit.note!.isEmpty
+                            ? summary
+                            : habit.note!,
+                      ),
+                      subtitle: habit.note == null || habit.note!.isEmpty
+                          ? null
+                          : Text(summary),
+                    ),
+                  ],
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: HabitStatsSummary(
+                  allTime: state.allTimeStats,
+                  last30Days: state.last30DaysStats,
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: HabitCalendar(
+                  month: month,
+                  today: state.today,
+                  selectedDate: selectedDate,
+                  habitColor: Color(habit.colorValue),
+                  statusOf: state.statusOn,
+                  onSelectDate: (date) => setState(() => _selectedDate = date),
+                  onPreviousMonth: monthController.previous,
+                  onNextMonth: monthController.next,
+                  canGoNext: monthController.canGoNext,
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(32, 4, 32, 32),
+                  child: Text(
+                    _dayDetailLine(l10n, state, selectedDate),
+                    key: const ValueKey('calendar-day-detail'),
+                    style: TextStyle(color: secondary),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  String _dayDetailLine(
+    AppLocalizations l10n,
+    HabitDetailState state,
+    LocalDate date,
+  ) {
+    final dateLabel = DateFormat.yMMMd(l10n.localeName)
+        .format(DateTime(date.year, date.month, date.day));
+    final status = state.statusOn(date);
+    final statusLabel = switch (status) {
+      HabitDayStatus.completed => l10n.dayStatusCompleted,
+      HabitDayStatus.partial => l10n.dayStatusPartial,
+      HabitDayStatus.missed => l10n.dayStatusMissed,
+      HabitDayStatus.rest => l10n.dayStatusRest,
+      HabitDayStatus.todayPending => l10n.dayStatusTodayPending,
+      HabitDayStatus.future => l10n.dayStatusFuture,
+      HabitDayStatus.beforeCreation => l10n.dayStatusBeforeCreation,
+    };
+    final checkIn = state.checkInOn(date);
+    if (checkIn == null) return '$dateLabel · $statusLabel';
+    return '$dateLabel · $statusLabel · '
+        '${checkIn.count} / ${checkIn.targetSnapshot}';
+  }
+}

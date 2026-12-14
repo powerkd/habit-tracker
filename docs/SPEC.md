@@ -81,6 +81,7 @@
 - application：todayProvider（可注入固定日期、App resume 時跨日刷新）、今日打卡 stream 合併 view state、HabitActions
 - 拖曳排序 UI 暫緩（repository 已支援 reorder，Cupertino inset grouped list 無原生 reorder，之後評估）
 - 本機驗證：flutter analyze 無問題、47 個測試全過（新增 6 個 widget tests：空狀態、今日篩選、休息日、打卡完成／長按 −1、新增驗證儲存、編輯改名／刪除確認）
+- 已 push（commit afa8713，103 個文字檔）；CI run 49205846079 三個 job 全數成功（Analyze & test 1m 42s、Android 3m 22s、iOS 3m 17s，僅 warning annotations）
 - 下一步建議：統計／詳情頁（日曆檢視、完成率）先於提醒通知——資料已齊、純本地邏輯可測；通知涉及雙平台權限與排程服務介面，適合獨立一輪
 
 ## 提醒通知（2026-12-14）
@@ -90,8 +91,15 @@
 - Android：POST_NOTIFICATIONS + RECEIVE_BOOT_COMPLETED + scheduled/boot receivers、core library desugaring、compileSdk 37；inexactAllowWhileIdle 非精確排程（不需 exact alarm 權限，時間可能漂移數分鐘）；通知 icon 用 @mipmap/ic_launcher
 - iOS：AppDelegate 設定 UNUserNotificationCenter delegate，前台顯示由 plugin 預設處理
 - 通知內容：標題＝習慣名稱，內文雙語「該打卡了。/ Time to check in.」，payload＝habitId；點通知開啟 App 至習慣 tab（deep-link 之後做）
-- 本機驗證：flutter analyze 無問題、62 個測試全過（新增 next-occurrence 純邏輯、coordinator 協調、權限被拒 widget 測試）
+- 本機驗證：flutter analyze 無問題、62 個測試全過（新增 next-occurrence 純邏輯、coordinator 協調、權限被拒 widget 測試）；已 push（commit 64b81c2，111 個文字檔），CI run 49208896503 三個 job 全數成功（Analyze & test 2m 4s、Android 5m 3s、iOS 3m 26s，僅 warning annotations）
 - 下一步：統計／詳情頁、備份還原 UI
 
 ## 待討論
 - 開發節奏（配合打工排班與微積分課程）
+
+## 統計／詳情頁（2026-12-14）
+- 作者選擇接著做統計／詳情頁。導覽變更：點習慣列（今日／全部）進詳情頁，打卡鈕 +1、左滑／長按 −1 不變；編輯改為詳情頁右上 Edit 按鈕開既有表單；刪除後詳情頁自動返回列表
+- 詳情頁：色點＋備註＋排程摘要（排程·目標·提醒時間）；統計區顯示完成率（全部期間＋最近 30 天）、完成天數、總打卡次數
+- 完成率定義：完成排程天數 ÷ 應計排程天數（建立日起算，排程以目前排程回溯計算）；分母含今天之前的排程天，加「今天已完成」時才含今天——今天未完成不先扣分；無可計天數顯示「—」。完成判定用 check-in 的 targetSnapshot
+- 月曆：週一為週首，可往前翻月、不可超過當月；狀態分完成（習慣色填滿）、進行中（色淡底＋外框）、未完成（次要色）、休息／未來／建立前（更淡）、今天外圈、選取日粗外圈；點日期顯示唯讀日詳情（日期·狀態·次數/目標），不做補打卡
+- 通知 deep-link：點提醒通知切到習慣 tab 並開啟該習慣詳情頁（含冷啟動 payload）

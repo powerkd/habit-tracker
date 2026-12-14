@@ -2,15 +2,16 @@ import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:habit_tracker/features/habits/application/habit_detail_state.dart';
 import 'package:habit_tracker/features/habits/application/habit_providers.dart';
 import 'package:habit_tracker/features/habits/presentation/habits_page.dart';
 import 'package:habit_tracker/features/settings/presentation/settings_page.dart';
 import 'package:habit_tracker/l10n/app_localizations.dart';
 
-/// Bottom tab shell. Intentionally router-less for now; navigation
-/// structure will be revisited when habit detail/statistics pages
-/// land. Also owns reminder refresh on start/resume so pending
-/// notifications track date, timezone, and completion changes.
+/// Bottom tab shell. Intentionally router-less; each tab pushes its
+/// own pages. Also owns reminder refresh on start/resume so pending
+/// notifications track date, timezone, and completion changes, and
+/// routes tapped reminders to the habit's detail page.
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key});
 
@@ -20,6 +21,8 @@ class AppShell extends ConsumerStatefulWidget {
 
 class _AppShellState extends ConsumerState<AppShell>
     with WidgetsBindingObserver {
+  final _tabController = CupertinoTabController();
+
   @override
   void initState() {
     super.initState();
@@ -30,6 +33,7 @@ class _AppShellState extends ConsumerState<AppShell>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _tabController.dispose();
     super.dispose();
   }
 
@@ -43,10 +47,14 @@ class _AppShellState extends ConsumerState<AppShell>
 
   Future<void> _refreshReminders() async {
     final coordinator = ref.read(reminderCoordinatorProvider);
-    // Tapping a reminder opens the app to the habits tab (the
-    // default tab). Deep-linking to a specific habit is future work;
-    // the payload is already the habit id.
-    await coordinator.initialize(onTap: (_) {});
+    // Tapping a reminder switches to the habits tab and opens that
+    // habit's detail page (payload is the habit id).
+    await coordinator.initialize(
+      onTap: (habitId) {
+        _tabController.index = 0;
+        ref.read(pendingHabitDetailProvider.notifier).open(habitId);
+      },
+    );
     await coordinator.refreshAll();
   }
 
@@ -54,6 +62,7 @@ class _AppShellState extends ConsumerState<AppShell>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return CupertinoTabScaffold(
+      controller: _tabController,
       tabBar: CupertinoTabBar(
         items: [
           BottomNavigationBarItem(

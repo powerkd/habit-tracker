@@ -480,6 +480,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'OK'**
   String get ok;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @statisticsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics'**
+  String get statisticsSection;
+
+  /// No description provided for @completionRateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Completion rate'**
+  String get completionRateLabel;
+
+  /// No description provided for @last30DaysLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get last30DaysLabel;
+
+  /// No description provided for @allTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'All time'**
+  String get allTimeLabel;
+
+  /// No description provided for @completedDaysLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed days'**
+  String get completedDaysLabel;
+
+  /// No description provided for @totalCheckInsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total check-ins'**
+  String get totalCheckInsLabel;
+
+  /// No description provided for @previousMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get previousMonth;
+
+  /// No description provided for @nextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get nextMonth;
+
+  /// No description provided for @dayStatusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get dayStatusCompleted;
+
+  /// No description provided for @dayStatusPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get dayStatusPartial;
+
+  /// No description provided for @dayStatusMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get dayStatusMissed;
+
+  /// No description provided for @dayStatusRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest day'**
+  String get dayStatusRest;
+
+  /// No description provided for @dayStatusTodayPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet today'**
+  String get dayStatusTodayPending;
+
+  /// No description provided for @dayStatusFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get dayStatusFuture;
+
+  /// No description provided for @dayStatusBeforeCreation.
+  ///
+  /// In en, this message translates to:
+  /// **'Before this habit started'**
+  String get dayStatusBeforeCreation;
 }
 
 class _AppLocalizationsDelegate

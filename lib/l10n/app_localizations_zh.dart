@@ -205,6 +205,54 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ok => '好';
+
+  @override
+  String get edit => '編輯';
+
+  @override
+  String get statisticsSection => '統計';
+
+  @override
+  String get completionRateLabel => '完成率';
+
+  @override
+  String get last30DaysLabel => '最近 30 天';
+
+  @override
+  String get allTimeLabel => '全部期間';
+
+  @override
+  String get completedDaysLabel => '完成天數';
+
+  @override
+  String get totalCheckInsLabel => '總打卡次數';
+
+  @override
+  String get previousMonth => '上個月';
+
+  @override
+  String get nextMonth => '下個月';
+
+  @override
+  String get dayStatusCompleted => '已完成';
+
+  @override
+  String get dayStatusPartial => '進行中';
+
+  @override
+  String get dayStatusMissed => '未完成';
+
+  @override
+  String get dayStatusRest => '休息日';
+
+  @override
+  String get dayStatusTodayPending => '今天還沒打卡';
+
+  @override
+  String get dayStatusFuture => '尚未到來';
+
+  @override
+  String get dayStatusBeforeCreation => '習慣建立之前';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -407,4 +455,52 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get ok => '好';
+
+  @override
+  String get edit => '編輯';
+
+  @override
+  String get statisticsSection => '統計';
+
+  @override
+  String get completionRateLabel => '完成率';
+
+  @override
+  String get last30DaysLabel => '最近 30 天';
+
+  @override
+  String get allTimeLabel => '全部期間';
+
+  @override
+  String get completedDaysLabel => '完成天數';
+
+  @override
+  String get totalCheckInsLabel => '總打卡次數';
+
+  @override
+  String get previousMonth => '上個月';
+
+  @override
+  String get nextMonth => '下個月';
+
+  @override
+  String get dayStatusCompleted => '已完成';
+
+  @override
+  String get dayStatusPartial => '進行中';
+
+  @override
+  String get dayStatusMissed => '未完成';
+
+  @override
+  String get dayStatusRest => '休息日';
+
+  @override
+  String get dayStatusTodayPending => '今天還沒打卡';
+
+  @override
+  String get dayStatusFuture => '尚未到來';
+
+  @override
+  String get dayStatusBeforeCreation => '習慣建立之前';
 }

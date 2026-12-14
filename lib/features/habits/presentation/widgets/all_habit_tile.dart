@@ -4,8 +4,8 @@ import 'package:habit_tracker/features/habits/presentation/schedule_summary.dart
 import 'package:habit_tracker/l10n/app_localizations.dart';
 
 /// One habit in the All list: color dot, name, schedule + target
-/// summary. Tapping opens the edit form, so habits not scheduled
-/// today stay editable.
+/// summary. Tapping opens the habit detail page, so habits not
+/// scheduled today stay reachable.
 class AllHabitTile extends StatelessWidget {
   const AllHabitTile({super.key, required this.habit, required this.onTap});
 
