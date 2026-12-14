@@ -18,11 +18,16 @@ class GlassTabBar extends StatelessWidget {
     required this.items,
     required this.currentIndex,
     required this.onTap,
+    this.minimized = false,
   });
 
   final List<GlassTabItem> items;
   final int currentIndex;
   final ValueChanged<int> onTap;
+
+  /// Compact icons-only pill while the user scrolls down, like the
+  /// iOS 26 tab bar minimize behavior. Taps keep working.
+  final bool minimized;
 
   @override
   Widget build(BuildContext context) {
@@ -34,8 +39,10 @@ class GlassTabBar extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(24, 0, 24, bottomInset > 0 ? 8 : 16),
       child: Center(
         heightFactor: 1,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 340),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 320),
+          curve: Curves.easeOutCubic,
+          constraints: BoxConstraints(maxWidth: minimized ? 168 : 340),
           child: GlassSurface(
             blurSigma: 22,
             child: Padding(
@@ -68,7 +75,7 @@ class GlassTabBar extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeOut,
-          padding: const EdgeInsets.symmetric(vertical: 7),
+          padding: EdgeInsets.symmetric(vertical: minimized ? 8 : 7),
           decoration: ShapeDecoration(
             color: selected
                 ? accent.withValues(alpha: 0.16)
@@ -80,16 +87,26 @@ class GlassTabBar extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(item.icon, size: 24, color: color),
-              const SizedBox(height: 2),
-              Text(
-                item.label,
-                maxLines: 1,
-                style: TextStyle(
-                  color: color,
-                  fontSize: 11,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                ),
+              Icon(item.icon, size: minimized ? 22 : 24, color: color),
+              AnimatedSize(
+                duration: const Duration(milliseconds: 260),
+                curve: Curves.easeOutCubic,
+                child: minimized
+                    ? const SizedBox(width: double.infinity, height: 0)
+                    : Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Text(
+                          item.label,
+                          maxLines: 1,
+                          style: TextStyle(
+                            color: color,
+                            fontSize: 11,
+                            fontWeight: selected
+                                ? FontWeight.w600
+                                : FontWeight.w400,
+                          ),
+                        ),
+                      ),
               ),
             ],
           ),

@@ -76,8 +76,9 @@ class GlassSurface extends StatelessWidget {
   }
 }
 
-/// Shared press feedback: slight shrink + dim while touched, like
-/// iOS glass controls. Disabled when [onPressed] is null.
+/// Shared press feedback: iOS 26 interactive glass — the control
+/// scales up slightly and brightens while touched, then springs
+/// back on release. Disabled when [onPressed] is null.
 class _GlassPressable extends StatefulWidget {
   const _GlassPressable({
     required this.onPressed,
@@ -110,16 +111,35 @@ class _GlassPressableState extends State<_GlassPressable> {
         onTapUp: enabled ? (_) => setState(() => _pressed = false) : null,
         onTap: widget.onPressed,
         child: AnimatedScale(
-          scale: _pressed ? 0.94 : 1,
-          duration: const Duration(milliseconds: 120),
+          scale: _pressed ? 1.07 : 1,
+          duration: Duration(milliseconds: _pressed ? 140 : 320),
+          curve: _pressed ? Curves.easeOut : Curves.elasticOut,
           child: AnimatedOpacity(
-            opacity: !enabled
-                ? 0.45
-                : _pressed
-                ? 0.75
-                : 1,
+            opacity: enabled ? 1 : 0.45,
             duration: const Duration(milliseconds: 120),
-            child: widget.child,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                widget.child,
+                // Brightening wash while pressed. All glass buttons
+                // are pills/circles, so a pill clip matches them.
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 140),
+                      decoration: ShapeDecoration(
+                        color: CupertinoColors.white.withValues(
+                          alpha: _pressed ? 0.22 : 0,
+                        ),
+                        shape: const RoundedSuperellipseBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(999)),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -205,4 +225,40 @@ Color glassNavBarBackground(BuildContext context) {
   return CupertinoColors.systemBackground
       .resolveFrom(context)
       .withValues(alpha: dark ? 0.55 : 0.65);
+}
+
+/// Soft scroll edge: a gradient of the page background fading to
+/// transparent, laid over content where it scrolls under chrome
+/// (nav bar at the top, tab bar at the bottom) so the cut is a
+/// fade instead of a hard line, like the iOS 26 scroll edge
+/// effect. Gradient only (no extra backdrop blur) for performance.
+class GlassScrollEdge extends StatelessWidget {
+  const GlassScrollEdge({super.key, required this.edge, this.height = 96});
+
+  /// Which screen edge the fade hugs.
+  final VerticalDirection edge;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
+    final base = CupertinoColors.systemBackground.resolveFrom(context);
+    final strong = base.withValues(alpha: dark ? 0.85 : 0.9);
+    final top = edge == VerticalDirection.up;
+    return IgnorePointer(
+      child: SizedBox(
+        height: height,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: top ? Alignment.topCenter : Alignment.bottomCenter,
+              end: top ? Alignment.bottomCenter : Alignment.topCenter,
+              colors: [strong, base.withValues(alpha: 0)],
+              stops: const [0, 1],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
