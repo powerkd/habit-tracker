@@ -71,3 +71,27 @@ jobs:
         with:
           name: habit-tracker-ios-unsigned-ipa
           path: build/ipa/habit-tracker-unsigned.ipa
+
+  build-windows:
+    name: Build Windows (release zip)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      # Binary platform assets (icons) are not committed; regenerate
+      # them before building. See README. Git Bash ships with the
+      # Windows runner.
+      - run: bash tool/bootstrap_platform_assets.sh
+      - run: flutter pub get
+      - run: flutter build windows --release
+      - name: Package Windows zip
+        shell: pwsh
+        run: |
+          Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath habit-tracker-windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: habit-tracker-windows
+          path: habit-tracker-windows.zip
