@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:habit_tracker/design_system/glass.dart';
 import 'package:habit_tracker/design_system/habit_colors.dart';
 import 'package:habit_tracker/features/habits/application/habit_providers.dart';
 import 'package:habit_tracker/features/habits/domain/habit.dart';
@@ -150,22 +151,20 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
     final l10n = AppLocalizations.of(context);
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(
-        leading: CupertinoButton(
-          padding: EdgeInsets.zero,
+        backgroundColor: glassNavBarBackground(context),
+        border: null,
+        leading: GlassPillButton(
+          label: l10n.cancel,
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel),
         ),
         middle: Text(
           widget.isEditing ? l10n.editHabitTitle : l10n.newHabitTitle,
         ),
-        trailing: CupertinoButton(
+        trailing: GlassPillButton(
           key: const ValueKey('habit-save'),
-          padding: EdgeInsets.zero,
+          label: l10n.save,
+          prominent: true,
           onPressed: _isValid && !_saving ? () => unawaited(_save()) : null,
-          child: Text(
-            l10n.save,
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          ),
         ),
       ),
       child: SafeArea(

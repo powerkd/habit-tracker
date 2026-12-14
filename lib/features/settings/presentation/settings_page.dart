@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:async';
 
 import 'package:habit_tracker/design_system/app_theme.dart';
+import 'package:habit_tracker/design_system/glass.dart';
 import 'package:habit_tracker/features/habits/application/habit_providers.dart';
 import 'package:habit_tracker/features/settings/application/settings_controller.dart';
 import 'package:habit_tracker/features/settings/presentation/backup_section.dart';
@@ -24,7 +25,11 @@ class SettingsPage extends ConsumerWidget {
     return CupertinoPageScaffold(
       child: CustomScrollView(
         slivers: [
-          CupertinoSliverNavigationBar(largeTitle: Text(l10n.settingsTab)),
+          CupertinoSliverNavigationBar(
+            largeTitle: Text(l10n.settingsTab),
+            backgroundColor: glassNavBarBackground(context),
+            border: null,
+          ),
           SliverToBoxAdapter(
             child: CupertinoListSection.insetGrouped(
               header: Text(l10n.appearanceSection),
@@ -96,6 +101,9 @@ class SettingsPage extends ConsumerWidget {
             ),
           ),
           const SliverToBoxAdapter(child: BackupSection()),
+          const SliverToBoxAdapter(
+            child: SizedBox(height: kGlassTabBarClearance),
+          ),
         ],
       ),
     );

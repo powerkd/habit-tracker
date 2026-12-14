@@ -19,7 +19,11 @@ Traditional Chinese / English localization.
 > shares a versioned JSON file through the system share sheet;
 > import validates the file, shows what it contains, and only then
 > replaces all current data (no merge, no compatibility with the
-> old app's backups). Signing, installation, and distribution are
+> old app's backups). The All list supports drag-to-reorder from its
+> Edit mode, and the chrome (tab bar, navigation actions, primary
+> buttons) uses a restrained iOS 26-style glass effect while content
+> areas stay clean grouped lists. Signing, installation, and
+> distribution are
 > still to be decided. See [docs/SPEC.md](docs/SPEC.md) for the
 > agreed product spec (Traditional Chinese).
 

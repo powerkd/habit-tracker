@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:habit_tracker/design_system/glass.dart';
 import 'package:habit_tracker/features/habits/application/habit_detail_state.dart';
 import 'package:habit_tracker/features/habits/domain/habit.dart';
 import 'package:habit_tracker/features/habits/domain/habit_stats.dart';
@@ -31,7 +32,8 @@ class _HabitDetailPageState extends ConsumerState<HabitDetailPage> {
 
   void _openEdit(Habit habit) {
     unawaited(
-      Navigator.of(context).push(
+      // Modal form covers the floating tab bar, iOS-style.
+      Navigator.of(context, rootNavigator: true).push(
         CupertinoPageRoute<void>(
           fullscreenDialog: true,
           builder: (_) => HabitFormPage(habit: habit),
@@ -52,7 +54,11 @@ class _HabitDetailPageState extends ConsumerState<HabitDetailPage> {
         child: Center(child: CupertinoActivityIndicator()),
       ),
       error: (_, _) => CupertinoPageScaffold(
-        navigationBar: const CupertinoNavigationBar(),
+        navigationBar: CupertinoNavigationBar(
+          backgroundColor: glassNavBarBackground(context),
+          border: null,
+          leading: _backButton(context),
+        ),
         child: Center(child: Text(l10n.loadErrorMessage)),
       ),
       data: (state) {
@@ -83,11 +89,14 @@ class _HabitDetailPageState extends ConsumerState<HabitDetailPage> {
             slivers: [
               CupertinoSliverNavigationBar(
                 largeTitle: Text(habit.name),
-                trailing: CupertinoButton(
+                backgroundColor: glassNavBarBackground(context),
+                border: null,
+                automaticallyImplyLeading: false,
+                leading: _backButton(context),
+                trailing: GlassPillButton(
                   key: const ValueKey('habit-detail-edit'),
-                  padding: EdgeInsets.zero,
+                  label: l10n.edit,
                   onPressed: () => _openEdit(habit),
-                  child: Text(l10n.edit),
                 ),
               ),
               SliverToBoxAdapter(
@@ -135,7 +144,12 @@ class _HabitDetailPageState extends ConsumerState<HabitDetailPage> {
               ),
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(32, 4, 32, 32),
+                  padding: const EdgeInsets.fromLTRB(
+                    32,
+                    4,
+                    32,
+                    kGlassTabBarClearance,
+                  ),
                   child: Text(
                     _dayDetailLine(l10n, state, selectedDate),
                     key: const ValueKey('calendar-day-detail'),
@@ -147,6 +161,16 @@ class _HabitDetailPageState extends ConsumerState<HabitDetailPage> {
           ),
         );
       },
+    );
+  }
+
+  /// iOS 26-style glass circle back button.
+  Widget _backButton(BuildContext context) {
+    return GlassIconButton(
+      key: const ValueKey('habit-detail-back'),
+      icon: CupertinoIcons.chevron_left,
+      semanticLabel: CupertinoLocalizations.of(context).backButtonLabel,
+      onPressed: () => Navigator.of(context).pop(),
     );
   }
 

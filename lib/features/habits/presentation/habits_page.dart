@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:habit_tracker/design_system/glass.dart';
 import 'package:habit_tracker/features/habits/application/habit_detail_state.dart';
 import 'package:habit_tracker/features/habits/application/habit_list_state.dart';
 import 'package:habit_tracker/features/habits/application/habit_providers.dart';
@@ -68,7 +69,8 @@ class _HabitsPageState extends ConsumerState<HabitsPage>
 
   void _openForm([Habit? habit]) {
     unawaited(
-      Navigator.of(context).push(
+      // Modal form covers the floating tab bar, iOS-style.
+      Navigator.of(context, rootNavigator: true).push(
         CupertinoPageRoute<void>(
           fullscreenDialog: true,
           builder: (_) => HabitFormPage(habit: habit),
@@ -168,25 +170,29 @@ class _HabitsPageState extends ConsumerState<HabitsPage>
         slivers: [
           CupertinoSliverNavigationBar(
             largeTitle: Text(l10n.habitsTab),
+            backgroundColor: glassNavBarBackground(context),
+            border: null,
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (canReorder)
-                  CupertinoButton(
+                  GlassPillButton(
                     key: ValueKey(
                       editing ? 'reorder-done-button' : 'reorder-edit-button',
                     ),
-                    padding: EdgeInsets.zero,
+                    label: editing ? l10n.done : l10n.edit,
+                    prominent: editing,
                     onPressed: () => setState(() => _editingAll = !editing),
-                    child: Text(editing ? l10n.done : l10n.edit),
                   ),
-                if (!editing)
-                  CupertinoButton(
+                if (!editing) ...[
+                  if (canReorder) const SizedBox(width: 8),
+                  GlassIconButton(
                     key: const ValueKey('add-habit-button'),
-                    padding: EdgeInsets.zero,
+                    icon: CupertinoIcons.add,
+                    semanticLabel: l10n.addHabit,
                     onPressed: () => _openForm(),
-                    child: const Icon(CupertinoIcons.add, size: 28),
                   ),
+                ],
               ],
             ),
           ),
@@ -223,6 +229,9 @@ class _HabitsPageState extends ConsumerState<HabitsPage>
             todayHabits,
             actions,
             editing: editing,
+          ),
+          const SliverToBoxAdapter(
+            child: SizedBox(height: kGlassTabBarClearance),
           ),
         ],
       ),

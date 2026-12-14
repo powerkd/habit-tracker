@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/app/app.dart';
+import 'package:habit_tracker/design_system/glass.dart';
 import 'package:habit_tracker/features/habits/application/habit_providers.dart';
 import 'package:habit_tracker/features/habits/domain/habit.dart';
 import 'package:habit_tracker/features/habits/domain/local_date.dart';
@@ -143,7 +144,7 @@ void main() {
     expect(find.text('New Habit'), findsOneWidget);
 
     // Save is disabled until a name is entered.
-    final saveButton = tester.widget<CupertinoButton>(
+    final saveButton = tester.widget<GlassPillButton>(
       find.byKey(const ValueKey('habit-save')),
     );
     expect(saveButton.onPressed, isNull);
@@ -322,5 +323,30 @@ void main() {
       lessThan(tester.getTopLeft(find.text('Beta')).dy),
     );
     expect(find.byKey(const ValueKey('reorder-done-button')), findsOneWidget);
+  });
+
+  testWidgets('glass tab bar switches tabs and detail back button pops', (
+    tester,
+  ) async {
+    final repository = FakeHabitRepository([_habit(id: 'read', name: 'Read')]);
+    await _pumpApp(tester, repository);
+
+    // Floating glass tab bar is present; switch to Settings and back.
+    expect(find.byKey(const ValueKey('glass-tab-0')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('glass-tab-1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Appearance'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('glass-tab-0')));
+    await tester.pumpAndSettle();
+    expect(find.text('Read'), findsOneWidget);
+
+    // Detail page has a glass back button that returns to the list.
+    await tester.tap(find.text('Read'));
+    await tester.pumpAndSettle();
+    expect(find.text('Statistics'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('habit-detail-back')));
+    await tester.pumpAndSettle();
+    expect(find.text('Statistics'), findsNothing);
+    expect(find.text('Read'), findsOneWidget);
   });
 }
