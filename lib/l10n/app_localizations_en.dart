@@ -212,6 +212,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get edit => 'Edit';
 
   @override
+  String get done => 'Done';
+
+  @override
+  String get reorderAction => 'Reorder';
+
+  @override
+  String get reorderFailedTitle => 'Couldn\'t save the new order';
+
+  @override
+  String get reorderFailedMessage =>
+      'Your habits are back in their previous order.';
+
+  @override
   String get statisticsSection => 'Statistics';
 
   @override

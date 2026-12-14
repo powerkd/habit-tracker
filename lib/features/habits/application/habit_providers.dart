@@ -151,6 +151,12 @@ class HabitActions {
     await _repository.deleteHabit(habitId);
     await _reminders.cancelHabit(habitId);
   }
+
+  /// Persists a new display order (first id = top). Reminders are
+  /// unaffected, so no coordinator refresh is needed.
+  Future<void> reorder(List<String> orderedIds) {
+    return _repository.reorderHabits(orderedIds);
+  }
 }
 
 final habitActionsProvider = Provider<HabitActions>((ref) {

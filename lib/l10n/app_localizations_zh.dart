@@ -210,6 +210,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get edit => '編輯';
 
   @override
+  String get done => '完成';
+
+  @override
+  String get reorderAction => '重新排序';
+
+  @override
+  String get reorderFailedTitle => '無法儲存新的排序';
+
+  @override
+  String get reorderFailedMessage => '習慣已回到原本的順序。';
+
+  @override
   String get statisticsSection => '統計';
 
   @override
@@ -507,6 +519,18 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get edit => '編輯';
+
+  @override
+  String get done => '完成';
+
+  @override
+  String get reorderAction => '重新排序';
+
+  @override
+  String get reorderFailedTitle => '無法儲存新的排序';
+
+  @override
+  String get reorderFailedMessage => '習慣已回到原本的順序。';
 
   @override
   String get statisticsSection => '統計';

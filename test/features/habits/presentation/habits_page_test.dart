@@ -215,4 +215,112 @@ void main() {
     expect(repository.habits, isEmpty);
     expect(find.text('No habits yet'), findsOneWidget);
   });
+
+  testWidgets('All edit mode drags to reorder and persists the order', (
+    tester,
+  ) async {
+    final repository = FakeHabitRepository([
+      _habit(id: 'a', name: 'Alpha'),
+      _habit(id: 'b', name: 'Beta', sortOrder: 1),
+      _habit(id: 'c', name: 'Gamma', sortOrder: 2),
+    ]);
+    await _pumpApp(tester, repository);
+
+    // No Edit button in Today.
+    expect(find.byKey(const ValueKey('reorder-edit-button')), findsNothing);
+
+    await tester.tap(find.text('All'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('reorder-edit-button')));
+    await tester.pumpAndSettle();
+
+    // Edit mode: drag handles, Done button, no add button, and rows
+    // no longer navigate.
+    expect(find.byIcon(CupertinoIcons.line_horizontal_3), findsNWidgets(3));
+    expect(find.byKey(const ValueKey('reorder-done-button')), findsOneWidget);
+    expect(find.byKey(const ValueKey('add-habit-button')), findsNothing);
+    await tester.tap(find.text('Alpha'));
+    await tester.pumpAndSettle();
+    expect(find.text('Statistics'), findsNothing);
+
+    // Drag Alpha's handle down past Beta.
+    final rowHeight = tester
+        .getSize(find.byKey(const ValueKey('reorder-a')))
+        .height;
+    await tester.timedDrag(
+      find.byIcon(CupertinoIcons.line_horizontal_3).first,
+      Offset(0, rowHeight * 1.1),
+      const Duration(milliseconds: 600),
+    );
+    await tester.pumpAndSettle();
+
+    final stored = [...repository.habits]
+      ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    expect(stored.map((h) => h.name), ['Beta', 'Alpha', 'Gamma']);
+    expect(stored.map((h) => h.sortOrder), [0, 1, 2]);
+
+    // Done exits edit mode; the new order stays, and Today follows it.
+    await tester.tap(find.byKey(const ValueKey('reorder-done-button')));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(CupertinoIcons.line_horizontal_3), findsNothing);
+    expect(
+      tester.getTopLeft(find.text('Beta')).dy,
+      lessThan(tester.getTopLeft(find.text('Alpha')).dy),
+    );
+
+    await tester.tap(find.text('Today'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(find.text('Beta')).dy,
+      lessThan(tester.getTopLeft(find.text('Alpha')).dy),
+    );
+    // Switching segments left edit mode behind.
+    await tester.tap(find.text('All'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('reorder-edit-button')), findsOneWidget);
+  });
+
+  testWidgets('no Edit button with a single habit', (tester) async {
+    final repository = FakeHabitRepository([_habit(id: 'a', name: 'Alpha')]);
+    await _pumpApp(tester, repository);
+
+    await tester.tap(find.text('All'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('reorder-edit-button')), findsNothing);
+    expect(find.byKey(const ValueKey('add-habit-button')), findsOneWidget);
+  });
+
+  testWidgets('failed reorder save reverts and shows an error', (tester) async {
+    final repository = FakeHabitRepository([
+      _habit(id: 'a', name: 'Alpha'),
+      _habit(id: 'b', name: 'Beta', sortOrder: 1),
+    ])..failReorder = true;
+    await _pumpApp(tester, repository);
+
+    await tester.tap(find.text('All'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('reorder-edit-button')));
+    await tester.pumpAndSettle();
+
+    final rowHeight = tester
+        .getSize(find.byKey(const ValueKey('reorder-a')))
+        .height;
+    await tester.timedDrag(
+      find.byIcon(CupertinoIcons.line_horizontal_3).first,
+      Offset(0, rowHeight * 1.1),
+      const Duration(milliseconds: 600),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text("Couldn't save the new order"), findsOneWidget);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+
+    // Order is back to the stored one, still in edit mode.
+    expect(
+      tester.getTopLeft(find.text('Alpha')).dy,
+      lessThan(tester.getTopLeft(find.text('Beta')).dy),
+    );
+    expect(find.byKey(const ValueKey('reorder-done-button')), findsOneWidget);
+  });
 }

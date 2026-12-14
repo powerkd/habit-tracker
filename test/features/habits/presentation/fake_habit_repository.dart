@@ -26,6 +26,9 @@ class FakeHabitRepository implements HabitRepository {
 
   List<Habit> get habits => List.unmodifiable(_habits);
 
+  /// When true, [reorderHabits] throws, to exercise failure handling.
+  bool failReorder = false;
+
   void _emit() => _changes.add(null);
 
   Stream<T> _watch<T>(T Function() snapshot) async* {
@@ -86,6 +89,7 @@ class FakeHabitRepository implements HabitRepository {
 
   @override
   Future<void> reorderHabits(List<String> orderedIds) async {
+    if (failReorder) throw StateError('reorder failed');
     for (var i = 0; i < orderedIds.length; i++) {
       final index = _habits.indexWhere((h) => h.id == orderedIds[i]);
       if (index >= 0) {
