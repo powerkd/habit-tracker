@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:habit_tracker/design_system/glass.dart';
+import 'package:habit_tracker/design_system/motion.dart';
 
 /// One destination in the floating glass tab bar.
 class GlassTabItem {
@@ -10,8 +11,8 @@ class GlassTabItem {
 }
 
 /// iOS 26-style floating pill tab bar: one blurred glass surface,
-/// with the selected tab highlighted by an accent-tinted inner pill.
-/// Content scrolls underneath it.
+/// with the selected tab highlighted by an accent-tinted inner
+/// pill that slides between tabs. Content scrolls underneath it.
 class GlassTabBar extends StatelessWidget {
   const GlassTabBar({
     super.key,
@@ -40,17 +41,48 @@ class GlassTabBar extends StatelessWidget {
       child: Center(
         heightFactor: 1,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 320),
-          curve: Curves.easeOutCubic,
+          duration: AppMotion.duration(context, AppMotion.gentle),
+          curve: AppMotion.enter,
           constraints: BoxConstraints(maxWidth: minimized ? 168 : 340),
           child: GlassSurface(
             blurSigma: 22,
             child: Padding(
               padding: const EdgeInsets.all(5),
-              child: Row(
+              child: Stack(
                 children: [
-                  for (var i = 0; i < items.length; i++)
-                    Expanded(child: _tab(context, i, accent, secondary)),
+                  // Sliding selection pill behind the tabs.
+                  Positioned.fill(
+                    child: AnimatedAlign(
+                      duration: AppMotion.duration(context, AppMotion.standard),
+                      curve: AppMotion.standardCurve,
+                      alignment: Alignment(
+                        items.length <= 1
+                            ? 0
+                            : -1 + 2 * currentIndex / (items.length - 1),
+                        0,
+                      ),
+                      child: FractionallySizedBox(
+                        widthFactor: 1 / items.length,
+                        heightFactor: 1,
+                        child: DecoratedBox(
+                          decoration: ShapeDecoration(
+                            color: accent.withValues(alpha: 0.16),
+                            shape: const RoundedSuperellipseBorder(
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(AppRadius.pill),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Row(
+                    children: [
+                      for (var i = 0; i < items.length; i++)
+                        Expanded(child: _tab(context, i, accent, secondary)),
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -72,32 +104,29 @@ class GlassTabBar extends StatelessWidget {
         key: ValueKey('glass-tab-$index'),
         behavior: HitTestBehavior.opaque,
         onTap: () => onTap(index),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOut,
+        child: Padding(
           padding: EdgeInsets.symmetric(vertical: minimized ? 8 : 7),
-          decoration: ShapeDecoration(
-            color: selected
-                ? accent.withValues(alpha: 0.16)
-                : CupertinoColors.transparent,
-            shape: const RoundedSuperellipseBorder(
-              borderRadius: BorderRadius.all(Radius.circular(999)),
-            ),
-          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(item.icon, size: minimized ? 22 : 24, color: color),
+              AnimatedIconColor(
+                icon: item.icon,
+                size: minimized ? 22 : 24,
+                color: color,
+              ),
               AnimatedSize(
-                duration: const Duration(milliseconds: 260),
-                curve: Curves.easeOutCubic,
+                duration: AppMotion.duration(context, AppMotion.standard),
+                curve: AppMotion.enter,
                 child: minimized
                     ? const SizedBox(width: double.infinity, height: 0)
                     : Padding(
                         padding: const EdgeInsets.only(top: 2),
-                        child: Text(
-                          item.label,
-                          maxLines: 1,
+                        child: AnimatedDefaultTextStyle(
+                          duration: AppMotion.duration(
+                            context,
+                            AppMotion.standard,
+                          ),
+                          curve: AppMotion.standardCurve,
                           style: TextStyle(
                             color: color,
                             fontSize: 11,
@@ -105,6 +134,7 @@ class GlassTabBar extends StatelessWidget {
                                 ? FontWeight.w600
                                 : FontWeight.w400,
                           ),
+                          child: Text(item.label, maxLines: 1),
                         ),
                       ),
               ),

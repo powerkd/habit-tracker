@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/app/app.dart';
+import 'package:habit_tracker/design_system/motion.dart';
 import 'package:habit_tracker/features/habits/application/habit_providers.dart';
 import 'package:habit_tracker/features/habits/domain/habit.dart';
 import 'package:habit_tracker/features/habits/domain/local_date.dart';
@@ -146,9 +147,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Run'), findsNWidgets(2));
 
-    expect(find.text('0 / 1'), findsNWidgets(2));
+    expect(find.text(' / 1'), findsNWidgets(2));
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
-    expect(find.text('1 / 1'), findsOneWidget);
+    final counts = tester
+        .widgetList<RollingNumber>(find.byType(RollingNumber))
+        .map((number) => number.value)
+        .toList();
+    expect(counts, containsAll(<int>[0, 1]));
   });
 }

@@ -3,6 +3,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 // styled to match the Cupertino grouped list around it.
 import 'package:material_ui/material_ui.dart'
     show GlobalMaterialLocalizations, ReorderableListView;
+import 'package:habit_tracker/design_system/motion.dart';
 import 'package:habit_tracker/features/habits/domain/habit.dart';
 import 'package:habit_tracker/features/habits/presentation/widgets/all_habit_tile.dart';
 
@@ -36,12 +37,12 @@ class ReorderableAllHabits extends StatelessWidget {
       // Matches CupertinoListSection.insetGrouped's default margin.
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
       child: ClipRSuperellipse(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppRadius.group),
         child: DecoratedBox(
           decoration: ShapeDecoration(
             color: groupColor,
             shape: RoundedSuperellipseBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.group),
             ),
           ),
           // ReorderableListView requires MaterialLocalizations; provide
@@ -61,19 +62,33 @@ class ReorderableAllHabits extends StatelessWidget {
                 if (newIndex != oldIndex) onReorder(oldIndex, newIndex);
               },
               proxyDecorator: (child, index, animation) {
-                // Lift the dragged row with an opaque background and a
-                // soft shadow, as iOS does.
-                return DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: groupColor,
-                    boxShadow: [
-                      BoxShadow(
-                        color: CupertinoColors.black.withValues(alpha: 0.18),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
+                // Lift the dragged row: slight scale-up, opaque
+                // background, soft shadow, as iOS does. The lift
+                // follows the drag animation value both ways.
+                return AnimatedBuilder(
+                  animation: animation,
+                  builder: (context, child) {
+                    final t = AppMotion.enter.transform(animation.value);
+                    return Transform.scale(
+                      scale: 1 + 0.02 * t,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: groupColor,
+                          borderRadius: BorderRadius.circular(AppRadius.group),
+                          boxShadow: [
+                            BoxShadow(
+                              color: CupertinoColors.black.withValues(
+                                alpha: 0.18 * t,
+                              ),
+                              blurRadius: 16 * t,
+                              offset: Offset(0, 6 * t),
+                            ),
+                          ],
+                        ),
+                        child: child,
                       ),
-                    ],
-                  ),
+                    );
+                  },
                   child: child,
                 );
               },

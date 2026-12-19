@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
 import 'package:habit_tracker/app/desktop_layout.dart';
+import 'package:habit_tracker/design_system/motion.dart';
 import 'package:habit_tracker/features/habits/domain/habit.dart';
 import 'package:habit_tracker/features/habits/presentation/habit_form_page.dart';
 
@@ -22,12 +23,13 @@ Future<void> showHabitForm(BuildContext context, {Habit? habit}) {
     barrierDismissible: true,
     barrierLabel: '',
     barrierColor: CupertinoColors.black.withValues(alpha: 0.35),
-    transitionDuration: const Duration(milliseconds: 220),
+    transitionDuration: AppMotion.duration(context, AppMotion.standard),
     pageBuilder: (dialogContext, _, _) => _HabitFormDialog(habit: habit),
     transitionBuilder: (context, animation, _, child) {
       final curved = CurvedAnimation(
         parent: animation,
-        curve: Curves.easeOutCubic,
+        curve: AppMotion.enter,
+        reverseCurve: AppMotion.exit,
       );
       return FadeTransition(
         opacity: curved,
@@ -68,9 +70,17 @@ class _HabitFormDialog extends StatelessWidget {
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: ClipRSuperellipse(
-              borderRadius: const BorderRadius.all(Radius.circular(20)),
-              child: HabitFormPage(habit: habit),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(AppRadius.dialog),
+                boxShadow: AppShadows.lifted(context),
+              ),
+              child: ClipRSuperellipse(
+                borderRadius: const BorderRadius.all(
+                  Radius.circular(AppRadius.dialog),
+                ),
+                child: HabitFormPage(habit: habit),
+              ),
             ),
           ),
         ),

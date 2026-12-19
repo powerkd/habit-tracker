@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/design_system/glass.dart';
+import 'package:habit_tracker/design_system/motion.dart';
 import 'package:habit_tracker/features/habits/application/habit_detail_state.dart';
 import 'package:habit_tracker/features/habits/domain/habit.dart';
 import 'package:habit_tracker/features/habits/domain/habit_stats.dart';
@@ -133,6 +134,7 @@ class _HabitDetailPageState extends ConsumerState<HabitDetailPage> {
                 child: HabitStatsSummary(
                   allTime: state.allTimeStats,
                   last30Days: state.last30DaysStats,
+                  color: Color(habit.colorValue),
                 ),
               ),
               SliverToBoxAdapter(
@@ -156,10 +158,15 @@ class _HabitDetailPageState extends ConsumerState<HabitDetailPage> {
                     32,
                     bottomScrollClearance(context),
                   ),
-                  child: Text(
-                    _dayDetailLine(l10n, state, selectedDate),
-                    key: const ValueKey('calendar-day-detail'),
-                    style: TextStyle(color: secondary),
+                  child: CrossfadeSlide(
+                    child: KeyedSubtree(
+                      key: ValueKey('day-detail-$selectedDate'),
+                      child: Text(
+                        _dayDetailLine(l10n, state, selectedDate),
+                        key: const ValueKey('calendar-day-detail'),
+                        style: TextStyle(color: secondary),
+                      ),
+                    ),
                   ),
                 ),
               ),

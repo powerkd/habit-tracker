@@ -1,14 +1,18 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:habit_tracker/design_system/hover_highlight.dart';
+import 'package:habit_tracker/design_system/motion.dart';
 import 'package:habit_tracker/features/habits/application/habit_list_state.dart';
+import 'package:habit_tracker/features/habits/presentation/widgets/check_in_button.dart';
 import 'package:habit_tracker/l10n/app_localizations.dart';
 
 /// One scheduled habit in the Today list.
 ///
 /// Tap the circle to check in (+1, allowed past the target). Swipe
 /// left or long-press the row to remove one check-in (−1). Tapping
-/// the row itself opens the habit detail page. Completion is shown calmly:
-/// a filled check and secondary text, no celebration.
+/// the row itself opens the habit detail page. Completion is shown
+/// calmly: the circle fills, the check draws itself, the title
+/// fades to secondary, and the row takes a whisper of the habit
+/// color — no celebration.
 class TodayHabitTile extends StatelessWidget {
   const TodayHabitTile({
     super.key,
@@ -17,6 +21,7 @@ class TodayHabitTile extends StatelessWidget {
     required this.onDecrement,
     required this.onTap,
     this.selected = false,
+    this.focusRing = false,
   });
 
   final HabitDayProgress progress;
@@ -27,77 +32,81 @@ class TodayHabitTile extends StatelessWidget {
   /// Highlighted as the detail pane's habit (two-pane desktop).
   final bool selected;
 
+  /// Keyboard-navigation ring (arrow-key selection on desktop).
+  final bool focusRing;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final habit = progress.habit;
     final color = Color(habit.colorValue);
+    final label = CupertinoColors.label.resolveFrom(context);
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
 
     final tile = HoverRegion(
-      builder: (context, hovered) => CupertinoListTile(
-        backgroundColor: rowBackgroundColor(
+      builder: (context, hovered) => AnimatedRowBackground(
+        color: rowBackgroundColor(
           context,
           hovered: hovered,
           selected: selected,
+          tint: progress.isComplete ? color : null,
         ),
-        leading: Container(
-          width: 12,
-          height: 12,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
-        title: Text(
-          habit.name,
-          style: progress.isComplete ? TextStyle(color: secondary) : null,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        subtitle: habit.note == null || habit.note!.isEmpty
-            ? null
-            : Text(habit.note!, maxLines: 1, overflow: TextOverflow.ellipsis),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              '${progress.count} / ${progress.target}',
-              style: TextStyle(color: secondary),
+        focusRing: focusRing,
+        child: CupertinoListTile(
+          backgroundColor: CupertinoColors.transparent,
+          leading: AnimatedContainer(
+            duration: AppMotion.duration(context, AppMotion.standard),
+            curve: AppMotion.standardCurve,
+            width: 12,
+            height: 12,
+            decoration: BoxDecoration(
+              color: progress.isComplete
+                  ? color
+                  : color.withValues(alpha: 0.55),
+              shape: BoxShape.circle,
             ),
-            const SizedBox(width: 12),
-            Semantics(
-              button: true,
-              label: l10n.checkInAction,
-              child: HoverRegion(
-                builder: (context, hovered) => GestureDetector(
+          ),
+          title: AnimatedDefaultTextStyle(
+            duration: AppMotion.duration(context, AppMotion.standard),
+            curve: AppMotion.standardCurve,
+            style: TextStyle(
+              color: progress.isComplete ? secondary : label,
+              fontSize: 17,
+              letterSpacing: -0.2,
+            ),
+            child: Text(
+              habit.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          subtitle: habit.note == null || habit.note!.isEmpty
+              ? null
+              : Text(habit.note!, maxLines: 1, overflow: TextOverflow.ellipsis),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              RollingNumber(
+                value: progress.count,
+                suffix: ' / ${progress.target}',
+                style: TextStyle(color: secondary, fontSize: 15),
+              ),
+              const SizedBox(width: 12),
+              Semantics(
+                button: true,
+                label: l10n.checkInAction,
+                child: CheckInButton(
                   key: ValueKey('check-in-${habit.id}'),
-                  behavior: HitTestBehavior.opaque,
+                  color: color,
+                  count: progress.count,
+                  target: progress.target,
                   onTap: onIncrement,
-                  child: AnimatedScale(
-                    scale: hovered ? 1.12 : 1,
-                    duration: const Duration(milliseconds: 140),
-                    curve: Curves.easeOut,
-                    child: Container(
-                      width: 34,
-                      height: 34,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: progress.isComplete ? color : null,
-                        border: Border.all(color: color, width: 2),
-                      ),
-                      child: progress.isComplete
-                          ? const Icon(
-                              CupertinoIcons.check_mark,
-                              size: 18,
-                              color: CupertinoColors.white,
-                            )
-                          : null,
-                    ),
-                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
+          onTap: onTap,
         ),
-        onTap: onTap,
       ),
     );
 

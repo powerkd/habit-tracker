@@ -10,6 +10,7 @@ import 'package:habit_tracker/app/glass_sidebar.dart';
 import 'package:habit_tracker/app/glass_tab_bar.dart';
 import 'package:habit_tracker/app/shell_state.dart';
 import 'package:habit_tracker/design_system/glass.dart';
+import 'package:habit_tracker/design_system/motion.dart';
 import 'package:habit_tracker/features/habits/application/habit_detail_state.dart';
 import 'package:habit_tracker/features/habits/application/habit_providers.dart';
 import 'package:habit_tracker/features/habits/presentation/habits_page.dart';
@@ -165,7 +166,7 @@ class _AppShellState extends ConsumerState<AppShell>
     ];
     final content = NotificationListener<UserScrollNotification>(
       onNotification: _onScroll,
-      child: IndexedStack(
+      child: _AnimatedDestinationStack(
         index: _index,
         children: [
           _tabNavigator(0, const HabitsPage()),
@@ -232,6 +233,95 @@ class _AppShellState extends ConsumerState<AppShell>
       key: _navigatorKeys[index],
       onGenerateRoute: (settings) =>
           CupertinoPageRoute<void>(settings: settings, builder: (_) => page),
+    );
+  }
+}
+
+/// IndexedStack with a calm crossfade + slight rise between
+/// destinations. Both stay mounted (scroll positions and pushed
+/// pages survive); the outgoing one goes offstage once the fade
+/// finishes so it never intercepts touches, semantics, or
+/// finders while hidden.
+class _AnimatedDestinationStack extends StatefulWidget {
+  const _AnimatedDestinationStack({
+    required this.index,
+    required this.children,
+  });
+
+  final int index;
+  final List<Widget> children;
+
+  @override
+  State<_AnimatedDestinationStack> createState() =>
+      _AnimatedDestinationStackState();
+}
+
+class _AnimatedDestinationStackState extends State<_AnimatedDestinationStack> {
+  final Set<int> _visible = {};
+  Timer? _hideTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _visible.add(widget.index);
+  }
+
+  @override
+  void didUpdateWidget(_AnimatedDestinationStack oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.index == widget.index) return;
+    _visible
+      ..add(oldWidget.index)
+      ..add(widget.index);
+    _hideTimer?.cancel();
+    final duration = AppMotion.duration(context, AppMotion.standard);
+    if (duration == Duration.zero) {
+      _visible.remove(oldWidget.index);
+    } else {
+      _hideTimer = Timer(duration, () {
+        if (mounted) {
+          setState(() => _visible.remove(oldWidget.index));
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _hideTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final duration = AppMotion.duration(context, AppMotion.standard);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        for (var i = 0; i < widget.children.length; i++)
+          Offstage(
+            offstage: !_visible.contains(i),
+            child: IgnorePointer(
+              ignoring: i != widget.index,
+              child: ExcludeSemantics(
+                excluding: i != widget.index,
+                child: AnimatedOpacity(
+                  opacity: i == widget.index ? 1 : 0,
+                  duration: duration,
+                  curve: AppMotion.standardCurve,
+                  child: AnimatedSlide(
+                    offset: i == widget.index
+                        ? Offset.zero
+                        : const Offset(0, 0.012),
+                    duration: duration,
+                    curve: AppMotion.enter,
+                    child: widget.children[i],
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

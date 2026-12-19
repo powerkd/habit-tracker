@@ -26,7 +26,7 @@ extension _HabitsPageSections on _HabitsPageState {
       final next = current < 0
           ? (delta > 0 ? 0 : _visibleHabits.length - 1)
           : (current + delta).clamp(0, _visibleHabits.length - 1);
-      _selectHabit(_visibleHabits[next].id);
+      _selectHabit(_visibleHabits[next].id, fromKeyboard: true);
       return true;
     }
     if (key == LogicalKeyboardKey.enter ||
@@ -69,13 +69,21 @@ extension _HabitsPageSections on _HabitsPageState {
           final ordered = _optimisticOrder.apply(allHabits);
           return [
             SliverToBoxAdapter(
-              child: AllHabitsSection(
-                habits: ordered,
-                editing: editing,
-                selectedHabitId: _twoPane ? _selectedHabitId : null,
-                onTapHabit: _openDetail,
-                onReorder: (oldIndex, newIndex) =>
-                    unawaited(_onReorder(ordered, oldIndex, newIndex, actions)),
+              child: CrossfadeSlide(
+                direction: _segmentDirection,
+                child: AllHabitsSection(
+                  key: const ValueKey('segment-all'),
+                  habits: ordered,
+                  editing: editing,
+                  selectedHabitId: _twoPane ? _selectedHabitId : null,
+                  focusHabitId: _selectionFromKeyboard
+                      ? _selectedHabitId
+                      : null,
+                  onTapHabit: _openDetail,
+                  onReorder: (oldIndex, newIndex) => unawaited(
+                    _onReorder(ordered, oldIndex, newIndex, actions),
+                  ),
+                ),
               ),
             ),
           ];
@@ -95,12 +103,19 @@ extension _HabitsPageSections on _HabitsPageState {
             }
             return [
               SliverToBoxAdapter(
-                child: TodayHabitsSection(
-                  progressList: progressList,
-                  selectedHabitId: _twoPane ? _selectedHabitId : null,
-                  onIncrement: (id) => unawaited(actions.increment(id)),
-                  onDecrement: (id) => unawaited(actions.decrement(id)),
-                  onTapHabit: _openDetail,
+                child: CrossfadeSlide(
+                  direction: _segmentDirection,
+                  child: TodayHabitsSection(
+                    key: const ValueKey('segment-today'),
+                    progressList: progressList,
+                    selectedHabitId: _twoPane ? _selectedHabitId : null,
+                    focusHabitId: _selectionFromKeyboard
+                        ? _selectedHabitId
+                        : null,
+                    onIncrement: (id) => unawaited(actions.increment(id)),
+                    onDecrement: (id) => unawaited(actions.decrement(id)),
+                    onTapHabit: _openDetail,
+                  ),
                 ),
               ),
             ];

@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:habit_tracker/design_system/motion.dart';
 import 'package:habit_tracker/features/habits/domain/calendar_month.dart';
 import 'package:habit_tracker/features/habits/domain/habit_stats.dart';
 import 'package:habit_tracker/features/habits/domain/local_date.dart';
@@ -16,7 +17,7 @@ import 'package:intl/intl.dart';
 ///
 /// Tapping a day only selects it for the read-only detail line —
 /// there is deliberately no make-up check-in editing here.
-class HabitCalendar extends StatelessWidget {
+class HabitCalendar extends StatefulWidget {
   const HabitCalendar({
     super.key,
     required this.month,
@@ -41,7 +42,32 @@ class HabitCalendar extends StatelessWidget {
   final bool canGoNext;
 
   @override
+  State<HabitCalendar> createState() => _HabitCalendarState();
+}
+
+class _HabitCalendarState extends State<HabitCalendar> {
+  /// Slide direction of the last month change.
+  int _direction = 1;
+
+  @override
+  void didUpdateWidget(HabitCalendar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final oldIndex = oldWidget.month.year * 12 + oldWidget.month.month;
+    final newIndex = widget.month.year * 12 + widget.month.month;
+    if (newIndex != oldIndex) _direction = newIndex > oldIndex ? 1 : -1;
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final month = widget.month;
+    final today = widget.today;
+    final selectedDate = widget.selectedDate;
+    final habitColor = widget.habitColor;
+    final statusOf = widget.statusOf;
+    final onSelectDate = widget.onSelectDate;
+    final onPreviousMonth = widget.onPreviousMonth;
+    final onNextMonth = widget.onNextMonth;
+    final canGoNext = widget.canGoNext;
     final l10n = AppLocalizations.of(context);
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
     final monthTitle = DateFormat.yMMMM(l10n.localeName)
@@ -65,13 +91,22 @@ class HabitCalendar extends StatelessWidget {
                     ),
                   ),
                   Expanded(
-                    child: Text(
-                      monthTitle,
-                      key: const ValueKey('calendar-month-title'),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
+                    child: CrossfadeSlide(
+                      direction: _direction,
+                      child: KeyedSubtree(
+                        key: ValueKey(
+                          'calendar-month-${month.year}-${month.month}',
+                        ),
+                        child: Text(
+                          monthTitle,
+                          key: const ValueKey('calendar-month-title'),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: -0.2,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -99,24 +134,32 @@ class HabitCalendar extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 4),
-              for (final week in month.weeks)
-                Row(
+              CrossfadeSlide(
+                direction: _direction,
+                child: Column(
+                  key: ValueKey('calendar-weeks-${month.year}-${month.month}'),
                   children: [
-                    for (final date in week)
-                      Expanded(
-                        child: date == null
-                            ? const SizedBox(height: 42)
-                            : _CalendarDayCell(
-                                date: date,
-                                status: statusOf(date),
-                                habitColor: habitColor,
-                                isToday: date == today,
-                                isSelected: date == selectedDate,
-                                onTap: () => onSelectDate(date),
-                              ),
+                    for (final week in month.weeks)
+                      Row(
+                        children: [
+                          for (final date in week)
+                            Expanded(
+                              child: date == null
+                                  ? const SizedBox(height: 42)
+                                  : _CalendarDayCell(
+                                      date: date,
+                                      status: statusOf(date),
+                                      habitColor: habitColor,
+                                      isToday: date == today,
+                                      isSelected: date == selectedDate,
+                                      onTap: () => onSelectDate(date),
+                                    ),
+                            ),
+                        ],
                       ),
                   ],
                 ),
+              ),
               const SizedBox(height: 8),
             ],
           ),
@@ -175,22 +218,34 @@ class _CalendarDayCell extends StatelessWidget {
       child: SizedBox(
         height: 42,
         child: Center(
-          child: Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: fill,
-              border: ringColor == null
-                  ? null
-                  : Border.all(color: ringColor, width: ringWidth),
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              '${date.day}',
-              style: TextStyle(
-                color: textColor,
-                fontWeight: isToday ? FontWeight.w700 : FontWeight.w400,
+          child: AnimatedScale(
+            scale: isSelected ? 1.1 : 1,
+            duration: AppMotion.duration(context, AppMotion.standard),
+            curve: AppMotion.spring,
+            child: AnimatedContainer(
+              duration: AppMotion.duration(context, AppMotion.standard),
+              curve: AppMotion.standardCurve,
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: fill,
+                border: Border.all(
+                  color: ringColor ?? CupertinoColors.transparent,
+                  width: ringWidth,
+                ),
+              ),
+              alignment: Alignment.center,
+              child: AnimatedDefaultTextStyle(
+                duration: AppMotion.duration(context, AppMotion.standard),
+                curve: AppMotion.standardCurve,
+                style: TextStyle(
+                  color: textColor,
+                  fontSize: 15,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                  fontWeight: isToday ? FontWeight.w700 : FontWeight.w400,
+                ),
+                child: Text('${date.day}'),
               ),
             ),
           ),

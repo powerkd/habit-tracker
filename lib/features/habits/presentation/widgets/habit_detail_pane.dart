@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:habit_tracker/design_system/motion.dart';
 import 'package:habit_tracker/features/habits/presentation/habit_detail_page.dart';
 import 'package:habit_tracker/l10n/app_localizations.dart';
 
@@ -18,6 +19,18 @@ class HabitDetailPane extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Selection changes crossfade with a slight slide instead of
+    // swapping the pane contents instantly.
+    return CrossfadeSlide(
+      duration: AppMotion.gentle,
+      child: KeyedSubtree(
+        key: ValueKey('detail-pane-${habitId ?? 'none'}'),
+        child: _content(context),
+      ),
+    );
+  }
+
+  Widget _content(BuildContext context) {
     final habitId = this.habitId;
     if (habitId == null) {
       final l10n = AppLocalizations.of(context);
@@ -59,7 +72,6 @@ class HabitDetailPane extends StatelessWidget {
     // Keyed by habit so calendar month / selected day reset when
     // the selection changes, like a fresh page visit.
     return HabitDetailPage(
-      key: ValueKey('detail-pane-$habitId'),
       habitId: habitId,
       embedded: true,
       onDeleted: onDeleted,

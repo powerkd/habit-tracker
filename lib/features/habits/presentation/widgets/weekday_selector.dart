@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:habit_tracker/design_system/motion.dart';
 import 'package:habit_tracker/features/habits/domain/weekday_schedule.dart';
 import 'package:habit_tracker/features/habits/presentation/schedule_summary.dart';
 import 'package:habit_tracker/l10n/app_localizations.dart';
@@ -34,7 +35,9 @@ class WeekdaySelector extends StatelessWidget {
                   child: GestureDetector(
                     key: ValueKey('weekday-$weekday'),
                     onTap: () => onChanged(schedule.toggle(weekday)),
-                    child: Container(
+                    child: AnimatedContainer(
+                      duration: AppMotion.duration(context, AppMotion.standard),
+                      curve: AppMotion.standardCurve,
                       height: 38,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
@@ -43,16 +46,21 @@ class WeekdaySelector extends StatelessWidget {
                             : CupertinoColors.tertiarySystemFill.resolveFrom(
                                 context,
                               ),
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(AppRadius.group),
                       ),
-                      child: Text(
-                        weekdayShortLabel(l10n, weekday),
+                      child: AnimatedDefaultTextStyle(
+                        duration: AppMotion.duration(
+                          context,
+                          AppMotion.standard,
+                        ),
+                        curve: AppMotion.standardCurve,
                         style: TextStyle(
                           color: schedule.includes(weekday)
                               ? CupertinoColors.white
                               : CupertinoColors.label.resolveFrom(context),
                           fontWeight: FontWeight.w600,
                         ),
+                        child: Text(weekdayShortLabel(l10n, weekday)),
                       ),
                     ),
                   ),
@@ -77,14 +85,25 @@ class WeekdaySelector extends StatelessWidget {
               ),
             ],
           ),
-          if (schedule.isEmpty)
-            Text(
-              l10n.scheduleRequiredHint,
-              style: TextStyle(
-                color: CupertinoColors.destructiveRed.resolveFrom(context),
-                fontSize: 13,
-              ),
-            ),
+          AnimatedSize(
+            duration: AppMotion.duration(context, AppMotion.standard),
+            curve: AppMotion.enter,
+            alignment: Alignment.topLeft,
+            child: schedule.isEmpty
+                ? Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      l10n.scheduleRequiredHint,
+                      style: TextStyle(
+                        color: CupertinoColors.destructiveRed.resolveFrom(
+                          context,
+                        ),
+                        fontSize: 13,
+                      ),
+                    ),
+                  )
+                : const SizedBox.shrink(),
+          ),
         ],
       ),
     );

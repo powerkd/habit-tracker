@@ -18,6 +18,7 @@ class AllHabitTile extends StatelessWidget {
     required this.onTap,
     this.dragIndex,
     this.selected = false,
+    this.focusRing = false,
   });
 
   final Habit habit;
@@ -25,6 +26,9 @@ class AllHabitTile extends StatelessWidget {
 
   /// Highlighted as the detail pane's habit (two-pane desktop).
   final bool selected;
+
+  /// Keyboard-navigation ring (arrow-key selection on desktop).
+  final bool focusRing;
 
   /// Position in the reorderable list while editing; null otherwise.
   final int? dragIndex;
@@ -37,45 +41,49 @@ class AllHabitTile extends StatelessWidget {
         ' · ${l10n.targetPerDay(habit.targetCount)}'
         '${habit.reminderMinutes == null ? '' : ' · ${formatReminderMinutes(habit.reminderMinutes!)}'}';
     return HoverRegion(
-      builder: (context, hovered) => CupertinoListTile(
-        backgroundColor: rowBackgroundColor(
+      builder: (context, hovered) => AnimatedRowBackground(
+        color: rowBackgroundColor(
           context,
           hovered: hovered,
           selected: selected,
         ),
-        leading: Container(
-          width: 12,
-          height: 12,
-          decoration: BoxDecoration(
-            color: Color(habit.colorValue),
-            shape: BoxShape.circle,
+        focusRing: focusRing,
+        child: CupertinoListTile(
+          backgroundColor: CupertinoColors.transparent,
+          leading: Container(
+            width: 12,
+            height: 12,
+            decoration: BoxDecoration(
+              color: Color(habit.colorValue),
+              shape: BoxShape.circle,
+            ),
           ),
-        ),
-        title: Text(habit.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Text(summary, maxLines: 1, overflow: TextOverflow.ellipsis),
-        trailing: dragIndex == null
-            ? const CupertinoListTileChevron()
-            : ReorderableDragStartListener(
-                index: dragIndex!,
-                child: Semantics(
-                  label: l10n.reorderAction,
-                  child: Padding(
-                    // Generous touch target around the handle glyph.
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 12,
-                    ),
-                    child: Icon(
-                      CupertinoIcons.line_horizontal_3,
-                      size: 22,
-                      color: CupertinoColors.secondaryLabel.resolveFrom(
-                        context,
+          title: Text(habit.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+          subtitle: Text(summary, maxLines: 1, overflow: TextOverflow.ellipsis),
+          trailing: dragIndex == null
+              ? const CupertinoListTileChevron()
+              : ReorderableDragStartListener(
+                  index: dragIndex!,
+                  child: Semantics(
+                    label: l10n.reorderAction,
+                    child: Padding(
+                      // Generous touch target around the handle glyph.
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 12,
+                      ),
+                      child: Icon(
+                        CupertinoIcons.line_horizontal_3,
+                        size: 22,
+                        color: CupertinoColors.secondaryLabel.resolveFrom(
+                          context,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-        onTap: onTap,
+          onTap: onTap,
+        ),
       ),
     );
   }

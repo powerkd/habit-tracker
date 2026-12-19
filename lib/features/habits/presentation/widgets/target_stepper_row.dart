@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:habit_tracker/design_system/motion.dart';
 import 'package:habit_tracker/l10n/app_localizations.dart';
 
 /// Daily target count with − / + steppers, clamped to 1..20.
@@ -31,10 +32,14 @@ class TargetStepperRow extends StatelessWidget {
           ),
           SizedBox(
             width: 44,
-            child: Text(
-              '$targetCount',
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+            child: Center(
+              child: RollingNumber(
+                value: targetCount,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
           ),
           _StepButton(
@@ -68,8 +73,8 @@ class _StepButton extends StatelessWidget {
       onTap: enabled ? onTap : null,
       child: Padding(
         padding: const EdgeInsets.all(6),
-        child: Icon(
-          icon,
+        child: AnimatedIconColor(
+          icon: icon,
           size: 28,
           color: enabled
               ? CupertinoTheme.of(context).primaryColor

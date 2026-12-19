@@ -9,6 +9,7 @@ import 'package:habit_tracker/features/habits/domain/local_date.dart';
 import 'package:habit_tracker/features/habits/domain/weekday_schedule.dart';
 import 'package:habit_tracker/features/habits/presentation/habit_form_page.dart';
 import 'package:habit_tracker/features/habits/presentation/habits_page.dart';
+import 'package:habit_tracker/features/habits/presentation/widgets/check_in_button.dart';
 
 import '../../../core/notifications/fake_reminder_scheduler.dart';
 import 'fake_habit_repository.dart';
@@ -116,21 +117,33 @@ void main() {
     ]);
     await _pumpApp(tester, repository);
 
-    expect(find.text('0 / 2'), findsOneWidget);
+    // Count rolls as its own text next to the static " / target".
+    expect(find.text('0'), findsOneWidget);
+    expect(find.text(' / 2'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('check-in-read')));
     await tester.pumpAndSettle();
-    expect(find.text('1 / 2'), findsOneWidget);
-    expect(find.byIcon(CupertinoIcons.check_mark), findsNothing);
+    expect(find.text('1'), findsOneWidget);
+    expect(
+      tester
+          .widget<CheckInButton>(find.byKey(const ValueKey('check-in-read')))
+          .isComplete,
+      isFalse,
+    );
 
     await tester.tap(find.byKey(const ValueKey('check-in-read')));
     await tester.pumpAndSettle();
-    expect(find.text('2 / 2'), findsOneWidget);
-    expect(find.byIcon(CupertinoIcons.check_mark), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
+    expect(
+      tester
+          .widget<CheckInButton>(find.byKey(const ValueKey('check-in-read')))
+          .isComplete,
+      isTrue,
+    );
 
     await tester.longPress(find.text('Read'));
     await tester.pumpAndSettle();
-    expect(find.text('1 / 2'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
   });
 
   testWidgets('create form validates name and saves a new habit', (

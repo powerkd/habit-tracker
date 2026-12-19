@@ -7,6 +7,7 @@ import 'package:habit_tracker/app/desktop_layout.dart';
 import 'package:habit_tracker/app/shell_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/design_system/glass.dart';
+import 'package:habit_tracker/design_system/motion.dart';
 import 'package:habit_tracker/features/habits/application/habit_detail_state.dart';
 import 'package:habit_tracker/features/habits/application/habit_list_state.dart';
 import 'package:habit_tracker/features/habits/application/habit_providers.dart';
@@ -44,6 +45,13 @@ class HabitsPage extends ConsumerStatefulWidget {
 class _HabitsPageState extends ConsumerState<HabitsPage>
     with WidgetsBindingObserver {
   _HabitsSegment _segment = _HabitsSegment.today;
+
+  /// Slide direction for the segment-switch transition.
+  int _segmentDirection = 1;
+
+  /// Whether the current selection came from arrow keys, so the
+  /// focus ring shows only for keyboard navigation.
+  bool _selectionFromKeyboard = false;
 
   /// Whether the All list is in drag-to-reorder edit mode.
   bool _editingAll = false;
@@ -90,11 +98,14 @@ class _HabitsPageState extends ConsumerState<HabitsPage>
     }
   }
 
-  void _selectHabit(String? habitId) =>
-      setState(() => _selectedHabitId = habitId);
+  void _selectHabit(String? habitId, {bool fromKeyboard = false}) =>
+      setState(() {
+        _selectedHabitId = habitId;
+        _selectionFromKeyboard = fromKeyboard;
+      });
 
   void _openDetail(Habit habit) {
-    setState(() => _selectedHabitId = habit.id);
+    _selectHabit(habit.id);
     if (_twoPane) return; // Selection updates the right pane.
     unawaited(
       Navigator.of(context).push(
@@ -161,7 +172,7 @@ class _HabitsPageState extends ConsumerState<HabitsPage>
       _openingPendingDetail = false;
       if (!mounted) return;
       ref.read(pendingHabitDetailProvider.notifier).clear();
-      setState(() => _selectedHabitId = habitId);
+      _selectHabit(habitId);
       if (_twoPane) return;
       unawaited(
         Navigator.of(context).push(
@@ -268,6 +279,9 @@ class _HabitsPageState extends ConsumerState<HabitsPage>
                   onValueChanged: (segment) {
                     if (segment == null) return;
                     setState(() {
+                      _segmentDirection = segment.index > _segment.index
+                          ? 1
+                          : -1;
                       _segment = segment;
                       // Switching segments leaves edit mode.
                       _editingAll = false;

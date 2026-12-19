@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:habit_tracker/design_system/motion.dart';
 
 /// Restrained iOS 26-style glass, applied only to chrome: the tab
 /// bar, navigation-bar actions, and primary buttons. Content areas
@@ -21,7 +22,7 @@ class GlassSurface extends StatelessWidget {
   const GlassSurface({
     super.key,
     required this.child,
-    this.borderRadius = const BorderRadius.all(Radius.circular(999)),
+    this.borderRadius = const BorderRadius.all(Radius.circular(AppRadius.pill)),
     this.tint,
     this.tintStrength = 0.28,
     this.blurSigma = 18,
@@ -48,28 +49,31 @@ class GlassSurface extends StatelessWidget {
     final highlight = CupertinoColors.white.withValues(
       alpha: dark ? 0.22 : 0.55,
     );
-    return ClipRSuperellipse(
-      borderRadius: borderRadius,
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
-        child: DecoratedBox(
-          decoration: ShapeDecoration(
-            color: surface,
-            shape: RoundedSuperellipseBorder(
-              borderRadius: borderRadius,
-              side: BorderSide(color: highlight, width: 0.8),
-            ),
-            shadows: [
-              BoxShadow(
-                color: CupertinoColors.black.withValues(
-                  alpha: dark ? 0.35 : 0.12,
-                ),
-                blurRadius: 18,
-                offset: const Offset(0, 6),
+    // Isolate the blur repaint from scrolling content beneath.
+    return RepaintBoundary(
+      child: ClipRSuperellipse(
+        borderRadius: borderRadius,
+        child: BackdropFilter(
+          filter: ui.ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
+          child: DecoratedBox(
+            decoration: ShapeDecoration(
+              color: surface,
+              shape: RoundedSuperellipseBorder(
+                borderRadius: borderRadius,
+                side: BorderSide(color: highlight, width: 0.8),
               ),
-            ],
+              shadows: [
+                BoxShadow(
+                  color: CupertinoColors.black.withValues(
+                    alpha: dark ? 0.35 : 0.12,
+                  ),
+                  blurRadius: 18,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: child,
           ),
-          child: child,
         ),
       ),
     );
@@ -117,11 +121,14 @@ class _GlassPressableState extends State<_GlassPressable> {
           onTap: widget.onPressed,
           child: AnimatedScale(
             scale: _pressed ? 1.07 : (_hovered ? 1.03 : 1),
-            duration: Duration(milliseconds: _pressed ? 140 : 320),
-            curve: _pressed ? Curves.easeOut : Curves.elasticOut,
+            duration: AppMotion.duration(
+              context,
+              _pressed ? AppMotion.fast : AppMotion.gentle,
+            ),
+            curve: _pressed ? AppMotion.enter : AppMotion.spring,
             child: AnimatedOpacity(
               opacity: enabled ? 1 : 0.45,
-              duration: const Duration(milliseconds: 120),
+              duration: AppMotion.duration(context, AppMotion.fast),
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
@@ -131,14 +138,14 @@ class _GlassPressableState extends State<_GlassPressable> {
                   Positioned.fill(
                     child: IgnorePointer(
                       child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 140),
+                        duration: AppMotion.duration(context, AppMotion.fast),
                         decoration: ShapeDecoration(
                           color: CupertinoColors.white.withValues(
                             alpha: _pressed ? 0.22 : (_hovered ? 0.1 : 0),
                           ),
                           shape: const RoundedSuperellipseBorder(
                             borderRadius: BorderRadius.all(
-                              Radius.circular(999),
+                              Radius.circular(AppRadius.pill),
                             ),
                           ),
                         ),

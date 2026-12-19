@@ -71,6 +71,13 @@ class DesktopScrollBehavior extends CupertinoScrollBehavior {
     ScrollableDetails details,
   ) {
     if (MediaQuery.sizeOf(context).width <= 768) return child;
-    return CupertinoScrollbar(controller: details.controller, child: child);
+    return CupertinoScrollbar(
+      controller: details.controller,
+      thickness: 5,
+      thicknessWhileDragging: 8,
+      radius: const Radius.circular(999),
+      radiusWhileDragging: const Radius.circular(999),
+      child: child,
+    );
   }
 }
