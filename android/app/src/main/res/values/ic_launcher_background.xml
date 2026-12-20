@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Midpoint of the Daymark icon gradient (#0A84FF -> #12B5A5). -->
-    <color name="ic_launcher_background">#0E9CD5</color>
+    <color name="ic_launcher_background">#232A33</color>
 </resources>

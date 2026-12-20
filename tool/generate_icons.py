@@ -7,9 +7,9 @@ snapshot pushes); tool/bootstrap_platform_assets.sh runs this script
 after restoring the platform scaffolding so every build gets the
 real icon instead of the Flutter default.
 
-Design: blue-to-teal diagonal gradient rounded square (restrained
-glass feel via a soft top highlight), a bold white check, and a
-small amber "day" dot. The check stays readable at 16 px tray size.
+Design "Horizon": deep ink rounded square, a thin off-white horizon
+line, a muted terracotta half-sun resting on it, and two faint
+reflection lines below. Low-key, no checkmark.
 Source of truth for the artwork is assets/icon.svg; keep both in sync.
 """
 
@@ -21,17 +21,17 @@ import zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# Gradient stops (top-left -> bottom-right).
-GRAD_A = (10, 132, 255)    # #0A84FF
-GRAD_B = (18, 181, 165)    # #12B5A5
-CHECK = (255, 255, 255)
-DOT = (255, 194, 75)       # #FFC24B
+INK = (35, 42, 51)         # #232A33
+HORIZON = (216, 210, 200)  # soft off-white
+SUN = (201, 154, 104)      # muted terracotta
+REFLECTION = (120, 128, 138)
 
-# Check polyline in unit space, stroke width in unit space.
-CHECK_POINTS = [(0.285, 0.545), (0.44, 0.695), (0.685, 0.415)]
-CHECK_WIDTH = 0.105
-DOT_CENTER = (0.735, 0.255)
-DOT_RADIUS = 0.052
+HORIZON_Y = 0.55
+HORIZON_HALF = 0.25        # line spans x 0.25..0.75
+HORIZON_WIDTH = 0.014
+SUN_RADIUS = 0.085
+# (y, half-length, alpha) faint reflection lines below the horizon.
+REFLECTIONS = [(0.628, 0.062, 0.55), (0.678, 0.038, 0.38)]
 CORNER_RADIUS = 0.225
 
 
@@ -90,18 +90,7 @@ def _sample(x, y, rounded, foreground_only, aa):
         y = 0.5 + (y - 0.5) / 0.72
         base = (0, 0, 0, 0.0)
     else:
-        t = (x + y) / 2
-        base = (
-            GRAD_A[0] + (GRAD_B[0] - GRAD_A[0]) * t,
-            GRAD_A[1] + (GRAD_B[1] - GRAD_A[1]) * t,
-            GRAD_A[2] + (GRAD_B[2] - GRAD_A[2]) * t,
-            1.0,
-        )
-        # Soft glass highlight across the top.
-        highlight = max(0.0, 1.0 - math.hypot(x - 0.5, (y + 0.25) * 1.6))
-        lift = highlight * highlight * 36
-        base = (min(255, base[0] + lift), min(255, base[1] + lift),
-                min(255, base[2] + lift), 1.0)
+        base = (*INK, 1.0)
         if rounded:
             d = _inside_rounded(x, y, CORNER_RADIUS)
             alpha = max(0.0, min(1.0, 0.5 - d / aa))
@@ -109,16 +98,22 @@ def _sample(x, y, rounded, foreground_only, aa):
                 return (0, 0, 0, 0.0)
             base = (base[0], base[1], base[2], alpha)
 
-    # Amber day dot.
-    if math.hypot(x - DOT_CENTER[0], y - DOT_CENTER[1]) <= DOT_RADIUS:
-        return (*DOT, base[3] if not foreground_only else 1.0)
-    # White check.
-    d = min(
-        _dist_to_segment(x, y, *CHECK_POINTS[0], *CHECK_POINTS[1]),
-        _dist_to_segment(x, y, *CHECK_POINTS[1], *CHECK_POINTS[2]),
-    )
-    if d <= CHECK_WIDTH / 2:
-        return (*CHECK, base[3] if not foreground_only else 1.0)
+    alpha = base[3] if not foreground_only else 1.0
+    # Terracotta half-sun resting on the horizon.
+    if y <= HORIZON_Y and math.hypot(x - 0.5, y - HORIZON_Y) <= SUN_RADIUS:
+        return (*SUN, alpha)
+    # Off-white horizon line.
+    if abs(y - HORIZON_Y) <= HORIZON_WIDTH / 2 and abs(x - 0.5) <= HORIZON_HALF:
+        return (*HORIZON, alpha)
+    # Faint reflections, blended over the ink (or kept translucent
+    # on the adaptive foreground).
+    for ry, half, strength in REFLECTIONS:
+        if abs(y - ry) <= HORIZON_WIDTH / 2 and abs(x - 0.5) <= half:
+            if foreground_only:
+                return (*REFLECTION, strength)
+            return tuple(
+                REFLECTION[i] * strength + INK[i] * (1 - strength)
+                for i in range(3)) + (alpha,)
     return base
 
 

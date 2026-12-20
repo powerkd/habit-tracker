@@ -88,40 +88,56 @@ class _DesktopIntegrationState extends ConsumerState<DesktopIntegration>
 
   Future<String> _trayIconPath() async {
     // No binary icon asset is committed to the repo, so draw the
-    // Daymark tray icon at runtime, matching assets/icon.svg:
-    // blue-to-teal gradient rounded square, white check, amber dot.
+    // Daymark "Horizon" tray icon at runtime, matching
+    // assets/icon.svg: deep ink rounded square, off-white horizon
+    // line, muted terracotta half-sun, faint reflections.
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
     const size = 64.0;
-    final paint = Paint()
-      ..shader = ui.Gradient.linear(
-        Offset.zero,
-        const Offset(size, size),
-        const [Color(0xFF0A84FF), Color(0xFF12B5A5)],
-      );
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         const Rect.fromLTWH(2, 2, size - 4, size - 4),
         const Radius.circular(14),
       ),
-      paint,
+      Paint()..color = const Color(0xFF232A33),
     );
-    canvas.drawCircle(
-      const Offset(size * 0.735, size * 0.255),
-      size * 0.052,
-      Paint()..color = const Color(0xFFFFC24B),
+    const horizonY = size * 0.55;
+    // Terracotta half-sun resting on the horizon.
+    canvas.drawArc(
+      Rect.fromCircle(
+        center: const Offset(size / 2, horizonY),
+        radius: size * 0.085,
+      ),
+      3.141592653589793,
+      3.141592653589793,
+      true,
+      Paint()..color = const Color(0xFFC99A68),
     );
-    final check = Paint()
-      ..color = const Color(0xFFFFFFFF)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = size * 0.105
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    final path = Path()
-      ..moveTo(size * 0.285, size * 0.545)
-      ..lineTo(size * 0.44, size * 0.695)
-      ..lineTo(size * 0.685, size * 0.415);
-    canvas.drawPath(path, check);
+    // Off-white horizon line.
+    canvas.drawRect(
+      const Rect.fromLTWH(
+        size * 0.25,
+        horizonY - size * 0.007,
+        size * 0.5,
+        size * 0.014,
+      ),
+      Paint()..color = const Color(0xFFD8D2C8),
+    );
+    // Faint reflection lines below.
+    for (final (y, half, opacity) in [
+      (0.628, 0.062, 0.55),
+      (0.678, 0.038, 0.38),
+    ]) {
+      canvas.drawRect(
+        Rect.fromLTWH(
+          size * (0.5 - half),
+          size * y - size * 0.007,
+          size * half * 2,
+          size * 0.014,
+        ),
+        Paint()..color = Color(0xFF78808A).withValues(alpha: opacity),
+      );
+    }
     final image = await recorder.endRecording().toImage(64, 64);
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
     final dir = await getTemporaryDirectory();
