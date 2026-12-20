@@ -16,41 +16,47 @@ class ColorPickerRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
       child: Wrap(
-        spacing: 14,
-        runSpacing: 12,
+        spacing: 4,
+        runSpacing: 4,
         children: [
           for (final color in HabitColors.palette)
             GestureDetector(
               key: ValueKey('color-${color.toARGB32()}'),
               onTap: () => onChanged(color.toARGB32()),
-              child: AnimatedScale(
-                scale: selectedValue == color.toARGB32() ? 1.12 : 1,
-                duration: AppMotion.duration(context, AppMotion.standard),
-                curve: AppMotion.spring,
-                child: AnimatedContainer(
-                  duration: AppMotion.duration(context, AppMotion.standard),
-                  curve: AppMotion.standardCurve,
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    color: color,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: selectedValue == color.toARGB32()
-                          ? CupertinoColors.label.resolveFrom(context)
-                          : CupertinoColors.transparent,
-                      width: 2.5,
-                    ),
-                  ),
-                  child: AnimatedOpacity(
-                    opacity: selectedValue == color.toARGB32() ? 1 : 0,
-                    duration: AppMotion.duration(context, AppMotion.fast),
-                    child: const Icon(
-                      CupertinoIcons.check_mark,
-                      size: 16,
-                      color: CupertinoColors.white,
+              // 44pt hit area around the 34pt dot.
+              child: SizedBox.square(
+                dimension: 44,
+                child: Center(
+                  child: AnimatedScale(
+                    scale: selectedValue == color.toARGB32() ? 1.12 : 1,
+                    duration: AppMotion.duration(context, AppMotion.standard),
+                    curve: AppMotion.spring,
+                    child: AnimatedContainer(
+                      duration: AppMotion.duration(context, AppMotion.standard),
+                      curve: AppMotion.standardCurve,
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color: color,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: selectedValue == color.toARGB32()
+                              ? CupertinoColors.label.resolveFrom(context)
+                              : CupertinoColors.transparent,
+                          width: 2.5,
+                        ),
+                      ),
+                      child: AnimatedOpacity(
+                        opacity: selectedValue == color.toARGB32() ? 1 : 0,
+                        duration: AppMotion.duration(context, AppMotion.fast),
+                        child: const Icon(
+                          CupertinoIcons.check_mark,
+                          size: 16,
+                          color: CupertinoColors.white,
+                        ),
+                      ),
                     ),
                   ),
                 ),

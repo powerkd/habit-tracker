@@ -17,11 +17,28 @@ bool get remindersSupportedOnThisPlatform =>
 
 bool get isWindowsPlatform => defaultTargetPlatform == TargetPlatform.windows;
 
+/// Action id of the notification "Check in" button (Android/iOS).
+/// On Windows the toast action's arguments carry
+/// `check_in:<habitId>` instead, because the Windows plugin
+/// reports the arguments as the response payload.
+const String checkInNotificationActionId = 'check_in';
+
+/// iOS notification category carrying the check-in action.
+const String reminderNotificationCategoryId = 'habit_reminder';
+
 abstract interface class ReminderScheduler {
-  /// Initializes the underlying plugin. [onTap] receives the habit id
-  /// payload when the user taps a notification. Must not request
-  /// permission — that happens only when the user enables a reminder.
-  Future<void> initialize({void Function(String habitId)? onTap});
+  /// Initializes the underlying plugin. [onTap] receives the habit
+  /// id when the user taps a notification body; [onCheckIn]
+  /// receives it when they press the notification's check-in
+  /// action button. [checkInActionLabel] is that button's
+  /// localized title (iOS registers it at initialize time). Must
+  /// not request permission — that happens only when the user
+  /// enables a reminder.
+  Future<void> initialize({
+    void Function(String habitId)? onTap,
+    void Function(String habitId)? onCheckIn,
+    String? checkInActionLabel,
+  });
 
   /// Requests notification permission from the OS. Returns whether
   /// notifications are allowed afterwards.
@@ -40,6 +57,7 @@ abstract interface class ReminderScheduler {
     required String channelName,
     required DateTime when,
     required String payload,
+    required String checkInActionLabel,
   });
 
   /// Cancels the pending notification with [id], if any.

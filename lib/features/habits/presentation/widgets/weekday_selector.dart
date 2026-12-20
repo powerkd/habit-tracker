@@ -35,32 +35,41 @@ class WeekdaySelector extends StatelessWidget {
                   child: GestureDetector(
                     key: ValueKey('weekday-$weekday'),
                     onTap: () => onChanged(schedule.toggle(weekday)),
-                    child: AnimatedContainer(
-                      duration: AppMotion.duration(context, AppMotion.standard),
-                      curve: AppMotion.standardCurve,
-                      height: 38,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: schedule.includes(weekday)
-                            ? accent
-                            : CupertinoColors.tertiarySystemFill.resolveFrom(
-                                context,
-                              ),
-                        borderRadius: BorderRadius.circular(AppRadius.group),
-                      ),
-                      child: AnimatedDefaultTextStyle(
-                        duration: AppMotion.duration(
-                          context,
-                          AppMotion.standard,
+                    child: SizedBox(
+                      height: 44,
+                      child: Center(
+                        child: AnimatedContainer(
+                          duration: AppMotion.duration(
+                            context,
+                            AppMotion.standard,
+                          ),
+                          curve: AppMotion.standardCurve,
+                          height: 38,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: schedule.includes(weekday)
+                                ? accent
+                                : CupertinoColors.tertiarySystemFill
+                                      .resolveFrom(context),
+                            borderRadius: BorderRadius.circular(
+                              AppRadius.group,
+                            ),
+                          ),
+                          child: AnimatedDefaultTextStyle(
+                            duration: AppMotion.duration(
+                              context,
+                              AppMotion.standard,
+                            ),
+                            curve: AppMotion.standardCurve,
+                            style: TextStyle(
+                              color: schedule.includes(weekday)
+                                  ? CupertinoColors.white
+                                  : CupertinoColors.label.resolveFrom(context),
+                              fontWeight: FontWeight.w600,
+                            ),
+                            child: Text(weekdayShortLabel(l10n, weekday)),
+                          ),
                         ),
-                        curve: AppMotion.standardCurve,
-                        style: TextStyle(
-                          color: schedule.includes(weekday)
-                              ? CupertinoColors.white
-                              : CupertinoColors.label.resolveFrom(context),
-                          fontWeight: FontWeight.w600,
-                        ),
-                        child: Text(weekdayShortLabel(l10n, weekday)),
                       ),
                     ),
                   ),

@@ -151,5 +151,64 @@
         "type": "int"
       }
     }
+  },
+  "todayCompletedSummary": "{completed} of {total} done",
+  "@todayCompletedSummary": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "todayAllDoneSummary": "All done for today",
+  "addFirstHabit": "Add your first habit",
+  "exampleHabitWater": "Drink water",
+  "exampleHabitExercise": "Exercise",
+  "exampleHabitReading": "Read",
+  "viewAllHabits": "View all habits",
+  "reminderProgressBody": "{remaining} to go today ({count}/{target})",
+  "@reminderProgressBody": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "last7DaysLabel": "Last 7 days",
+  "weekdayDistributionLabel": "By weekday",
+  "vsPrevious30Days": "{delta} vs previous 30 days",
+  "@vsPrevious30Days": {
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutSection": "About",
+  "versionLabel": "Version",
+  "keyboardShortcutsLabel": "Keyboard shortcuts",
+  "shortcutNewHabit": "New habit",
+  "shortcutSwitchTab": "Switch tab",
+  "shortcutMoveSelection": "Move selection",
+  "shortcutCheckIn": "Check in",
+  "shortcutDecrement": "Remove one check-in",
+  "shortcutBack": "Back / close",
+  "trayNewHabit": "New habit",
+  "trayCheckInHabit": "Check in: {name}",
+  "@trayCheckInHabit": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

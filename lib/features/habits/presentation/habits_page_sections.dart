@@ -4,8 +4,9 @@ part of 'habits_page.dart';
 /// [HabitsPage], split out to keep the page file readable.
 extension _HabitsPageSections on _HabitsPageState {
   /// Desktop keyboard: arrows move the selection through the
-  /// visible list, Enter/Space checks the selected habit in
-  /// (only when it is scheduled today). Text fields live in the
+  /// visible list, Enter/Space checks the selected habit in and
+  /// `-`/Backspace removes one check-in (only when it is
+  /// scheduled today). Text fields live in the
   /// form dialog/sheet on another route, so they never see this.
   bool _onHardwareKey(KeyEvent event) {
     if (event is! KeyDownEvent || _editingAll || !mounted) return false;
@@ -29,16 +30,27 @@ extension _HabitsPageSections on _HabitsPageState {
       _selectHabit(_visibleHabits[next].id, fromKeyboard: true);
       return true;
     }
-    if (key == LogicalKeyboardKey.enter ||
+    final decrement =
+        key == LogicalKeyboardKey.minus ||
+        key == LogicalKeyboardKey.numpadSubtract ||
+        key == LogicalKeyboardKey.backspace;
+    if (decrement ||
+        key == LogicalKeyboardKey.enter ||
         key == LogicalKeyboardKey.numpadEnter ||
         key == LogicalKeyboardKey.space) {
       final id = _selectedHabitId;
       if (id == null) return false;
       final today = ref.read(todayHabitsProvider).asData?.value ?? const [];
-      if (!today.any((progress) => progress.habit.id == id)) {
-        return false;
+      final progress = today
+          .where((candidate) => candidate.habit.id == id)
+          .firstOrNull;
+      if (progress == null) return false;
+      if (decrement) {
+        if (progress.count == 0) return false;
+        unawaited(ref.read(habitActionsProvider).decrement(id));
+      } else {
+        unawaited(ref.read(habitActionsProvider).increment(id));
       }
-      unawaited(ref.read(habitActionsProvider).increment(id));
       return true;
     }
     return false;
@@ -62,6 +74,16 @@ extension _HabitsPageSections on _HabitsPageState {
               l10n.habitsEmptyTitle,
               icon: CupertinoIcons.check_mark_circled,
               message: l10n.habitsEmptyMessage,
+              actionLabel: l10n.addFirstHabit,
+              onAction: () => unawaited(_openForm()),
+              examples: [
+                for (final name in [
+                  l10n.exampleHabitWater,
+                  l10n.exampleHabitExercise,
+                  l10n.exampleHabitReading,
+                ])
+                  (name, () => unawaited(_openForm(null, name))),
+              ],
             ),
           ];
         }
@@ -98,6 +120,8 @@ extension _HabitsPageSections on _HabitsPageState {
                   l10n.todayEmptyTitle,
                   icon: CupertinoIcons.moon,
                   message: l10n.todayEmptyMessage,
+                  actionLabel: l10n.viewAllHabits,
+                  onAction: _showAllSegment,
                 ),
               ];
             }
@@ -135,9 +159,19 @@ Widget _messageSliver(
   String title, {
   IconData icon = CupertinoIcons.exclamationmark_circle,
   String message = '',
+  String? actionLabel,
+  VoidCallback? onAction,
+  List<(String, VoidCallback)> examples = const [],
 }) {
   return SliverFillRemaining(
     hasScrollBody: false,
-    child: HabitsEmptyState(icon: icon, title: title, message: message),
+    child: HabitsEmptyState(
+      icon: icon,
+      title: title,
+      message: message,
+      actionLabel: actionLabel,
+      onAction: onAction,
+      examples: examples,
+    ),
   );
 }

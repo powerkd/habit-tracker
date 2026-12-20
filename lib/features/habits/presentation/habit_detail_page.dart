@@ -135,6 +135,9 @@ class _HabitDetailPageState extends ConsumerState<HabitDetailPage> {
                   allTime: state.allTimeStats,
                   last30Days: state.last30DaysStats,
                   color: Color(habit.colorValue),
+                  rateDeltaPoints: state.rateDeltaPoints,
+                  last7Days: state.last7Days,
+                  weekdayDistribution: state.weekdayDistribution,
                 ),
               ),
               SliverToBoxAdapter(

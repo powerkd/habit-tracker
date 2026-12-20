@@ -4,6 +4,7 @@ import 'package:habit_tracker/features/habits/domain/calendar_month.dart';
 import 'package:habit_tracker/features/habits/domain/check_in.dart';
 import 'package:habit_tracker/features/habits/domain/habit.dart';
 import 'package:habit_tracker/features/habits/domain/habit_stats.dart';
+import 'package:habit_tracker/features/habits/domain/habit_trend.dart';
 import 'package:habit_tracker/features/habits/domain/local_date.dart';
 
 /// All check-ins for one habit, updating live.
@@ -23,6 +24,9 @@ class HabitDetailState {
     required this.checkInsByDate,
     required this.allTimeStats,
     required this.last30DaysStats,
+    required this.previous30DaysStats,
+    required this.last7Days,
+    required this.weekdayDistribution,
     required this.today,
   });
 
@@ -30,7 +34,21 @@ class HabitDetailState {
   final Map<LocalDate, CheckIn> checkInsByDate;
   final HabitStats allTimeStats;
   final HabitStats last30DaysStats;
+
+  /// The 30 days before the last-30 window, for the delta.
+  final HabitStats previous30DaysStats;
+  final List<HabitDayFraction> last7Days;
+  final List<WeekdayRate> weekdayDistribution;
   final LocalDate today;
+
+  /// Last-30 rate minus previous-30 rate, in percentage points.
+  /// Null when either window has no countable days.
+  double? get rateDeltaPoints {
+    final current = last30DaysStats.completionRate;
+    final previous = previous30DaysStats.completionRate;
+    if (current == null || previous == null) return null;
+    return (current - previous) * 100;
+  }
 
   CheckIn? checkInOn(LocalDate date) => checkInsByDate[date];
 
@@ -81,6 +99,29 @@ final habitDetailProvider =
                         checkIns: checkIns,
                         today: today,
                         windowStart: today.addDays(-29),
+                      ),
+                previous30DaysStats: habit == null
+                    ? empty
+                    : computeHabitStats(
+                        habit: habit,
+                        checkIns: checkIns,
+                        today: today,
+                        windowStart: today.addDays(-59),
+                        windowEnd: today.addDays(-30),
+                      ),
+                last7Days: habit == null
+                    ? const []
+                    : computeLast7Days(
+                        habit: habit,
+                        checkIns: checkIns,
+                        today: today,
+                      ),
+                weekdayDistribution: habit == null
+                    ? const []
+                    : computeWeekdayDistribution(
+                        habit: habit,
+                        checkIns: checkIns,
+                        today: today,
                       ),
                 today: today,
               ),

@@ -18,6 +18,7 @@ import 'package:habit_tracker/features/habits/presentation/habit_form_presentati
 import 'package:habit_tracker/features/habits/presentation/widgets/habit_detail_pane.dart';
 import 'package:habit_tracker/features/habits/presentation/widgets/habit_list_sections.dart';
 import 'package:habit_tracker/features/habits/presentation/widgets/habits_empty_state.dart';
+import 'package:habit_tracker/features/habits/presentation/widgets/today_summary.dart';
 import 'package:habit_tracker/l10n/app_localizations.dart';
 
 part 'habits_page_sections.dart';
@@ -98,6 +99,11 @@ class _HabitsPageState extends ConsumerState<HabitsPage>
     }
   }
 
+  void _showAllSegment() => setState(() {
+    _segmentDirection = 1;
+    _segment = _HabitsSegment.all;
+  });
+
   void _selectHabit(String? habitId, {bool fromKeyboard = false}) =>
       setState(() {
         _selectedHabitId = habitId;
@@ -116,11 +122,11 @@ class _HabitsPageState extends ConsumerState<HabitsPage>
     );
   }
 
-  Future<void> _openForm([Habit? habit]) async {
+  Future<void> _openForm([Habit? habit, String? initialName]) async {
     if (_formOpen) return;
     _formOpen = true;
     try {
-      await showHabitForm(context, habit: habit);
+      await showHabitForm(context, habit: habit, initialName: initialName);
     } finally {
       _formOpen = false;
     }
@@ -268,6 +274,17 @@ class _HabitsPageState extends ConsumerState<HabitsPage>
               ],
             ),
           ),
+          if (_segment == _HabitsSegment.today &&
+              (todayHabits.asData?.value.isNotEmpty ?? false))
+            SliverToBoxAdapter(
+              child: TodaySummary(
+                today: ref.watch(todayProvider),
+                completed: todayHabits.asData!.value
+                    .where((progress) => progress.isComplete)
+                    .length,
+                total: todayHabits.asData!.value.length,
+              ),
+            ),
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),

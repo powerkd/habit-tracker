@@ -145,7 +145,7 @@ class _HabitCalendarState extends State<HabitCalendar> {
                           for (final date in week)
                             Expanded(
                               child: date == null
-                                  ? const SizedBox(height: 42)
+                                  ? const SizedBox(height: 44)
                                   : _CalendarDayCell(
                                       date: date,
                                       status: statusOf(date),
@@ -216,7 +216,7 @@ class _CalendarDayCell extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: SizedBox(
-        height: 42,
+        height: 44,
         child: Center(
           child: AnimatedScale(
             scale: isSelected ? 1.1 : 1,

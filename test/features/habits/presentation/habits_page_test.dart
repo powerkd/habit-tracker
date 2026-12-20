@@ -1,4 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/app/app.dart';
@@ -65,6 +67,83 @@ void main() {
 
     expect(find.text('No habits yet'), findsOneWidget);
     expect(find.byKey(const ValueKey('add-habit-button')), findsOneWidget);
+    // CTA + example chips instead of a dead end.
+    expect(find.byKey(const ValueKey('empty-state-action')), findsOneWidget);
+    expect(find.text('Add your first habit'), findsOneWidget);
+    expect(find.text('Drink water'), findsOneWidget);
+  });
+
+  testWidgets('example chip opens the form prefilled', (tester) async {
+    await _pumpApp(tester, FakeHabitRepository());
+
+    await tester.tap(find.text('Exercise'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HabitFormPage), findsOneWidget);
+    final field = tester.widget<CupertinoTextField>(
+      find.byKey(const ValueKey('habit-name-field')),
+    );
+    expect(field.controller?.text, 'Exercise');
+  });
+
+  testWidgets('today summary shows date, progress, and all-done text', (
+    tester,
+  ) async {
+    final repository = FakeHabitRepository([
+      _habit(id: 'read', name: 'Read'),
+      _habit(id: 'run', name: 'Run', sortOrder: 1),
+    ]);
+    await _pumpApp(tester, repository);
+
+    expect(find.textContaining('Dec 14'), findsOneWidget);
+    expect(find.text('0 of 2 done'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('check-in-read')));
+    await tester.pumpAndSettle();
+    expect(find.text('1 of 2 done'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('check-in-run')));
+    await tester.pumpAndSettle();
+    expect(find.text('All done for today'), findsOneWidget);
+  });
+
+  testWidgets('hover reveals decrement button; minus key decrements', (
+    tester,
+  ) async {
+    final repository = FakeHabitRepository([
+      _habit(id: 'read', name: 'Read', targetCount: 3),
+    ]);
+    await _pumpApp(tester, repository);
+
+    await tester.tap(find.byKey(const ValueKey('check-in-read')));
+    await tester.pumpAndSettle();
+    expect(find.text('1'), findsOneWidget);
+
+    // Hover the row: the − button fades in and works.
+    final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await gesture.addPointer(location: Offset.zero);
+    await gesture.moveTo(tester.getCenter(find.text('Read')));
+    await tester.pumpAndSettle();
+    final opacity = tester.widget<AnimatedOpacity>(
+      find.ancestor(
+        of: find.byKey(const ValueKey('decrement-read')),
+        matching: find.byType(AnimatedOpacity),
+      ),
+    );
+    expect(opacity.opacity, 1);
+    await tester.tap(find.byKey(const ValueKey('decrement-read')));
+    await tester.pumpAndSettle();
+    expect(find.text('0'), findsOneWidget);
+    await gesture.removePointer();
+
+    // Keyboard: select with arrows, Enter +1, minus −1.
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(find.text('1'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.minus);
+    await tester.pumpAndSettle();
+    expect(find.text('0'), findsOneWidget);
   });
 
   testWidgets('today shows only habits scheduled today; All shows every '
@@ -108,6 +187,11 @@ void main() {
     await _pumpApp(tester, repository);
 
     expect(find.text('Nothing scheduled today'), findsOneWidget);
+
+    // Rest-day CTA jumps to the All segment.
+    await tester.tap(find.text('View all habits'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tuesday swim'), findsOneWidget);
   });
 
   testWidgets('check-in increments progress, completes, and long-press '

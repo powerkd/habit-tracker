@@ -761,6 +761,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} remaining today'**
   String trayRemaining(int count);
+
+  /// No description provided for @todayCompletedSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed} of {total} done'**
+  String todayCompletedSummary(int completed, int total);
+
+  /// No description provided for @todayAllDoneSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'All done for today'**
+  String get todayAllDoneSummary;
+
+  /// No description provided for @addFirstHabit.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first habit'**
+  String get addFirstHabit;
+
+  /// No description provided for @exampleHabitWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Drink water'**
+  String get exampleHabitWater;
+
+  /// No description provided for @exampleHabitExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise'**
+  String get exampleHabitExercise;
+
+  /// No description provided for @exampleHabitReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get exampleHabitReading;
+
+  /// No description provided for @viewAllHabits.
+  ///
+  /// In en, this message translates to:
+  /// **'View all habits'**
+  String get viewAllHabits;
+
+  /// No description provided for @reminderProgressBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{remaining} to go today ({count}/{target})'**
+  String reminderProgressBody(int remaining, int count, int target);
+
+  /// No description provided for @last7DaysLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get last7DaysLabel;
+
+  /// No description provided for @weekdayDistributionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'By weekday'**
+  String get weekdayDistributionLabel;
+
+  /// No description provided for @vsPrevious30Days.
+  ///
+  /// In en, this message translates to:
+  /// **'{delta} vs previous 30 days'**
+  String vsPrevious30Days(String delta);
+
+  /// No description provided for @aboutSection.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get aboutSection;
+
+  /// No description provided for @versionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get versionLabel;
+
+  /// No description provided for @keyboardShortcutsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyboard shortcuts'**
+  String get keyboardShortcutsLabel;
+
+  /// No description provided for @shortcutNewHabit.
+  ///
+  /// In en, this message translates to:
+  /// **'New habit'**
+  String get shortcutNewHabit;
+
+  /// No description provided for @shortcutSwitchTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch tab'**
+  String get shortcutSwitchTab;
+
+  /// No description provided for @shortcutMoveSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Move selection'**
+  String get shortcutMoveSelection;
+
+  /// No description provided for @shortcutCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in'**
+  String get shortcutCheckIn;
+
+  /// No description provided for @shortcutDecrement.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove one check-in'**
+  String get shortcutDecrement;
+
+  /// No description provided for @shortcutBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back / close'**
+  String get shortcutBack;
+
+  /// No description provided for @trayNewHabit.
+  ///
+  /// In en, this message translates to:
+  /// **'New habit'**
+  String get trayNewHabit;
+
+  /// No description provided for @trayCheckInHabit.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in: {name}'**
+  String trayCheckInHabit(String name);
 }
 
 class _AppLocalizationsDelegate

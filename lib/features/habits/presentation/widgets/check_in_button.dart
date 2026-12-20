@@ -57,29 +57,39 @@ class _CheckInButtonState extends State<CheckInButton> {
             _pressed ? AppMotion.fast : AppMotion.standard,
           ),
           curve: _pressed ? AppMotion.enter : AppMotion.spring,
+          // 44pt hit area (HIG minimum); the painted circle stays
+          // 34pt so the row layout and look are unchanged.
           child: SizedBox.square(
-            dimension: 34,
-            child: TweenAnimationBuilder<double>(
-              // Fraction drives the arc; completion drives fill +
-              // check draw. Separate tweens so decrementing out of
-              // complete fades the fill instead of snapping it off.
-              tween: Tween<double>(end: fraction),
-              duration: AppMotion.duration(context, AppMotion.standard),
-              curve: AppMotion.standardCurve,
-              builder: (context, animatedFraction, _) =>
-                  TweenAnimationBuilder<double>(
-                    tween: Tween<double>(end: complete ? 1 : 0),
-                    duration: AppMotion.duration(context, AppMotion.standard),
-                    curve: AppMotion.standardCurve,
-                    builder: (context, completion, _) => CustomPaint(
-                      painter: _CheckInPainter(
-                        color: widget.color,
-                        fraction: animatedFraction,
-                        completion: completion,
-                        trackColor: widget.color.withValues(alpha: 0.35),
+            dimension: 44,
+            child: Center(
+              child: SizedBox.square(
+                dimension: 34,
+                child: TweenAnimationBuilder<double>(
+                  // Fraction drives the arc; completion drives fill +
+                  // check draw. Separate tweens so decrementing out of
+                  // complete fades the fill instead of snapping it off.
+                  tween: Tween<double>(end: fraction),
+                  duration: AppMotion.duration(context, AppMotion.standard),
+                  curve: AppMotion.standardCurve,
+                  builder: (context, animatedFraction, _) =>
+                      TweenAnimationBuilder<double>(
+                        tween: Tween<double>(end: complete ? 1 : 0),
+                        duration: AppMotion.duration(
+                          context,
+                          AppMotion.standard,
+                        ),
+                        curve: AppMotion.standardCurve,
+                        builder: (context, completion, _) => CustomPaint(
+                          painter: _CheckInPainter(
+                            color: widget.color,
+                            fraction: animatedFraction,
+                            completion: completion,
+                            trackColor: widget.color.withValues(alpha: 0.35),
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
+                ),
+              ),
             ),
           ),
         ),

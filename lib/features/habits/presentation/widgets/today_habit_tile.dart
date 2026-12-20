@@ -7,8 +7,10 @@ import 'package:habit_tracker/l10n/app_localizations.dart';
 
 /// One scheduled habit in the Today list.
 ///
-/// Tap the circle to check in (+1, allowed past the target). Swipe
-/// left or long-press the row to remove one check-in (−1). Tapping
+/// Tap the circle to check in (+1, allowed past the target). To
+/// remove one check-in (−1): swipe left or long-press on touch,
+/// hover the row for the − button on desktop, or press `-` with
+/// the row keyboard-selected. Tapping
 /// the row itself opens the habit detail page. Completion is shown
 /// calmly: the circle fills, the check draws itself, the title
 /// fades to secondary, and the row takes a whisper of the habit
@@ -86,6 +88,50 @@ class TodayHabitTile extends StatelessWidget {
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              // Desktop affordance for −1: fades in on row hover
+              // (space reserved once count > 0 so nothing shifts).
+              // Touch keeps swipe/long-press; the button is
+              // pointer-transparent until hovered.
+              if (progress.count > 0) ...[
+                IgnorePointer(
+                  ignoring: !hovered,
+                  child: AnimatedOpacity(
+                    opacity: hovered ? 1 : 0,
+                    duration: AppMotion.duration(context, AppMotion.fast),
+                    child: Semantics(
+                      button: true,
+                      label: l10n.decrementAction,
+                      child: MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        child: GestureDetector(
+                          key: ValueKey('decrement-${habit.id}'),
+                          behavior: HitTestBehavior.opaque,
+                          onTap: onDecrement,
+                          child: SizedBox.square(
+                            dimension: 44,
+                            child: Center(
+                              child: Container(
+                                width: 26,
+                                height: 26,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: CupertinoColors.tertiarySystemFill
+                                      .resolveFrom(context),
+                                ),
+                                child: Icon(
+                                  CupertinoIcons.minus,
+                                  size: 14,
+                                  color: secondary,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
               RollingNumber(
                 value: progress.count,
                 suffix: ' / ${progress.target}',

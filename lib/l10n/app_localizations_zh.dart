@@ -354,6 +354,80 @@ class AppLocalizationsZh extends AppLocalizations {
   String trayRemaining(int count) {
     return '今天還剩 $count 個';
   }
+
+  @override
+  String todayCompletedSummary(int completed, int total) {
+    return '已完成 $completed/$total';
+  }
+
+  @override
+  String get todayAllDoneSummary => '今天的都完成了';
+
+  @override
+  String get addFirstHabit => '新增第一個習慣';
+
+  @override
+  String get exampleHabitWater => '喝水';
+
+  @override
+  String get exampleHabitExercise => '運動';
+
+  @override
+  String get exampleHabitReading => '閱讀';
+
+  @override
+  String get viewAllHabits => '查看全部習慣';
+
+  @override
+  String reminderProgressBody(int remaining, int count, int target) {
+    return '今天還差 $remaining 次（$count/$target）';
+  }
+
+  @override
+  String get last7DaysLabel => '最近 7 天';
+
+  @override
+  String get weekdayDistributionLabel => '星期分布';
+
+  @override
+  String vsPrevious30Days(String delta) {
+    return '與前 30 天相比 $delta';
+  }
+
+  @override
+  String get aboutSection => '關於';
+
+  @override
+  String get versionLabel => '版本';
+
+  @override
+  String get keyboardShortcutsLabel => '鍵盤快捷鍵';
+
+  @override
+  String get shortcutNewHabit => '新增習慣';
+
+  @override
+  String get shortcutSwitchTab => '切換分頁';
+
+  @override
+  String get shortcutMoveSelection => '移動選取';
+
+  @override
+  String get shortcutCheckIn => '打卡';
+
+  @override
+  String get shortcutDecrement => '減少一次';
+
+  @override
+  String get shortcutBack => '返回／關閉';
+
+  @override
+  String get trayNewHabit => '新增習慣';
+
+  @override
+  String trayCheckInHabit(String name) {
+    return '打卡：$name';
+  }
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -704,5 +778,79 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   @override
   String trayRemaining(int count) {
     return '今天還剩 $count 個';
+  }
+
+  @override
+  String todayCompletedSummary(int completed, int total) {
+    return '已完成 $completed/$total';
+  }
+
+  @override
+  String get todayAllDoneSummary => '今天的都完成了';
+
+  @override
+  String get addFirstHabit => '新增第一個習慣';
+
+  @override
+  String get exampleHabitWater => '喝水';
+
+  @override
+  String get exampleHabitExercise => '運動';
+
+  @override
+  String get exampleHabitReading => '閱讀';
+
+  @override
+  String get viewAllHabits => '查看全部習慣';
+
+  @override
+  String reminderProgressBody(int remaining, int count, int target) {
+    return '今天還差 $remaining 次（$count/$target）';
+  }
+
+  @override
+  String get last7DaysLabel => '最近 7 天';
+
+  @override
+  String get weekdayDistributionLabel => '星期分布';
+
+  @override
+  String vsPrevious30Days(String delta) {
+    return '與前 30 天相比 $delta';
+  }
+
+  @override
+  String get aboutSection => '關於';
+
+  @override
+  String get versionLabel => '版本';
+
+  @override
+  String get keyboardShortcutsLabel => '鍵盤快捷鍵';
+
+  @override
+  String get shortcutNewHabit => '新增習慣';
+
+  @override
+  String get shortcutSwitchTab => '切換分頁';
+
+  @override
+  String get shortcutMoveSelection => '移動選取';
+
+  @override
+  String get shortcutCheckIn => '打卡';
+
+  @override
+  String get shortcutDecrement => '減少一次';
+
+  @override
+  String get shortcutBack => '返回／關閉';
+
+  @override
+  String get trayNewHabit => '新增習慣';
+
+  @override
+  String trayCheckInHabit(String name) {
+    return '打卡：$name';
   }
 }

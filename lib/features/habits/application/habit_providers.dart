@@ -37,8 +37,10 @@ final reminderCoordinatorProvider = Provider<ReminderCoordinator>((ref) {
     repository: ref.watch(habitRepositoryProvider),
     scheduler: ref.watch(reminderSchedulerProvider),
     strings: ReminderStrings(
-      body: l10n.reminderNotificationBody,
       channelName: l10n.reminderChannelName,
+      checkInActionLabel: l10n.checkInAction,
+      progressBody: (remaining, count, target) =>
+          l10n.reminderProgressBody(remaining, count, target),
     ),
   );
 });

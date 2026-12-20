@@ -21,6 +21,10 @@ class LocalNotificationsReminderScheduler implements ReminderScheduler {
   final FlutterLocalNotificationsPlugin _plugin;
   bool _initialized = false;
 
+  void Function(String habitId)? _onTap;
+  void Function(String habitId)? _onCheckIn;
+  String _checkInActionLabel = 'Check in';
+
   /// Windows has no package identity in our unpackaged/Inno build,
   /// so OS-scheduled toasts cannot be cancelled reliably
   /// (flutter_local_notifications documents cancel as a no-op
@@ -32,8 +36,36 @@ class LocalNotificationsReminderScheduler implements ReminderScheduler {
 
   static const _channelId = 'habit_reminders';
 
+  /// Routes a notification response: the check-in action records
+  /// a check-in, a body tap opens the habit. Windows reports the
+  /// toast action's arguments as the payload, hence the
+  /// `check_in:<habitId>` encoding there.
+  void _handleResponse(NotificationResponse response) {
+    final payload = response.payload;
+    if (payload == null || payload.isEmpty) return;
+    const prefix = '$checkInNotificationActionId:';
+    if (response.actionId == checkInNotificationActionId) {
+      _onCheckIn?.call(payload);
+    } else if (payload.startsWith(prefix)) {
+      _onCheckIn?.call(payload.substring(prefix.length));
+    } else {
+      _onTap?.call(payload);
+    }
+  }
+
   @override
-  Future<void> initialize({void Function(String habitId)? onTap}) async {
+  Future<void> initialize({
+    void Function(String habitId)? onTap,
+    void Function(String habitId)? onCheckIn,
+    String? checkInActionLabel,
+  }) async {
+    // Keep callbacks current even after first initialization
+    // (the shell re-initializes on every resume).
+    if (onTap != null) _onTap = onTap;
+    if (onCheckIn != null) _onCheckIn = onCheckIn;
+    if (checkInActionLabel != null) {
+      _checkInActionLabel = checkInActionLabel;
+    }
     if (_initialized || !remindersSupportedOnThisPlatform) return;
     try {
       tz_data.initializeTimeZones();
@@ -46,7 +78,7 @@ class LocalNotificationsReminderScheduler implements ReminderScheduler {
         // cases until the next refresh.
       }
       await _plugin.initialize(
-        settings: const InitializationSettings(
+        settings: InitializationSettings(
           android: AndroidInitializationSettings('@mipmap/ic_launcher'),
           windows: WindowsInitializationSettings(
             appName: 'Daymark',
@@ -59,22 +91,29 @@ class LocalNotificationsReminderScheduler implements ReminderScheduler {
             requestAlertPermission: false,
             requestBadgePermission: false,
             requestSoundPermission: false,
+            notificationCategories: [
+              DarwinNotificationCategory(
+                reminderNotificationCategoryId,
+                actions: [
+                  DarwinNotificationAction.plain(
+                    checkInNotificationActionId,
+                    _checkInActionLabel,
+                    options: {DarwinNotificationActionOption.foreground},
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
-        onDidReceiveNotificationResponse: (response) {
-          final payload = response.payload;
-          if (payload != null && payload.isNotEmpty) onTap?.call(payload);
-        },
+        onDidReceiveNotificationResponse: _handleResponse,
       );
       _initialized = true;
       // Cold start from a tapped notification: deliver its payload
       // the same way as a tap while running.
       final launch = await _plugin.getNotificationAppLaunchDetails();
-      final payload = launch?.notificationResponse?.payload;
-      if ((launch?.didNotificationLaunchApp ?? false) &&
-          payload != null &&
-          payload.isNotEmpty) {
-        onTap?.call(payload);
+      final response = launch?.notificationResponse;
+      if ((launch?.didNotificationLaunchApp ?? false) && response != null) {
+        _handleResponse(response);
       }
     } on Object catch (error) {
       debugPrint('Reminder initialization failed: $error');
@@ -147,6 +186,7 @@ class LocalNotificationsReminderScheduler implements ReminderScheduler {
     required String channelName,
     required DateTime when,
     required String payload,
+    required String checkInActionLabel,
   }) async {
     await initialize();
     if (!_initialized) return;
@@ -156,7 +196,7 @@ class LocalNotificationsReminderScheduler implements ReminderScheduler {
       if (delay.isNegative) return;
       _windowsTimers[id] = Timer(delay, () {
         _windowsTimers.remove(id);
-        unawaited(_showWindows(id, title, body, payload));
+        unawaited(_showWindows(id, title, body, payload, checkInActionLabel));
       });
       return;
     }
@@ -172,9 +212,25 @@ class LocalNotificationsReminderScheduler implements ReminderScheduler {
             channelName,
             importance: Importance.high,
             priority: Priority.high,
+            actions: [
+              AndroidNotificationAction(
+                checkInNotificationActionId,
+                checkInActionLabel,
+                showsUserInterface: true,
+              ),
+            ],
           ),
-          iOS: const DarwinNotificationDetails(),
-          windows: const WindowsNotificationDetails(),
+          iOS: const DarwinNotificationDetails(
+            categoryIdentifier: reminderNotificationCategoryId,
+          ),
+          windows: WindowsNotificationDetails(
+            actions: [
+              WindowsAction(
+                content: checkInActionLabel,
+                arguments: '$checkInNotificationActionId:$payload',
+              ),
+            ],
+          ),
         ),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         payload: payload,
@@ -225,14 +281,22 @@ class LocalNotificationsReminderScheduler implements ReminderScheduler {
     String title,
     String body,
     String payload,
+    String checkInActionLabel,
   ) async {
     try {
       await _plugin.show(
         id: id,
         title: title,
         body: body,
-        notificationDetails: const NotificationDetails(
-          windows: WindowsNotificationDetails(),
+        notificationDetails: NotificationDetails(
+          windows: WindowsNotificationDetails(
+            actions: [
+              WindowsAction(
+                content: checkInActionLabel,
+                arguments: '$checkInNotificationActionId:$payload',
+              ),
+            ],
+          ),
         ),
         payload: payload,
       );

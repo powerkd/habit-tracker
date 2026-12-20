@@ -9,12 +9,16 @@ import 'package:habit_tracker/features/habits/presentation/habit_form_page.dart'
 /// (desktop) windows, the full-screen modal sheet elsewhere.
 /// Either way it covers the shell chrome, iOS-style. Completes
 /// when the form is dismissed.
-Future<void> showHabitForm(BuildContext context, {Habit? habit}) {
+Future<void> showHabitForm(
+  BuildContext context, {
+  Habit? habit,
+  String? initialName,
+}) {
   if (!isWideLayout(context)) {
     return Navigator.of(context, rootNavigator: true).push(
       CupertinoPageRoute<void>(
         fullscreenDialog: true,
-        builder: (_) => HabitFormPage(habit: habit),
+        builder: (_) => HabitFormPage(habit: habit, initialName: initialName),
       ),
     );
   }
@@ -24,7 +28,8 @@ Future<void> showHabitForm(BuildContext context, {Habit? habit}) {
     barrierLabel: '',
     barrierColor: CupertinoColors.black.withValues(alpha: 0.35),
     transitionDuration: AppMotion.duration(context, AppMotion.standard),
-    pageBuilder: (dialogContext, _, _) => _HabitFormDialog(habit: habit),
+    pageBuilder: (dialogContext, _, _) =>
+        _HabitFormDialog(habit: habit, initialName: initialName),
     transitionBuilder: (context, animation, _, child) {
       final curved = CurvedAnimation(
         parent: animation,
@@ -46,9 +51,10 @@ Future<void> showHabitForm(BuildContext context, {Habit? habit}) {
 /// it (key events from the text fields bubble up to this focus
 /// node when unhandled).
 class _HabitFormDialog extends StatelessWidget {
-  const _HabitFormDialog({this.habit});
+  const _HabitFormDialog({this.habit, this.initialName});
 
   final Habit? habit;
+  final String? initialName;
 
   @override
   Widget build(BuildContext context) {
@@ -79,7 +85,7 @@ class _HabitFormDialog extends StatelessWidget {
                 borderRadius: const BorderRadius.all(
                   Radius.circular(AppRadius.dialog),
                 ),
-                child: HabitFormPage(habit: habit),
+                child: HabitFormPage(habit: habit, initialName: initialName),
               ),
             ),
           ),

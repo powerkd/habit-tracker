@@ -16,6 +16,8 @@ import 'package:habit_tracker/core/database/app_database.dart';
 import 'package:habit_tracker/core/database/database_provider.dart';
 import 'package:habit_tracker/core/notifications/reminder_scheduler.dart'
     show isWindowsPlatform;
+import 'package:habit_tracker/features/habits/application/habit_detail_state.dart';
+import 'package:habit_tracker/features/habits/application/habit_list_state.dart';
 import 'package:habit_tracker/features/habits/application/habit_providers.dart';
 import 'package:habit_tracker/features/settings/application/settings_controller.dart';
 import 'package:habit_tracker/l10n/app_localizations.dart';
@@ -49,6 +51,7 @@ class _DesktopIntegrationState extends ConsumerState<DesktopIntegration>
   bool _quitting = false;
   Timer? _boundsSaveTimer;
   int? _lastRemaining;
+  String? _lastTraySignature;
   String? _lastLocale;
 
   @override
@@ -151,21 +154,29 @@ class _DesktopIntegrationState extends ConsumerState<DesktopIntegration>
     final l10n = AppLocalizations.of(context);
     final remaining = _remainingToday();
     _lastRemaining = remaining;
+    _lastTraySignature = _traySignature();
     _lastLocale = l10n.localeName;
+    final status = trayRemainingLabel(
+      remaining: remaining,
+      allDone: l10n.trayAllDone,
+      remainingText: l10n.trayRemaining,
+    );
     try {
+      // Hovering the tray icon shows today's status directly.
+      await trayManager.setToolTip('Daymark — $status');
       await trayManager.setContextMenu(
         Menu(
           items: [
-            MenuItem(
-              key: 'remaining',
-              label: trayRemainingLabel(
-                remaining: remaining,
-                allDone: l10n.trayAllDone,
-                remainingText: l10n.trayRemaining,
-              ),
-              disabled: true,
-            ),
+            MenuItem(key: 'remaining', label: status, disabled: true),
             MenuItem.separator(),
+            // Check in without opening the window.
+            for (final progress in _incompleteToday())
+              MenuItem(
+                key: 'checkin:${progress.habit.id}',
+                label: l10n.trayCheckInHabit(progress.habit.name),
+              ),
+            if (_incompleteToday().isNotEmpty) MenuItem.separator(),
+            MenuItem(key: 'new', label: l10n.trayNewHabit),
             MenuItem(key: 'open', label: l10n.trayOpen),
             MenuItem(key: 'quit', label: l10n.trayQuit),
           ],
@@ -175,6 +186,21 @@ class _DesktopIntegrationState extends ConsumerState<DesktopIntegration>
       debugPrint('Tray menu update failed: $error');
     }
   }
+
+  List<HabitDayProgress> _incompleteToday() {
+    final today = ref.read(todayHabitsProvider);
+    return today.maybeWhen(
+      data: (habits) => habits.where((h) => !h.isComplete).toList(),
+      orElse: () => const [],
+    );
+  }
+
+  /// Incomplete habit ids + counts, so the menu refreshes when a
+  /// check-in changes progress even if the remaining count of
+  /// habits stays the same.
+  String _traySignature() => _incompleteToday()
+      .map((progress) => '${progress.habit.id}:${progress.count}')
+      .join(',');
 
   int _remainingToday() {
     final today = ref.read(todayHabitsProvider);
@@ -212,7 +238,15 @@ class _DesktopIntegrationState extends ConsumerState<DesktopIntegration>
 
   @override
   void onTrayMenuItemClick(MenuItem menuItem) {
-    switch (menuItem.key) {
+    final key = menuItem.key ?? '';
+    if (key.startsWith('checkin:')) {
+      unawaited(ref.read(habitActionsProvider).increment(key.substring(8)));
+      return;
+    }
+    switch (key) {
+      case 'new':
+        unawaited(_showWindow());
+        ref.read(newHabitRequestProvider.notifier).request();
       case 'open':
         unawaited(_showWindow());
       case 'quit':
@@ -357,7 +391,9 @@ class _DesktopIntegrationState extends ConsumerState<DesktopIntegration>
       // Keep the tray menu's remaining count and language current,
       // and apply autostart toggles from settings.
       ref.listen(todayHabitsProvider, (_, _) {
-        if (_ready && _remainingToday() != _lastRemaining) {
+        if (_ready &&
+            (_remainingToday() != _lastRemaining ||
+                _traySignature() != _lastTraySignature)) {
           unawaited(_refreshTrayMenu());
         }
       });

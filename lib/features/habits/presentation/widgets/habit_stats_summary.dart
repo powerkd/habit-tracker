@@ -1,6 +1,8 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:habit_tracker/design_system/motion.dart';
 import 'package:habit_tracker/features/habits/domain/habit_stats.dart';
+import 'package:habit_tracker/features/habits/domain/habit_trend.dart';
+import 'package:habit_tracker/features/habits/presentation/widgets/habit_trend_bars.dart';
 import 'package:habit_tracker/l10n/app_localizations.dart';
 
 /// Completion statistics for one habit: all-time and last-30-days
@@ -17,10 +19,19 @@ class HabitStatsSummary extends StatelessWidget {
     required this.allTime,
     required this.last30Days,
     this.color,
+    this.rateDeltaPoints,
+    this.last7Days = const [],
+    this.weekdayDistribution = const [],
   });
 
   final HabitStats allTime;
   final HabitStats last30Days;
+
+  /// Last-30 minus previous-30 rate in percentage points, shown
+  /// neutrally next to the last-30 rate when available.
+  final double? rateDeltaPoints;
+  final List<HabitDayFraction> last7Days;
+  final List<WeekdayRate> weekdayDistribution;
 
   /// Habit color for the rate bars; defaults to the accent color.
   final Color? color;
@@ -31,7 +42,7 @@ class HabitStatsSummary extends StatelessWidget {
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
     final barColor = color ?? CupertinoTheme.of(context).primaryColor;
 
-    Widget rateRow(String label, double? rate) {
+    Widget rateRow(String label, double? rate, {double? deltaPoints}) {
       return CupertinoListTile(
         title: Text(label),
         subtitle: rate == null
@@ -42,10 +53,24 @@ class HabitStatsSummary extends StatelessWidget {
               ),
         trailing: rate == null
             ? Text('—', style: TextStyle(color: secondary))
-            : CountUpText(
-                value: rate * 100,
-                format: (value) => '${value.round()}%',
-                style: TextStyle(color: secondary),
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  CountUpText(
+                    value: rate * 100,
+                    format: (value) => '${value.round()}%',
+                    style: TextStyle(color: secondary),
+                  ),
+                  if (deltaPoints != null)
+                    Text(
+                      l10n.vsPrevious30Days(
+                        '${deltaPoints >= 0 ? '↑' : '↓'}'
+                        '${deltaPoints.abs().round()}%',
+                      ),
+                      style: TextStyle(fontSize: 11, color: secondary),
+                    ),
+                ],
               ),
       );
     }
@@ -71,9 +96,19 @@ class HabitStatsSummary extends StatelessWidget {
         rateRow(
           '${l10n.completionRateLabel} · ${l10n.last30DaysLabel}',
           last30Days.completionRate,
+          deltaPoints: rateDeltaPoints,
         ),
         countRow(l10n.completedDaysLabel, allTime.completedDays),
         countRow(l10n.totalCheckInsLabel, allTime.totalCheckIns),
+        if (last7Days.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+            child: HabitTrendBars(
+              last7Days: last7Days,
+              weekdayDistribution: weekdayDistribution,
+              color: barColor,
+            ),
+          ),
       ],
     );
   }

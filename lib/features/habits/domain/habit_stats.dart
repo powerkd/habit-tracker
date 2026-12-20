@@ -83,7 +83,9 @@ class HabitStats {
 ///
 /// The window runs from the later of the habit's creation date and
 /// [windowStart] (when given, e.g. 29 days ago for a last-30-days
-/// rate) through [today]. Rest days never enter the rate. A day is
+/// rate) through [windowEnd] (default [today]; pass an earlier
+/// date for the previous-30-days comparison window). Rest days
+/// never enter the rate. A day is
 /// completed when its check-in count reaches that check-in's target
 /// snapshot, so later target changes do not rewrite history.
 HabitStats computeHabitStats({
@@ -91,11 +93,16 @@ HabitStats computeHabitStats({
   required List<CheckIn> checkIns,
   required LocalDate today,
   LocalDate? windowStart,
+  LocalDate? windowEnd,
 }) {
   final created = LocalDate.fromDateTime(habit.createdAt);
   var start = created;
   if (windowStart != null && windowStart.isAfter(start)) {
     start = windowStart;
+  }
+  var end = today;
+  if (windowEnd != null && windowEnd.isBefore(end)) {
+    end = windowEnd;
   }
 
   final byDate = {for (final checkIn in checkIns) checkIn.date: checkIn};
@@ -104,12 +111,12 @@ HabitStats computeHabitStats({
   var totalCheckIns = 0;
 
   for (final checkIn in checkIns) {
-    if (!checkIn.date.isBefore(start) && !checkIn.date.isAfter(today)) {
+    if (!checkIn.date.isBefore(start) && !checkIn.date.isAfter(end)) {
       totalCheckIns += checkIn.count;
     }
   }
 
-  for (var date = start; !date.isAfter(today); date = date.addDays(1)) {
+  for (var date = start; !date.isAfter(end); date = date.addDays(1)) {
     if (!habit.schedule.isScheduledOn(date)) continue;
     final checkIn = byDate[date];
     final completed = checkIn != null && checkIn.isComplete;

@@ -376,4 +376,78 @@ class AppLocalizationsEn extends AppLocalizations {
   String trayRemaining(int count) {
     return '$count remaining today';
   }
+
+  @override
+  String todayCompletedSummary(int completed, int total) {
+    return '$completed of $total done';
+  }
+
+  @override
+  String get todayAllDoneSummary => 'All done for today';
+
+  @override
+  String get addFirstHabit => 'Add your first habit';
+
+  @override
+  String get exampleHabitWater => 'Drink water';
+
+  @override
+  String get exampleHabitExercise => 'Exercise';
+
+  @override
+  String get exampleHabitReading => 'Read';
+
+  @override
+  String get viewAllHabits => 'View all habits';
+
+  @override
+  String reminderProgressBody(int remaining, int count, int target) {
+    return '$remaining to go today ($count/$target)';
+  }
+
+  @override
+  String get last7DaysLabel => 'Last 7 days';
+
+  @override
+  String get weekdayDistributionLabel => 'By weekday';
+
+  @override
+  String vsPrevious30Days(String delta) {
+    return '$delta vs previous 30 days';
+  }
+
+  @override
+  String get aboutSection => 'About';
+
+  @override
+  String get versionLabel => 'Version';
+
+  @override
+  String get keyboardShortcutsLabel => 'Keyboard shortcuts';
+
+  @override
+  String get shortcutNewHabit => 'New habit';
+
+  @override
+  String get shortcutSwitchTab => 'Switch tab';
+
+  @override
+  String get shortcutMoveSelection => 'Move selection';
+
+  @override
+  String get shortcutCheckIn => 'Check in';
+
+  @override
+  String get shortcutDecrement => 'Remove one check-in';
+
+  @override
+  String get shortcutBack => 'Back / close';
+
+  @override
+  String get trayNewHabit => 'New habit';
+
+  @override
+  String trayCheckInHabit(String name) {
+    return 'Check in: $name';
+  }
 }

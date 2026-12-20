@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:habit_tracker/app/glass_tab_bar.dart';
+import 'package:habit_tracker/app/keyboard_shortcuts_dialog.dart';
 import 'package:habit_tracker/design_system/glass.dart';
 import 'package:habit_tracker/design_system/hover_highlight.dart';
 import 'package:habit_tracker/design_system/motion.dart';
@@ -91,10 +92,40 @@ class GlassSidebar extends StatelessWidget {
                 ),
                 const Spacer(),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(10, 0, 10, 4),
-                  child: Text(
-                    'Ctrl+N · Ctrl+1/2',
-                    style: TextStyle(fontSize: 11, color: secondary),
+                  padding: const EdgeInsets.fromLTRB(10, 0, 4, 4),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Ctrl+N · Ctrl+1/2\n↑↓ · Enter · -',
+                          style: TextStyle(
+                            fontSize: 11,
+                            height: 1.5,
+                            color: secondary,
+                          ),
+                        ),
+                      ),
+                      Semantics(
+                        button: true,
+                        label: l10n.keyboardShortcutsLabel,
+                        child: MouseRegion(
+                          cursor: SystemMouseCursors.click,
+                          child: GestureDetector(
+                            key: const ValueKey('sidebar-shortcuts-button'),
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => showKeyboardShortcutsDialog(context),
+                            child: SizedBox.square(
+                              dimension: 44,
+                              child: Icon(
+                                CupertinoIcons.question_circle,
+                                size: 18,
+                                color: secondary,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],

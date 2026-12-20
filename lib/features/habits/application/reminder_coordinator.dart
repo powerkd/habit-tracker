@@ -8,10 +8,20 @@ import 'package:habit_tracker/features/habits/domain/reminder_schedule.dart';
 /// Localized notification text, resolved by the provider layer from
 /// the current locale so this coordinator stays UI-free.
 class ReminderStrings {
-  const ReminderStrings({required this.body, required this.channelName});
+  const ReminderStrings({
+    required this.channelName,
+    required this.checkInActionLabel,
+    required this.progressBody,
+  });
 
-  final String body;
   final String channelName;
+
+  /// Title of the notification check-in action button.
+  final String checkInActionLabel;
+
+  /// Body text with today's progress, e.g. "1 to go today (1/2)".
+  /// For a reminder firing on a later day, count is 0.
+  final String Function(int remaining, int count, int target) progressBody;
 }
 
 /// Keeps pending reminder notifications in sync with habit data.
@@ -34,8 +44,14 @@ class ReminderCoordinator {
   final ReminderStrings _strings;
   final DateTime Function() _clock;
 
-  Future<void> initialize({void Function(String habitId)? onTap}) =>
-      _scheduler.initialize(onTap: onTap);
+  Future<void> initialize({
+    void Function(String habitId)? onTap,
+    void Function(String habitId)? onCheckIn,
+  }) => _scheduler.initialize(
+    onTap: onTap,
+    onCheckIn: onCheckIn,
+    checkInActionLabel: _strings.checkInActionLabel,
+  );
 
   /// Requests OS notification permission. Called only when the user
   /// enables a reminder, never on launch.
@@ -94,13 +110,23 @@ class ReminderCoordinator {
       await _scheduler.cancel(id);
       return;
     }
+    // Progress body: today's count when the reminder fires today,
+    // a fresh 0/target when it fires on a later day.
+    final firesToday =
+        LocalDate.fromDateTime(next) == LocalDate.fromDateTime(_clock());
+    final count = firesToday ? (todayCheckIn?.count ?? 0) : 0;
+    final target = firesToday
+        ? (todayCheckIn?.targetSnapshot ?? habit.targetCount)
+        : habit.targetCount;
+    final remaining = (target - count).clamp(1, target);
     await _scheduler.schedule(
       id: id,
       title: habit.name,
-      body: _strings.body,
+      body: _strings.progressBody(remaining, count, target),
       channelName: _strings.channelName,
       when: next,
       payload: habit.id,
+      checkInActionLabel: _strings.checkInActionLabel,
     );
   }
 }

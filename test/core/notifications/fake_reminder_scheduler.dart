@@ -7,6 +7,7 @@ class ScheduledCall {
     required this.body,
     required this.when,
     required this.payload,
+    required this.checkInActionLabel,
   });
 
   final int id;
@@ -14,6 +15,7 @@ class ScheduledCall {
   final String body;
   final DateTime when;
   final String payload;
+  final String checkInActionLabel;
 }
 
 /// In-memory [ReminderScheduler] recording every call.
@@ -25,10 +27,20 @@ class FakeReminderScheduler implements ReminderScheduler {
   final List<int> cancelled = [];
   int permissionRequests = 0;
   bool initialized = false;
+  void Function(String habitId)? onTap;
+  void Function(String habitId)? onCheckIn;
+  String? checkInActionLabel;
 
   @override
-  Future<void> initialize({void Function(String habitId)? onTap}) async {
+  Future<void> initialize({
+    void Function(String habitId)? onTap,
+    void Function(String habitId)? onCheckIn,
+    String? checkInActionLabel,
+  }) async {
     initialized = true;
+    this.onTap = onTap;
+    this.onCheckIn = onCheckIn;
+    this.checkInActionLabel = checkInActionLabel;
   }
 
   @override
@@ -48,6 +60,7 @@ class FakeReminderScheduler implements ReminderScheduler {
     required String channelName,
     required DateTime when,
     required String payload,
+    required String checkInActionLabel,
   }) async {
     scheduled.removeWhere((call) => call.id == id);
     scheduled.add(
@@ -57,6 +70,7 @@ class FakeReminderScheduler implements ReminderScheduler {
         body: body,
         when: when,
         payload: payload,
+        checkInActionLabel: checkInActionLabel,
       ),
     );
   }

@@ -183,10 +183,16 @@ class GlassIconButton extends StatelessWidget {
     return _GlassPressable(
       onPressed: onPressed,
       semanticLabel: semanticLabel,
-      child: GlassSurface(
-        child: SizedBox.square(
-          dimension: size,
-          child: Icon(icon, size: 20, color: accent),
+      // Hit area at least 44pt; the glass circle keeps [size].
+      child: SizedBox.square(
+        dimension: size < 44 ? 44 : size,
+        child: Center(
+          child: GlassSurface(
+            child: SizedBox.square(
+              dimension: size,
+              child: Icon(icon, size: 20, color: accent),
+            ),
+          ),
         ),
       ),
     );
@@ -216,14 +222,20 @@ class GlassPillButton extends StatelessWidget {
       child: GlassSurface(
         tint: prominent ? accent : null,
         tintStrength: 0.32,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-          child: Text(
-            label,
-            style: TextStyle(
-              color: accent,
-              fontSize: 16,
-              fontWeight: prominent ? FontWeight.w600 : FontWeight.w400,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+            child: Center(
+              widthFactor: 1,
+              child: Text(
+                label,
+                style: TextStyle(
+                  color: accent,
+                  fontSize: 16,
+                  fontWeight: prominent ? FontWeight.w600 : FontWeight.w400,
+                ),
+              ),
             ),
           ),
         ),

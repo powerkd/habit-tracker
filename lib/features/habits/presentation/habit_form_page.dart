@@ -19,9 +19,13 @@ import 'package:habit_tracker/l10n/app_localizations.dart';
 /// With [habit] null it creates a new habit; otherwise it edits that
 /// habit and offers deletion (hard delete, records cascade).
 class HabitFormPage extends ConsumerStatefulWidget {
-  const HabitFormPage({super.key, this.habit});
+  const HabitFormPage({super.key, this.habit, this.initialName});
 
   final Habit? habit;
+
+  /// Prefilled name for a new habit (example chips in the empty
+  /// state). Ignored when editing.
+  final String? initialName;
 
   bool get isEditing => habit != null;
 
@@ -42,7 +46,9 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
   void initState() {
     super.initState();
     final habit = widget.habit;
-    _nameController = TextEditingController(text: habit?.name ?? '');
+    _nameController = TextEditingController(
+      text: habit?.name ?? widget.initialName ?? '',
+    );
     _noteController = TextEditingController(text: habit?.note ?? '');
     _colorValue = habit?.colorValue ?? HabitColors.defaultColor.toARGB32();
     _targetCount = habit?.targetCount ?? 1;

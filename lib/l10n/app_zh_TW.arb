@@ -117,5 +117,64 @@
         "type": "int"
       }
     }
+  },
+  "todayCompletedSummary": "已完成 {completed}/{total}",
+  "@todayCompletedSummary": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "todayAllDoneSummary": "今天的都完成了",
+  "addFirstHabit": "新增第一個習慣",
+  "exampleHabitWater": "喝水",
+  "exampleHabitExercise": "運動",
+  "exampleHabitReading": "閱讀",
+  "viewAllHabits": "查看全部習慣",
+  "reminderProgressBody": "今天還差 {remaining} 次（{count}/{target}）",
+  "@reminderProgressBody": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "last7DaysLabel": "最近 7 天",
+  "weekdayDistributionLabel": "星期分布",
+  "vsPrevious30Days": "與前 30 天相比 {delta}",
+  "@vsPrevious30Days": {
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutSection": "關於",
+  "versionLabel": "版本",
+  "keyboardShortcutsLabel": "鍵盤快捷鍵",
+  "shortcutNewHabit": "新增習慣",
+  "shortcutSwitchTab": "切換分頁",
+  "shortcutMoveSelection": "移動選取",
+  "shortcutCheckIn": "打卡",
+  "shortcutDecrement": "減少一次",
+  "shortcutBack": "返回／關閉",
+  "trayNewHabit": "新增習慣",
+  "trayCheckInHabit": "打卡：{name}",
+  "@trayCheckInHabit": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

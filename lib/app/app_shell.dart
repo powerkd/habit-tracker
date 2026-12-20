@@ -77,6 +77,13 @@ class _AppShellState extends ConsumerState<AppShell>
         setState(() => _index = 0);
         ref.read(pendingHabitDetailProvider.notifier).open(habitId);
       },
+      // The notification's check-in button records the check-in
+      // directly (and reschedules the reminder) without opening
+      // the detail page.
+      onCheckIn: (habitId) {
+        setState(() => _index = 0);
+        unawaited(ref.read(habitActionsProvider).increment(habitId));
+      },
     );
     await coordinator.refreshAll();
   }

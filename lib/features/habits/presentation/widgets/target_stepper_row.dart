@@ -72,7 +72,7 @@ class _StepButton extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: enabled ? onTap : null,
       child: Padding(
-        padding: const EdgeInsets.all(6),
+        padding: const EdgeInsets.all(8),
         child: AnimatedIconColor(
           icon: icon,
           size: 28,

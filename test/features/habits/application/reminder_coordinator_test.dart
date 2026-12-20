@@ -39,9 +39,11 @@ void main() {
     coordinator = ReminderCoordinator(
       repository: repository,
       scheduler: scheduler,
-      strings: const ReminderStrings(
-        body: 'Time to check in.',
+      strings: ReminderStrings(
         channelName: 'Reminders',
+        checkInActionLabel: 'Check in',
+        progressBody: (remaining, count, target) =>
+            '$remaining to go ($count/$target)',
       ),
       clock: () => _now,
     );
@@ -60,6 +62,36 @@ void main() {
     expect(call.title, 'Read');
     expect(call.when, DateTime(2026, 12, 14, 9));
     expect(call.payload, 'read');
+    // Progress body + check-in action label ride along.
+    expect(call.body, '1 to go (0/1)');
+    expect(call.checkInActionLabel, 'Check in');
+  });
+
+  test('partial progress today is reflected in the body; '
+      'tomorrow resets to 0/target', () async {
+    repository = FakeHabitRepository([_habit(targetCount: 2)]);
+    coordinator = ReminderCoordinator(
+      repository: repository,
+      scheduler: scheduler,
+      strings: ReminderStrings(
+        channelName: 'Reminders',
+        checkInActionLabel: 'Check in',
+        progressBody: (remaining, count, target) =>
+            '$remaining to go ($count/$target)',
+      ),
+      clock: () => _now,
+    );
+    actions = HabitActions(
+      repository,
+      () => LocalDate(2026, 12, 14),
+      coordinator,
+    );
+    await actions.increment('read');
+    expect(scheduler.scheduled.single.body, '1 to go (1/2)');
+    await actions.increment('read');
+    // Completed: reminder moves to tomorrow with a fresh count.
+    expect(scheduler.scheduled.single.when, DateTime(2026, 12, 15, 9));
+    expect(scheduler.scheduled.single.body, '2 to go (0/2)');
   });
 
   test('habit without reminder is cancelled, not scheduled', () async {
@@ -67,7 +99,11 @@ void main() {
     coordinator = ReminderCoordinator(
       repository: repository,
       scheduler: scheduler,
-      strings: const ReminderStrings(body: 'b', channelName: 'c'),
+      strings: ReminderStrings(
+        channelName: 'c',
+        checkInActionLabel: 'Check in',
+        progressBody: (remaining, count, target) => 'b',
+      ),
       clock: () => _now,
     );
     await coordinator.refreshAll();
