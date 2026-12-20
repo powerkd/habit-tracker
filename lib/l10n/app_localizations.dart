@@ -663,8 +663,14 @@ abstract class AppLocalizations {
   /// No description provided for @importConfirmMessage.
   ///
   /// In en, this message translates to:
-  /// **'This backup was exported on {date} and contains {habitCount, plural, =1{1 habit} other{{habitCount} habits}} and {checkInCount, plural, =1{1 check-in record} other{{checkInCount} check-in records}}.\n\nImporting will permanently replace all current habits, check-ins, and settings. This cannot be undone.'**
-  String importConfirmMessage(String date, int habitCount, int checkInCount);
+  /// **'This backup was exported on {date} and contains {habitCount} habits, {checkInCount} check-in records, {todoCount} to-dos, and {countdownCount} countdowns.\n\nImporting will permanently replace all current data. This cannot be undone.'**
+  String importConfirmMessage(
+    String date,
+    int habitCount,
+    int checkInCount,
+    int todoCount,
+    int countdownCount,
+  );
 
   /// No description provided for @importReplaceAction.
   ///
@@ -917,6 +923,378 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check in: {name}'**
   String trayCheckInHabit(String name);
+
+  /// No description provided for @focusTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus'**
+  String get focusTab;
+
+  /// No description provided for @focusSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus'**
+  String get focusSection;
+
+  /// No description provided for @focusPresetsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get focusPresetsLabel;
+
+  /// No description provided for @focusMinutesUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String focusMinutesUnit(int minutes);
+
+  /// No description provided for @focusCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get focusCustom;
+
+  /// No description provided for @focusCustomTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom duration'**
+  String get focusCustomTitle;
+
+  /// No description provided for @focusCustomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes (1–480)'**
+  String get focusCustomHint;
+
+  /// No description provided for @focusStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start focus'**
+  String get focusStart;
+
+  /// No description provided for @focusPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get focusPause;
+
+  /// No description provided for @focusResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get focusResume;
+
+  /// No description provided for @focusCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get focusCancel;
+
+  /// No description provided for @focusExtend.
+  ///
+  /// In en, this message translates to:
+  /// **'+5 min'**
+  String get focusExtend;
+
+  /// No description provided for @focusLinkedHabit.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked habit'**
+  String get focusLinkedHabit;
+
+  /// No description provided for @focusNoHabit.
+  ///
+  /// In en, this message translates to:
+  /// **'No habit (break / free)'**
+  String get focusNoHabit;
+
+  /// No description provided for @focusRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Focusing'**
+  String get focusRunning;
+
+  /// No description provided for @focusPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get focusPaused;
+
+  /// No description provided for @focusRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} left'**
+  String focusRemaining(String time);
+
+  /// No description provided for @focusCompleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus complete'**
+  String get focusCompleteTitle;
+
+  /// No description provided for @focusCompleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} minutes done. Nice and steady.'**
+  String focusCompleteBody(int minutes);
+
+  /// No description provided for @focusTodayTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Focused today: {minutes} min'**
+  String focusTodayTotal(int minutes);
+
+  /// No description provided for @focusRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent sessions'**
+  String get focusRecent;
+
+  /// No description provided for @focusEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a duration and start. Link a habit and finishing checks it in.'**
+  String get focusEmptyHint;
+
+  /// No description provided for @startFocusForHabit.
+  ///
+  /// In en, this message translates to:
+  /// **'Start focus'**
+  String get startFocusForHabit;
+
+  /// No description provided for @todosSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s tasks'**
+  String get todosSection;
+
+  /// No description provided for @todoAddPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a task for today…'**
+  String get todoAddPlaceholder;
+
+  /// No description provided for @todoAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add task'**
+  String get todoAdd;
+
+  /// No description provided for @todoEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit task'**
+  String get todoEditTitle;
+
+  /// No description provided for @todoTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Task'**
+  String get todoTitleLabel;
+
+  /// No description provided for @todoPriorityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get todoPriorityLabel;
+
+  /// No description provided for @todoPriorityLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get todoPriorityLow;
+
+  /// No description provided for @todoPriorityNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get todoPriorityNormal;
+
+  /// No description provided for @todoPriorityHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get todoPriorityHigh;
+
+  /// No description provided for @todoDueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get todoDueLabel;
+
+  /// No description provided for @todoDueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get todoDueToday;
+
+  /// No description provided for @todoDueTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get todoDueTomorrow;
+
+  /// No description provided for @todoOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get todoOverdue;
+
+  /// No description provided for @todoEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No tasks today. Add one above.'**
+  String get todoEmptyHint;
+
+  /// No description provided for @todoDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this task?'**
+  String get todoDeleteConfirmTitle;
+
+  /// No description provided for @countdownsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Countdowns'**
+  String get countdownsSection;
+
+  /// No description provided for @countdownAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add countdown'**
+  String get countdownAdd;
+
+  /// No description provided for @countdownEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit countdown'**
+  String get countdownEditTitle;
+
+  /// No description provided for @countdownNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New countdown'**
+  String get countdownNewTitle;
+
+  /// No description provided for @countdownTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get countdownTitleLabel;
+
+  /// No description provided for @countdownTitlePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Exam day'**
+  String get countdownTitlePlaceholder;
+
+  /// No description provided for @countdownDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get countdownDateLabel;
+
+  /// No description provided for @countdownAllDay.
+  ///
+  /// In en, this message translates to:
+  /// **'All day'**
+  String get countdownAllDay;
+
+  /// No description provided for @countdownTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get countdownTimeLabel;
+
+  /// No description provided for @countdownRepeatYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat yearly'**
+  String get countdownRepeatYearly;
+
+  /// No description provided for @countdownDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days left'**
+  String countdownDaysLeft(int days);
+
+  /// No description provided for @countdownToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get countdownToday;
+
+  /// No description provided for @countdownTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get countdownTomorrow;
+
+  /// No description provided for @countdownDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days ago'**
+  String countdownDaysAgo(int days);
+
+  /// No description provided for @countdownEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No countdowns yet. Add an important date.'**
+  String get countdownEmptyHint;
+
+  /// No description provided for @countdownArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get countdownArchive;
+
+  /// No description provided for @countdownUnarchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Unarchive'**
+  String get countdownUnarchive;
+
+  /// No description provided for @countdownDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this countdown?'**
+  String get countdownDeleteConfirmTitle;
+
+  /// No description provided for @shortcutNewTodo.
+  ///
+  /// In en, this message translates to:
+  /// **'New task (Focus tab)'**
+  String get shortcutNewTodo;
+
+  /// No description provided for @shortcutStartFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Focus / start timer'**
+  String get shortcutStartFocus;
+
+  /// No description provided for @trayFocusRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus: {time} left'**
+  String trayFocusRemaining(String time);
+
+  /// No description provided for @trayFocusPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus paused: {time} left'**
+  String trayFocusPaused(String time);
+
+  /// No description provided for @trayStartFocus25.
+  ///
+  /// In en, this message translates to:
+  /// **'Start 25 min focus'**
+  String get trayStartFocus25;
+
+  /// No description provided for @backupFooterV2.
+  ///
+  /// In en, this message translates to:
+  /// **'Export saves habits, check-ins, focus sessions, tasks, countdowns, and settings as a JSON file (format v2). Importing replaces all current data; v1 backups still import.'**
+  String get backupFooterV2;
 }
 
 class _AppLocalizationsDelegate

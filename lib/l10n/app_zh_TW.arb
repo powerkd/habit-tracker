@@ -94,7 +94,7 @@
   "importBackup": "匯入備份",
   "backupFooter": "匯出會把所有習慣、打卡紀錄與設定存成 JSON 檔案。匯入會以備份內容取代目前的全部資料。",
   "importConfirmTitle": "取代全部資料？",
-  "importConfirmMessage": "這份備份匯出於 {date}，包含 {habitCount} 個習慣與 {checkInCount} 筆打卡紀錄。\n\n匯入後，目前的習慣、打卡紀錄與設定都會被永久取代，無法復原。",
+  "importConfirmMessage": "這份備份匯出於 {date}，包含 {habitCount} 個習慣、{checkInCount} 筆打卡紀錄、{todoCount} 個待辦與 {countdownCount} 個倒數日。\n\n匯入會永久取代目前的全部資料，無法復原。",
   "importReplaceAction": "取代",
   "importSuccessTitle": "備份已還原",
   "importSuccessMessage": "習慣、打卡紀錄與設定已還原為備份內容。",
@@ -178,6 +178,143 @@
     "placeholders": {
       "name": {
         "type": "String"
+      }
+    }
+  },
+  "focusTab": "專注",
+  "focusSection": "專注計時",
+  "focusPresetsLabel": "時長",
+  "focusMinutesUnit": "{minutes} 分鐘",
+  "@focusMinutesUnit": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "focusCustom": "自訂",
+  "focusCustomTitle": "自訂時長",
+  "focusCustomHint": "分鐘（1–480）",
+  "focusStart": "開始專注",
+  "focusPause": "暫停",
+  "focusResume": "繼續",
+  "focusCancel": "結束",
+  "focusExtend": "+5 分鐘",
+  "focusLinkedHabit": "綁定習慣",
+  "focusNoHabit": "不綁定（休息／自由）",
+  "focusRunning": "專注中",
+  "focusPaused": "已暫停",
+  "focusRemaining": "剩 {time}",
+  "@focusRemaining": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "focusCompleteTitle": "專注完成",
+  "focusCompleteBody": "{minutes} 分鐘完成，穩穩的。",
+  "@focusCompleteBody": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "focusTodayTotal": "今天已專注 {minutes} 分鐘",
+  "@focusTodayTotal": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "focusRecent": "最近的專注",
+  "focusEmptyHint": "選一個時長開始。綁定習慣的話，完成會自動打卡。",
+  "startFocusForHabit": "開始專注",
+  "todosSection": "今日待辦",
+  "todoAddPlaceholder": "新增今天的待辦…",
+  "todoAdd": "新增待辦",
+  "todoEditTitle": "編輯待辦",
+  "todoTitleLabel": "待辦",
+  "todoPriorityLabel": "優先程度",
+  "todoPriorityLow": "低",
+  "todoPriorityNormal": "一般",
+  "todoPriorityHigh": "高",
+  "todoDueLabel": "日期",
+  "todoDueToday": "今天",
+  "todoDueTomorrow": "明天",
+  "todoOverdue": "已逾期",
+  "todoEmptyHint": "今天沒有待辦，在上方新增。",
+  "todoDeleteConfirmTitle": "刪除這個待辦？",
+  "countdownsSection": "倒數日",
+  "countdownAdd": "新增倒數日",
+  "countdownEditTitle": "編輯倒數日",
+  "countdownNewTitle": "新增倒數日",
+  "countdownTitleLabel": "標題",
+  "countdownTitlePlaceholder": "例如：考試日",
+  "countdownDateLabel": "日期",
+  "countdownAllDay": "全天",
+  "countdownTimeLabel": "時間",
+  "countdownRepeatYearly": "每年重複",
+  "countdownDaysLeft": "還有 {days} 天",
+  "@countdownDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "countdownToday": "就是今天",
+  "countdownTomorrow": "明天",
+  "countdownDaysAgo": "已過 {days} 天",
+  "@countdownDaysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "countdownEmptyHint": "還沒有倒數日，新增一個重要日期。",
+  "countdownArchive": "封存",
+  "countdownUnarchive": "取消封存",
+  "countdownDeleteConfirmTitle": "刪除這個倒數日？",
+  "shortcutNewTodo": "新增待辦（專注頁）",
+  "shortcutStartFocus": "前往專注頁",
+  "trayFocusRemaining": "專注中：剩 {time}",
+  "@trayFocusRemaining": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "trayFocusPaused": "專注已暫停：剩 {time}",
+  "@trayFocusPaused": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "trayStartFocus25": "開始 25 分鐘專注",
+  "backupFooterV2": "匯出會把習慣、打卡、專注紀錄、待辦、倒數日與設定存成 JSON 檔（格式 v2）。匯入會整包取代目前資料；v1 備份仍可匯入。",
+  "@importConfirmMessage": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "habitCount": {
+        "type": "int"
+      },
+      "checkInCount": {
+        "type": "int"
+      },
+      "todoCount": {
+        "type": "int"
+      },
+      "countdownCount": {
+        "type": "int"
       }
     }
   }

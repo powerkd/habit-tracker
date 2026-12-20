@@ -97,7 +97,7 @@ class GlassSidebar extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          'Ctrl+N · Ctrl+1/2\n↑↓ · Enter · -',
+                          'Ctrl+N · Ctrl+1/2/3\n↑↓ · Enter · -',
                           style: TextStyle(
                             fontSize: 11,
                             height: 1.5,

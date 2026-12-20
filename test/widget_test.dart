@@ -4,6 +4,8 @@ import 'package:habit_tracker/app/app.dart';
 import 'package:habit_tracker/features/habits/application/habit_providers.dart';
 
 import 'core/notifications/fake_reminder_scheduler.dart';
+import 'helpers/planning_overrides.dart';
+
 import 'features/habits/presentation/fake_habit_repository.dart';
 
 void main() {
@@ -14,6 +16,7 @@ void main() {
       ProviderScope(
         overrides: [
           habitRepositoryProvider.overrideWithValue(FakeHabitRepository()),
+          ...planningOverrides,
           reminderSchedulerProvider.overrideWithValue(FakeReminderScheduler()),
         ],
         child: const HabitTrackerApp(),

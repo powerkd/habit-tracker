@@ -301,20 +301,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importConfirmTitle => 'Replace all data?';
 
   @override
-  String importConfirmMessage(String date, int habitCount, int checkInCount) {
-    String _temp0 = intl.Intl.pluralLogic(
-      habitCount,
-      locale: localeName,
-      other: '$habitCount habits',
-      one: '1 habit',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      checkInCount,
-      locale: localeName,
-      other: '$checkInCount check-in records',
-      one: '1 check-in record',
-    );
-    return 'This backup was exported on $date and contains $_temp0 and $_temp1.\n\nImporting will permanently replace all current habits, check-ins, and settings. This cannot be undone.';
+  String importConfirmMessage(
+    String date,
+    int habitCount,
+    int checkInCount,
+    int todoCount,
+    int countdownCount,
+  ) {
+    return 'This backup was exported on $date and contains $habitCount habits, $checkInCount check-in records, $todoCount to-dos, and $countdownCount countdowns.\n\nImporting will permanently replace all current data. This cannot be undone.';
   }
 
   @override
@@ -462,4 +456,208 @@ class AppLocalizationsEn extends AppLocalizations {
   String trayCheckInHabit(String name) {
     return 'Check in: $name';
   }
+
+  @override
+  String get focusTab => 'Focus';
+
+  @override
+  String get focusSection => 'Focus';
+
+  @override
+  String get focusPresetsLabel => 'Duration';
+
+  @override
+  String focusMinutesUnit(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get focusCustom => 'Custom';
+
+  @override
+  String get focusCustomTitle => 'Custom duration';
+
+  @override
+  String get focusCustomHint => 'Minutes (1–480)';
+
+  @override
+  String get focusStart => 'Start focus';
+
+  @override
+  String get focusPause => 'Pause';
+
+  @override
+  String get focusResume => 'Resume';
+
+  @override
+  String get focusCancel => 'End';
+
+  @override
+  String get focusExtend => '+5 min';
+
+  @override
+  String get focusLinkedHabit => 'Linked habit';
+
+  @override
+  String get focusNoHabit => 'No habit (break / free)';
+
+  @override
+  String get focusRunning => 'Focusing';
+
+  @override
+  String get focusPaused => 'Paused';
+
+  @override
+  String focusRemaining(String time) {
+    return '$time left';
+  }
+
+  @override
+  String get focusCompleteTitle => 'Focus complete';
+
+  @override
+  String focusCompleteBody(int minutes) {
+    return '$minutes minutes done. Nice and steady.';
+  }
+
+  @override
+  String focusTodayTotal(int minutes) {
+    return 'Focused today: $minutes min';
+  }
+
+  @override
+  String get focusRecent => 'Recent sessions';
+
+  @override
+  String get focusEmptyHint =>
+      'Pick a duration and start. Link a habit and finishing checks it in.';
+
+  @override
+  String get startFocusForHabit => 'Start focus';
+
+  @override
+  String get todosSection => 'Today\'s tasks';
+
+  @override
+  String get todoAddPlaceholder => 'Add a task for today…';
+
+  @override
+  String get todoAdd => 'Add task';
+
+  @override
+  String get todoEditTitle => 'Edit task';
+
+  @override
+  String get todoTitleLabel => 'Task';
+
+  @override
+  String get todoPriorityLabel => 'Priority';
+
+  @override
+  String get todoPriorityLow => 'Low';
+
+  @override
+  String get todoPriorityNormal => 'Normal';
+
+  @override
+  String get todoPriorityHigh => 'High';
+
+  @override
+  String get todoDueLabel => 'Due';
+
+  @override
+  String get todoDueToday => 'Today';
+
+  @override
+  String get todoDueTomorrow => 'Tomorrow';
+
+  @override
+  String get todoOverdue => 'Overdue';
+
+  @override
+  String get todoEmptyHint => 'No tasks today. Add one above.';
+
+  @override
+  String get todoDeleteConfirmTitle => 'Delete this task?';
+
+  @override
+  String get countdownsSection => 'Countdowns';
+
+  @override
+  String get countdownAdd => 'Add countdown';
+
+  @override
+  String get countdownEditTitle => 'Edit countdown';
+
+  @override
+  String get countdownNewTitle => 'New countdown';
+
+  @override
+  String get countdownTitleLabel => 'Title';
+
+  @override
+  String get countdownTitlePlaceholder => 'e.g. Exam day';
+
+  @override
+  String get countdownDateLabel => 'Date';
+
+  @override
+  String get countdownAllDay => 'All day';
+
+  @override
+  String get countdownTimeLabel => 'Time';
+
+  @override
+  String get countdownRepeatYearly => 'Repeat yearly';
+
+  @override
+  String countdownDaysLeft(int days) {
+    return '$days days left';
+  }
+
+  @override
+  String get countdownToday => 'Today';
+
+  @override
+  String get countdownTomorrow => 'Tomorrow';
+
+  @override
+  String countdownDaysAgo(int days) {
+    return '$days days ago';
+  }
+
+  @override
+  String get countdownEmptyHint => 'No countdowns yet. Add an important date.';
+
+  @override
+  String get countdownArchive => 'Archive';
+
+  @override
+  String get countdownUnarchive => 'Unarchive';
+
+  @override
+  String get countdownDeleteConfirmTitle => 'Delete this countdown?';
+
+  @override
+  String get shortcutNewTodo => 'New task (Focus tab)';
+
+  @override
+  String get shortcutStartFocus => 'Go to Focus / start timer';
+
+  @override
+  String trayFocusRemaining(String time) {
+    return 'Focus: $time left';
+  }
+
+  @override
+  String trayFocusPaused(String time) {
+    return 'Focus paused: $time left';
+  }
+
+  @override
+  String get trayStartFocus25 => 'Start 25 min focus';
+
+  @override
+  String get backupFooterV2 =>
+      'Export saves habits, check-ins, focus sessions, tasks, countdowns, and settings as a JSON file (format v2). Importing replaces all current data; v1 backups still import.';
 }

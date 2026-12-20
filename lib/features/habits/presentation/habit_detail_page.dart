@@ -7,6 +7,8 @@ import 'package:habit_tracker/features/habits/domain/habit.dart';
 import 'package:habit_tracker/features/habits/domain/habit_stats.dart';
 import 'package:habit_tracker/features/habits/domain/local_date.dart';
 import 'package:habit_tracker/app/desktop_layout.dart';
+import 'package:habit_tracker/app/shell_state.dart';
+import 'package:habit_tracker/features/focus/application/focus_providers.dart';
 import 'package:habit_tracker/features/habits/presentation/habit_form_presentation.dart';
 import 'package:habit_tracker/features/habits/presentation/schedule_summary.dart';
 import 'package:habit_tracker/features/habits/presentation/widgets/habit_calendar.dart';
@@ -128,6 +130,24 @@ class _HabitDetailPageState extends ConsumerState<HabitDetailPage> {
                           : Text(summary),
                     ),
                   ],
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: GlassPillButton(
+                      key: const ValueKey('habit-detail-start-focus'),
+                      label: l10n.startFocusForHabit,
+                      onPressed: () {
+                        ref
+                            .read(pendingFocusHabitProvider.notifier)
+                            .select(habit.id);
+                        ref.read(shellTabRequestProvider.notifier).request(1);
+                      },
+                    ),
+                  ),
                 ),
               ),
               SliverToBoxAdapter(

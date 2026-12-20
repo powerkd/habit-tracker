@@ -10,6 +10,8 @@ import 'package:habit_tracker/features/habits/domain/local_date.dart';
 import 'package:habit_tracker/features/habits/domain/weekday_schedule.dart';
 
 import '../core/notifications/fake_reminder_scheduler.dart';
+import '../helpers/planning_overrides.dart';
+
 import '../features/habits/presentation/fake_habit_repository.dart';
 
 // 2026-12-14 is a Monday.
@@ -45,6 +47,7 @@ Future<void> _pumpWideApp(
     ProviderScope(
       overrides: [
         habitRepositoryProvider.overrideWithValue(repository),
+        ...planningOverrides,
         reminderSchedulerProvider.overrideWithValue(FakeReminderScheduler()),
         todayProvider.overrideWith(_FixedToday.new),
       ],
@@ -69,10 +72,11 @@ void main() {
 
     expect(find.byKey(const ValueKey('glass-sidebar-0')), findsOneWidget);
     expect(find.byKey(const ValueKey('glass-sidebar-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('glass-sidebar-2')), findsOneWidget);
     expect(find.byKey(const ValueKey('glass-tab-0')), findsNothing);
 
     // Sidebar navigation switches destinations.
-    await tester.tap(find.byKey(const ValueKey('glass-sidebar-1')));
+    await tester.tap(find.byKey(const ValueKey('glass-sidebar-2')));
     await tester.pumpAndSettle();
     expect(find.text('Appearance'), findsOneWidget);
   });
@@ -109,11 +113,14 @@ void main() {
     expect(find.text('Read'), findsOneWidget);
   });
 
-  testWidgets('Ctrl+1/Ctrl+2 switch destinations, Ctrl+N opens the '
+  testWidgets('Ctrl+1/Ctrl+2/Ctrl+3 switch destinations, Ctrl+N opens the '
       'centered form dialog, Esc closes it', (tester) async {
     await _pumpWideApp(tester, FakeHabitRepository([_habit('read', 'Read')]));
 
     await _ctrlKey(tester, LogicalKeyboardKey.digit2);
+    expect(find.byKey(const ValueKey('focus-start')), findsOneWidget);
+
+    await _ctrlKey(tester, LogicalKeyboardKey.digit3);
     expect(find.text('Appearance'), findsOneWidget);
 
     await _ctrlKey(tester, LogicalKeyboardKey.digit1);

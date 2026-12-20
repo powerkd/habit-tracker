@@ -297,8 +297,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importConfirmTitle => '取代全部資料？';
 
   @override
-  String importConfirmMessage(String date, int habitCount, int checkInCount) {
-    return '這份備份匯出於 $date，包含 $habitCount 個習慣與 $checkInCount 筆打卡紀錄。\n\n匯入後，目前的習慣、打卡紀錄與設定都會被永久取代，無法復原。';
+  String importConfirmMessage(
+    String date,
+    int habitCount,
+    int checkInCount,
+    int todoCount,
+    int countdownCount,
+  ) {
+    return '這份備份匯出於 $date，包含 $habitCount 個習慣、$checkInCount 筆打卡紀錄、$todoCount 個待辦與 $countdownCount 個倒數日。\n\n匯入會永久取代目前的全部資料，無法復原。';
   }
 
   @override
@@ -440,6 +446,209 @@ class AppLocalizationsZh extends AppLocalizations {
   String trayCheckInHabit(String name) {
     return '打卡：$name';
   }
+
+  @override
+  String get focusTab => '專注';
+
+  @override
+  String get focusSection => '專注計時';
+
+  @override
+  String get focusPresetsLabel => '時長';
+
+  @override
+  String focusMinutesUnit(int minutes) {
+    return '$minutes 分鐘';
+  }
+
+  @override
+  String get focusCustom => '自訂';
+
+  @override
+  String get focusCustomTitle => '自訂時長';
+
+  @override
+  String get focusCustomHint => '分鐘（1–480）';
+
+  @override
+  String get focusStart => '開始專注';
+
+  @override
+  String get focusPause => '暫停';
+
+  @override
+  String get focusResume => '繼續';
+
+  @override
+  String get focusCancel => '結束';
+
+  @override
+  String get focusExtend => '+5 分鐘';
+
+  @override
+  String get focusLinkedHabit => '綁定習慣';
+
+  @override
+  String get focusNoHabit => '不綁定（休息／自由）';
+
+  @override
+  String get focusRunning => '專注中';
+
+  @override
+  String get focusPaused => '已暫停';
+
+  @override
+  String focusRemaining(String time) {
+    return '剩 $time';
+  }
+
+  @override
+  String get focusCompleteTitle => '專注完成';
+
+  @override
+  String focusCompleteBody(int minutes) {
+    return '$minutes 分鐘完成，穩穩的。';
+  }
+
+  @override
+  String focusTodayTotal(int minutes) {
+    return '今天已專注 $minutes 分鐘';
+  }
+
+  @override
+  String get focusRecent => '最近的專注';
+
+  @override
+  String get focusEmptyHint => '選一個時長開始。綁定習慣的話，完成會自動打卡。';
+
+  @override
+  String get startFocusForHabit => '開始專注';
+
+  @override
+  String get todosSection => '今日待辦';
+
+  @override
+  String get todoAddPlaceholder => '新增今天的待辦…';
+
+  @override
+  String get todoAdd => '新增待辦';
+
+  @override
+  String get todoEditTitle => '編輯待辦';
+
+  @override
+  String get todoTitleLabel => '待辦';
+
+  @override
+  String get todoPriorityLabel => '優先程度';
+
+  @override
+  String get todoPriorityLow => '低';
+
+  @override
+  String get todoPriorityNormal => '一般';
+
+  @override
+  String get todoPriorityHigh => '高';
+
+  @override
+  String get todoDueLabel => '日期';
+
+  @override
+  String get todoDueToday => '今天';
+
+  @override
+  String get todoDueTomorrow => '明天';
+
+  @override
+  String get todoOverdue => '已逾期';
+
+  @override
+  String get todoEmptyHint => '今天沒有待辦，在上方新增。';
+
+  @override
+  String get todoDeleteConfirmTitle => '刪除這個待辦？';
+
+  @override
+  String get countdownsSection => '倒數日';
+
+  @override
+  String get countdownAdd => '新增倒數日';
+
+  @override
+  String get countdownEditTitle => '編輯倒數日';
+
+  @override
+  String get countdownNewTitle => '新增倒數日';
+
+  @override
+  String get countdownTitleLabel => '標題';
+
+  @override
+  String get countdownTitlePlaceholder => '例如：考試日';
+
+  @override
+  String get countdownDateLabel => '日期';
+
+  @override
+  String get countdownAllDay => '全天';
+
+  @override
+  String get countdownTimeLabel => '時間';
+
+  @override
+  String get countdownRepeatYearly => '每年重複';
+
+  @override
+  String countdownDaysLeft(int days) {
+    return '還有 $days 天';
+  }
+
+  @override
+  String get countdownToday => '就是今天';
+
+  @override
+  String get countdownTomorrow => '明天';
+
+  @override
+  String countdownDaysAgo(int days) {
+    return '已過 $days 天';
+  }
+
+  @override
+  String get countdownEmptyHint => '還沒有倒數日，新增一個重要日期。';
+
+  @override
+  String get countdownArchive => '封存';
+
+  @override
+  String get countdownUnarchive => '取消封存';
+
+  @override
+  String get countdownDeleteConfirmTitle => '刪除這個倒數日？';
+
+  @override
+  String get shortcutNewTodo => '新增待辦（專注頁）';
+
+  @override
+  String get shortcutStartFocus => '前往專注頁';
+
+  @override
+  String trayFocusRemaining(String time) {
+    return '專注中：剩 $time';
+  }
+
+  @override
+  String trayFocusPaused(String time) {
+    return '專注已暫停：剩 $time';
+  }
+
+  @override
+  String get trayStartFocus25 => '開始 25 分鐘專注';
+
+  @override
+  String get backupFooterV2 =>
+      '匯出會把習慣、打卡、專注紀錄、待辦、倒數日與設定存成 JSON 檔（格式 v2）。匯入會整包取代目前資料；v1 備份仍可匯入。';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -734,8 +943,14 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get importConfirmTitle => '取代全部資料？';
 
   @override
-  String importConfirmMessage(String date, int habitCount, int checkInCount) {
-    return '這份備份匯出於 $date，包含 $habitCount 個習慣與 $checkInCount 筆打卡紀錄。\n\n匯入後，目前的習慣、打卡紀錄與設定都會被永久取代，無法復原。';
+  String importConfirmMessage(
+    String date,
+    int habitCount,
+    int checkInCount,
+    int todoCount,
+    int countdownCount,
+  ) {
+    return '這份備份匯出於 $date，包含 $habitCount 個習慣、$checkInCount 筆打卡紀錄、$todoCount 個待辦與 $countdownCount 個倒數日。\n\n匯入會永久取代目前的全部資料，無法復原。';
   }
 
   @override
@@ -877,4 +1092,207 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String trayCheckInHabit(String name) {
     return '打卡：$name';
   }
+
+  @override
+  String get focusTab => '專注';
+
+  @override
+  String get focusSection => '專注計時';
+
+  @override
+  String get focusPresetsLabel => '時長';
+
+  @override
+  String focusMinutesUnit(int minutes) {
+    return '$minutes 分鐘';
+  }
+
+  @override
+  String get focusCustom => '自訂';
+
+  @override
+  String get focusCustomTitle => '自訂時長';
+
+  @override
+  String get focusCustomHint => '分鐘（1–480）';
+
+  @override
+  String get focusStart => '開始專注';
+
+  @override
+  String get focusPause => '暫停';
+
+  @override
+  String get focusResume => '繼續';
+
+  @override
+  String get focusCancel => '結束';
+
+  @override
+  String get focusExtend => '+5 分鐘';
+
+  @override
+  String get focusLinkedHabit => '綁定習慣';
+
+  @override
+  String get focusNoHabit => '不綁定（休息／自由）';
+
+  @override
+  String get focusRunning => '專注中';
+
+  @override
+  String get focusPaused => '已暫停';
+
+  @override
+  String focusRemaining(String time) {
+    return '剩 $time';
+  }
+
+  @override
+  String get focusCompleteTitle => '專注完成';
+
+  @override
+  String focusCompleteBody(int minutes) {
+    return '$minutes 分鐘完成，穩穩的。';
+  }
+
+  @override
+  String focusTodayTotal(int minutes) {
+    return '今天已專注 $minutes 分鐘';
+  }
+
+  @override
+  String get focusRecent => '最近的專注';
+
+  @override
+  String get focusEmptyHint => '選一個時長開始。綁定習慣的話，完成會自動打卡。';
+
+  @override
+  String get startFocusForHabit => '開始專注';
+
+  @override
+  String get todosSection => '今日待辦';
+
+  @override
+  String get todoAddPlaceholder => '新增今天的待辦…';
+
+  @override
+  String get todoAdd => '新增待辦';
+
+  @override
+  String get todoEditTitle => '編輯待辦';
+
+  @override
+  String get todoTitleLabel => '待辦';
+
+  @override
+  String get todoPriorityLabel => '優先程度';
+
+  @override
+  String get todoPriorityLow => '低';
+
+  @override
+  String get todoPriorityNormal => '一般';
+
+  @override
+  String get todoPriorityHigh => '高';
+
+  @override
+  String get todoDueLabel => '日期';
+
+  @override
+  String get todoDueToday => '今天';
+
+  @override
+  String get todoDueTomorrow => '明天';
+
+  @override
+  String get todoOverdue => '已逾期';
+
+  @override
+  String get todoEmptyHint => '今天沒有待辦，在上方新增。';
+
+  @override
+  String get todoDeleteConfirmTitle => '刪除這個待辦？';
+
+  @override
+  String get countdownsSection => '倒數日';
+
+  @override
+  String get countdownAdd => '新增倒數日';
+
+  @override
+  String get countdownEditTitle => '編輯倒數日';
+
+  @override
+  String get countdownNewTitle => '新增倒數日';
+
+  @override
+  String get countdownTitleLabel => '標題';
+
+  @override
+  String get countdownTitlePlaceholder => '例如：考試日';
+
+  @override
+  String get countdownDateLabel => '日期';
+
+  @override
+  String get countdownAllDay => '全天';
+
+  @override
+  String get countdownTimeLabel => '時間';
+
+  @override
+  String get countdownRepeatYearly => '每年重複';
+
+  @override
+  String countdownDaysLeft(int days) {
+    return '還有 $days 天';
+  }
+
+  @override
+  String get countdownToday => '就是今天';
+
+  @override
+  String get countdownTomorrow => '明天';
+
+  @override
+  String countdownDaysAgo(int days) {
+    return '已過 $days 天';
+  }
+
+  @override
+  String get countdownEmptyHint => '還沒有倒數日，新增一個重要日期。';
+
+  @override
+  String get countdownArchive => '封存';
+
+  @override
+  String get countdownUnarchive => '取消封存';
+
+  @override
+  String get countdownDeleteConfirmTitle => '刪除這個倒數日？';
+
+  @override
+  String get shortcutNewTodo => '新增待辦（專注頁）';
+
+  @override
+  String get shortcutStartFocus => '前往專注頁';
+
+  @override
+  String trayFocusRemaining(String time) {
+    return '專注中：剩 $time';
+  }
+
+  @override
+  String trayFocusPaused(String time) {
+    return '專注已暫停：剩 $time';
+  }
+
+  @override
+  String get trayStartFocus25 => '開始 25 分鐘專注';
+
+  @override
+  String get backupFooterV2 =>
+      '匯出會把習慣、打卡、專注紀錄、待辦、倒數日與設定存成 JSON 檔（格式 v2）。匯入會整包取代目前資料；v1 備份仍可匯入。';
 }

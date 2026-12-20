@@ -14,6 +14,8 @@ import 'package:habit_tracker/features/habits/presentation/habits_page.dart';
 import 'package:habit_tracker/features/habits/presentation/widgets/check_in_button.dart';
 
 import '../../../core/notifications/fake_reminder_scheduler.dart';
+import '../../../helpers/planning_overrides.dart';
+
 import 'fake_habit_repository.dart';
 
 // 2026-12-14 is a Monday.
@@ -47,6 +49,7 @@ Future<void> _pumpApp(
     ProviderScope(
       overrides: [
         habitRepositoryProvider.overrideWithValue(repository),
+        ...planningOverrides,
         reminderSchedulerProvider.overrideWithValue(FakeReminderScheduler()),
         todayProvider.overrideWith(() => _FixedToday()),
       ],
@@ -435,6 +438,9 @@ void main() {
     // Floating glass tab bar is present; switch to Settings and back.
     expect(find.byKey(const ValueKey('glass-tab-0')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('glass-tab-1')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('focus-start')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('glass-tab-2')));
     await tester.pumpAndSettle();
     expect(find.text('Appearance'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('glass-tab-0')));

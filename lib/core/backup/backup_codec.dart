@@ -1,9 +1,14 @@
 import 'dart:convert';
 
+import 'package:habit_tracker/features/countdowns/domain/countdown.dart';
+import 'package:habit_tracker/features/focus/domain/focus_session.dart';
 import 'package:habit_tracker/features/habits/domain/check_in.dart';
 import 'package:habit_tracker/features/habits/domain/habit.dart';
 import 'package:habit_tracker/features/habits/domain/local_date.dart';
 import 'package:habit_tracker/features/habits/domain/weekday_schedule.dart';
+import 'package:habit_tracker/features/todos/domain/todo.dart';
+
+part 'backup_codec_entities.dart';
 
 /// Why a backup could not be decoded, so the UI can explain precisely.
 enum BackupFormatError {
@@ -33,26 +38,34 @@ class BackupFormatException implements Exception {
   String toString() => 'BackupFormatException: $message';
 }
 
-/// Everything a backup carries: habits, check-ins, and raw settings.
+/// Everything a backup carries: habits, check-ins, focus
+/// sessions, todos, countdowns, and raw settings.
 class BackupData {
   const BackupData({
     required this.exportedAt,
     required this.habits,
     required this.checkIns,
+    this.focusSessions = const [],
+    this.todos = const [],
+    this.countdowns = const [],
     required this.settings,
   });
 
   final DateTime exportedAt;
   final List<Habit> habits;
   final List<CheckIn> checkIns;
+  final List<FocusSession> focusSessions;
+  final List<Todo> todos;
+  final List<Countdown> countdowns;
   final Map<String, String> settings;
 }
 
-/// JSON backup format, version 1:
+/// JSON backup format, version 2 (version 1 backups still import;
+/// their missing focus/todo/countdown arrays read as empty):
 ///
 /// ```json
 /// {
-///   "version": 1,
+///   "version": 2,
 ///   "exportedAt": "2026-12-14T01:00:00.000Z",
 ///   "habits": [{ "id": "...", "name": "...", "note": null,
 ///     "colorValue": 0, "targetCount": 1, "scheduleMask": 127,
@@ -67,7 +80,8 @@ class BackupData {
 /// Restore replaces all existing data; there is no merge. The version
 /// field exists from the first release so future formats can migrate.
 abstract final class BackupCodec {
-  static const int currentVersion = 1;
+  static const int currentVersion = 2;
+  static const int minSupportedVersion = 1;
 
   static String encode(BackupData data) {
     return jsonEncode({
@@ -97,6 +111,54 @@ abstract final class BackupCodec {
             'targetSnapshot': checkIn.targetSnapshot,
           },
       ],
+      'focusSessions': [
+        for (final session in data.focusSessions)
+          {
+            'id': session.id,
+            'habitId': session.habitId,
+            'startedAt': session.startedAt.toUtc().toIso8601String(),
+            'endedAt': session.endedAt?.toUtc().toIso8601String(),
+            'plannedMinutes': session.plannedMinutes,
+            'actualSeconds': session.actualSeconds,
+            'accumulatedSeconds': session.accumulatedSeconds,
+            'lastResumedAt': session.lastResumedAt?.toUtc().toIso8601String(),
+            'status': session.status.name,
+            'note': session.note,
+            'createdAt': session.createdAt.toUtc().toIso8601String(),
+            'updatedAt': session.updatedAt.toUtc().toIso8601String(),
+          },
+      ],
+      'todos': [
+        for (final todo in data.todos)
+          {
+            'id': todo.id,
+            'title': todo.title,
+            'note': todo.note,
+            'dueDate': todo.dueDate.toString(),
+            'dueMinutes': todo.dueMinutes,
+            'priority': todo.priority.name,
+            'completedAt': todo.completedAt?.toUtc().toIso8601String(),
+            'sortOrder': todo.sortOrder,
+            'createdAt': todo.createdAt.toUtc().toIso8601String(),
+            'updatedAt': todo.updatedAt.toUtc().toIso8601String(),
+          },
+      ],
+      'countdowns': [
+        for (final countdown in data.countdowns)
+          {
+            'id': countdown.id,
+            'title': countdown.title,
+            'targetAt': countdown.targetAt.toUtc().toIso8601String(),
+            'allDay': countdown.allDay,
+            'repeat': countdown.repeat.name,
+            'colorValue': countdown.colorValue,
+            'note': countdown.note,
+            'archivedAt': countdown.archivedAt?.toUtc().toIso8601String(),
+            'sortOrder': countdown.sortOrder,
+            'createdAt': countdown.createdAt.toUtc().toIso8601String(),
+            'updatedAt': countdown.updatedAt.toUtc().toIso8601String(),
+          },
+      ],
       'settings': data.settings,
     });
   }
@@ -114,7 +176,7 @@ abstract final class BackupCodec {
     final map = _asMap(root, 'root');
 
     final version = _asInt(map['version'], 'version');
-    if (version != currentVersion) {
+    if (version < minSupportedVersion || version > currentVersion) {
       throw BackupFormatException(
         'unsupported backup version: $version',
         error: BackupFormatError.unsupportedVersion,
@@ -149,6 +211,48 @@ abstract final class BackupCodec {
       checkIns.add(checkIn);
     }
 
+    // v1 backups predate these arrays; missing means empty.
+    final focusSessions = <FocusSession>[];
+    final focusIds = <String>{};
+    for (final entry in _asOptionalList(
+      map['focusSessions'],
+      'focusSessions',
+    )) {
+      final session = _decodeFocusSession(_asMap(entry, 'focusSessions[]'));
+      if (!focusIds.add(session.id)) {
+        throw BackupFormatException(
+          'duplicate focus session id: ${session.id}',
+        );
+      }
+      final habitId = session.habitId;
+      if (habitId != null && !habitIds.contains(habitId)) {
+        throw BackupFormatException(
+          'focus session references unknown habit: $habitId',
+        );
+      }
+      focusSessions.add(session);
+    }
+
+    final todos = <Todo>[];
+    final todoIds = <String>{};
+    for (final entry in _asOptionalList(map['todos'], 'todos')) {
+      final todo = _decodeTodo(_asMap(entry, 'todos[]'));
+      if (!todoIds.add(todo.id)) {
+        throw BackupFormatException('duplicate todo id: ${todo.id}');
+      }
+      todos.add(todo);
+    }
+
+    final countdowns = <Countdown>[];
+    final countdownIds = <String>{};
+    for (final entry in _asOptionalList(map['countdowns'], 'countdowns')) {
+      final countdown = _decodeCountdown(_asMap(entry, 'countdowns[]'));
+      if (!countdownIds.add(countdown.id)) {
+        throw BackupFormatException('duplicate countdown id: ${countdown.id}');
+      }
+      countdowns.add(countdown);
+    }
+
     final settings = <String, String>{};
     final rawSettings = _asMap(map['settings'], 'settings');
     for (final entry in rawSettings.entries) {
@@ -159,6 +263,9 @@ abstract final class BackupCodec {
       exportedAt: _asDateTime(map['exportedAt'], 'exportedAt'),
       habits: habits,
       checkIns: checkIns,
+      focusSessions: focusSessions,
+      todos: todos,
+      countdowns: countdowns,
       settings: settings,
     );
   }
@@ -235,6 +342,21 @@ abstract final class BackupCodec {
   static int? _asNullableInt(Object? value, String field) {
     if (value == null) return null;
     return _asInt(value, field);
+  }
+
+  static List<Object?> _asOptionalList(Object? value, String field) {
+    if (value == null) return const [];
+    return _asList(value, field);
+  }
+
+  static bool _asBool(Object? value, String field) {
+    if (value is bool) return value;
+    throw BackupFormatException('$field must be a boolean');
+  }
+
+  static DateTime? _asNullableDateTime(Object? value, String field) {
+    if (value == null) return null;
+    return _asDateTime(value, field);
   }
 
   static DateTime _asDateTime(Object? value, String field) {

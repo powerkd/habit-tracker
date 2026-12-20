@@ -35,9 +35,20 @@ the same codebase and feature set.
   counted against you yet), completed days, total check-ins,
   7-day and weekday trend bars, Monday-first month calendar with
   read-only day detail (no make-up check-ins, by design)
-- **Backup & restore** — versioned JSON export/import; import
-  validates first, shows what the file contains, then replaces all
-  data (no merge)
+- **Focus timer** — 25/50/90-minute presets or a custom length,
+  pause/resume, +5 minutes, quiet completion notification; link a
+  session to a habit and finishing checks it in automatically. The
+  remaining time shows in the Windows tray tooltip and menu, and a
+  running session survives minimizing to tray or restarting the app
+- **Today's to-dos** — one-off tasks kept separate from habits;
+  quick add, priority, drag to reorder, unfinished items carry over
+  to the next day marked overdue
+- **Countdown days** — one-off or yearly dates (exams, trips,
+  birthdays) with days remaining, surfaced in the Today summary;
+  archive when done
+- **Backup & restore** — versioned JSON export/import (format v2,
+  v1 backups still import); import validates first, shows what the
+  file contains, then replaces all data (no merge)
 - **Appearance** — dark mode, accent color, manual language
   switching （跟隨系統 / 繁體中文 / English), restrained iOS 26-style
   glass on chrome (tab bar, sidebar, buttons) with clean grouped
@@ -78,7 +89,8 @@ to move data between phone and desktop.
 | Shortcut | Action |
 | --- | --- |
 | `Ctrl+N` | New habit |
-| `Ctrl+1` / `Ctrl+2` | Go to Habits / Settings |
+| `Ctrl+1` / `Ctrl+2` / `Ctrl+3` | Go to Habits / Focus / Settings |
+| `Ctrl+F` | Go to Focus timer |
 | `↑` / `↓` | Move habit selection |
 | `Enter` / `Space` | Check in the selected habit |
 | `-` / `Backspace` | Undo one check-in |

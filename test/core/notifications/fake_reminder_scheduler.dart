@@ -25,6 +25,7 @@ class FakeReminderScheduler implements ReminderScheduler {
   bool permissionGranted;
   final List<ScheduledCall> scheduled = [];
   final List<int> cancelled = [];
+  final List<({int id, String title, String body})> shownInstant = [];
   int permissionRequests = 0;
   bool initialized = false;
   void Function(String habitId)? onTap;
@@ -79,6 +80,16 @@ class FakeReminderScheduler implements ReminderScheduler {
   Future<void> cancel(int id) async {
     cancelled.add(id);
     scheduled.removeWhere((call) => call.id == id);
+  }
+
+  @override
+  Future<void> showInstant({
+    required int id,
+    required String title,
+    required String body,
+    required String channelName,
+  }) async {
+    shownInstant.add((id: id, title: title, body: body));
   }
 
   @override

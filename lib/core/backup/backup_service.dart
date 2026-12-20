@@ -1,7 +1,10 @@
 import 'package:drift/drift.dart';
 import 'package:habit_tracker/core/backup/backup_codec.dart';
 import 'package:habit_tracker/core/database/app_database.dart';
+import 'package:habit_tracker/features/countdowns/data/drift_countdown_repository.dart';
+import 'package:habit_tracker/features/focus/data/drift_focus_repository.dart';
 import 'package:habit_tracker/features/habits/data/habit_mappers.dart';
+import 'package:habit_tracker/features/todos/data/drift_todo_repository.dart';
 
 /// Exports and imports the whole database as versioned JSON.
 ///
@@ -23,12 +26,24 @@ class BackupService {
     final checkInRows = await (_database.select(
       _database.checkIns,
     )..orderBy([(row) => OrderingTerm.asc(row.date)])).get();
+    final focusRows = await (_database.select(
+      _database.focusSessions,
+    )..orderBy([(row) => OrderingTerm.asc(row.startedAt)])).get();
+    final todoRows = await (_database.select(
+      _database.todos,
+    )..orderBy([(row) => OrderingTerm.asc(row.sortOrder)])).get();
+    final countdownRows = await (_database.select(
+      _database.countdowns,
+    )..orderBy([(row) => OrderingTerm.asc(row.sortOrder)])).get();
     final settingRows = await _database.select(_database.settings).get();
     return BackupCodec.encode(
       BackupData(
         exportedAt: _clock().toUtc(),
         habits: habitRows.map((row) => row.toDomain()).toList(),
         checkIns: checkInRows.map((row) => row.toDomain()).toList(),
+        focusSessions: focusRows.map((row) => row.toDomain()).toList(),
+        todos: todoRows.map((row) => row.toDomain()).toList(),
+        countdowns: countdownRows.map((row) => row.toDomain()).toList(),
         settings: {for (final row in settingRows) row.key: row.value},
       ),
     );
@@ -43,6 +58,9 @@ class BackupService {
   /// preview a backup (counts, export date) before confirming.
   Future<void> importData(BackupData data) async {
     await _database.transaction(() async {
+      await _database.delete(_database.focusSessions).go();
+      await _database.delete(_database.todos).go();
+      await _database.delete(_database.countdowns).go();
       await _database.delete(_database.checkIns).go();
       await _database.delete(_database.habits).go();
       await _database.delete(_database.settings).go();
@@ -54,6 +72,18 @@ class BackupService {
         batch.insertAll(
           _database.checkIns,
           data.checkIns.map((checkIn) => checkIn.toCompanion()).toList(),
+        );
+        batch.insertAll(
+          _database.focusSessions,
+          data.focusSessions.map((s) => s.toCompanion()).toList(),
+        );
+        batch.insertAll(
+          _database.todos,
+          data.todos.map((t) => t.toCompanion()).toList(),
+        );
+        batch.insertAll(
+          _database.countdowns,
+          data.countdowns.map((c) => c.toCompanion()).toList(),
         );
         batch.insertAll(_database.settings, [
           for (final entry in data.settings.entries)

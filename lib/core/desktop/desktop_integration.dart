@@ -16,6 +16,8 @@ import 'package:habit_tracker/core/database/app_database.dart';
 import 'package:habit_tracker/core/database/database_provider.dart';
 import 'package:habit_tracker/core/notifications/reminder_scheduler.dart'
     show isWindowsPlatform;
+import 'package:habit_tracker/features/focus/application/focus_providers.dart';
+import 'package:habit_tracker/features/focus/domain/focus_session.dart';
 import 'package:habit_tracker/features/habits/application/habit_detail_state.dart';
 import 'package:habit_tracker/features/habits/application/habit_list_state.dart';
 import 'package:habit_tracker/features/habits/application/habit_providers.dart';
@@ -53,6 +55,7 @@ class _DesktopIntegrationState extends ConsumerState<DesktopIntegration>
   int? _lastRemaining;
   String? _lastTraySignature;
   String? _lastLocale;
+  String? _lastFocusSignature;
 
   @override
   void initState() {
@@ -163,11 +166,17 @@ class _DesktopIntegrationState extends ConsumerState<DesktopIntegration>
     );
     try {
       // Hovering the tray icon shows today's status directly.
-      await trayManager.setToolTip('Daymark — $status');
+      final focusLabel = _focusLabel(l10n);
+      await trayManager.setToolTip(
+        focusLabel == null
+            ? 'Daymark — $status'
+            : 'Daymark — $status · $focusLabel',
+      );
       await trayManager.setContextMenu(
         Menu(
           items: [
             MenuItem(key: 'remaining', label: status, disabled: true),
+            ..._focusMenuItems(l10n),
             MenuItem.separator(),
             // Check in without opening the window.
             for (final progress in _incompleteToday())
@@ -185,6 +194,29 @@ class _DesktopIntegrationState extends ConsumerState<DesktopIntegration>
     } on Object catch (error) {
       debugPrint('Tray menu update failed: $error');
     }
+  }
+
+  String? _focusLabel(AppLocalizations l10n) {
+    final timer = ref.read(focusTimerProvider);
+    if (timer.session == null) return null;
+    final remaining = formatFocusRemaining(timer.remainingSeconds);
+    return timer.isPaused
+        ? l10n.trayFocusPaused(remaining)
+        : l10n.trayFocusRemaining(remaining);
+  }
+
+  List<MenuItem> _focusMenuItems(AppLocalizations l10n) {
+    final timer = ref.read(focusTimerProvider);
+    if (timer.session == null) {
+      return [MenuItem(key: 'focus-start-25', label: l10n.trayStartFocus25)];
+    }
+    return [
+      MenuItem(key: 'focus-status', label: _focusLabel(l10n), disabled: true),
+      MenuItem(
+        key: timer.isPaused ? 'focus-resume' : 'focus-pause',
+        label: timer.isPaused ? l10n.focusResume : l10n.focusPause,
+      ),
+    ];
   }
 
   List<HabitDayProgress> _incompleteToday() {
@@ -244,6 +276,14 @@ class _DesktopIntegrationState extends ConsumerState<DesktopIntegration>
       return;
     }
     switch (key) {
+      case 'focus-start-25':
+        unawaited(
+          ref.read(focusTimerProvider.notifier).start(plannedMinutes: 25),
+        );
+      case 'focus-pause':
+        unawaited(ref.read(focusTimerProvider.notifier).pause());
+      case 'focus-resume':
+        unawaited(ref.read(focusTimerProvider.notifier).resume());
       case 'new':
         unawaited(_showWindow());
         ref.read(newHabitRequestProvider.notifier).request();
@@ -394,6 +434,18 @@ class _DesktopIntegrationState extends ConsumerState<DesktopIntegration>
         if (_ready &&
             (_remainingToday() != _lastRemaining ||
                 _traySignature() != _lastTraySignature)) {
+          unawaited(_refreshTrayMenu());
+        }
+      });
+      ref.listen(focusTimerProvider, (_, timer) {
+        if (!_ready) return;
+        // Refresh the menu when the displayed minute or state
+        // changes, not every second.
+        final signature = timer.session == null
+            ? 'none'
+            : '${timer.session!.status.name}:${timer.remainingSeconds ~/ 60}';
+        if (signature != _lastFocusSignature) {
+          _lastFocusSignature = signature;
           unawaited(_refreshTrayMenu());
         }
       });

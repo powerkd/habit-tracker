@@ -241,6 +241,36 @@ class LocalNotificationsReminderScheduler implements ReminderScheduler {
   }
 
   @override
+  Future<void> showInstant({
+    required int id,
+    required String title,
+    required String body,
+    required String channelName,
+  }) async {
+    await initialize();
+    if (!_initialized) return;
+    try {
+      await _plugin.show(
+        id: id,
+        title: title,
+        body: body,
+        notificationDetails: NotificationDetails(
+          android: AndroidNotificationDetails(
+            _channelId,
+            channelName,
+            importance: Importance.high,
+            priority: Priority.high,
+          ),
+          iOS: const DarwinNotificationDetails(),
+          windows: const WindowsNotificationDetails(),
+        ),
+      );
+    } on Object catch (error) {
+      debugPrint('Instant notification failed: $error');
+    }
+  }
+
+  @override
   Future<void> cancel(int id) async {
     _windowsTimers.remove(id)?.cancel();
     await initialize();

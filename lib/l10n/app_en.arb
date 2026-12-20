@@ -108,7 +108,7 @@
   "importBackup": "Import backup",
   "backupFooter": "Export saves all habits, check-ins, and settings as a JSON file. Importing replaces all current data with the backup.",
   "importConfirmTitle": "Replace all data?",
-  "importConfirmMessage": "This backup was exported on {date} and contains {habitCount, plural, =1{1 habit} other{{habitCount} habits}} and {checkInCount, plural, =1{1 check-in record} other{{checkInCount} check-in records}}.\n\nImporting will permanently replace all current habits, check-ins, and settings. This cannot be undone.",
+  "importConfirmMessage": "This backup was exported on {date} and contains {habitCount} habits, {checkInCount} check-in records, {todoCount} to-dos, and {countdownCount} countdowns.\n\nImporting will permanently replace all current data. This cannot be undone.",
   "@importConfirmMessage": {
     "placeholders": {
       "date": {
@@ -118,6 +118,12 @@
         "type": "int"
       },
       "checkInCount": {
+        "type": "int"
+      },
+      "todoCount": {
+        "type": "int"
+      },
+      "countdownCount": {
         "type": "int"
       }
     }
@@ -214,5 +220,123 @@
         "type": "String"
       }
     }
-  }
+  },
+  "focusTab": "Focus",
+  "focusSection": "Focus",
+  "focusPresetsLabel": "Duration",
+  "focusMinutesUnit": "{minutes} min",
+  "@focusMinutesUnit": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "focusCustom": "Custom",
+  "focusCustomTitle": "Custom duration",
+  "focusCustomHint": "Minutes (1–480)",
+  "focusStart": "Start focus",
+  "focusPause": "Pause",
+  "focusResume": "Resume",
+  "focusCancel": "End",
+  "focusExtend": "+5 min",
+  "focusLinkedHabit": "Linked habit",
+  "focusNoHabit": "No habit (break / free)",
+  "focusRunning": "Focusing",
+  "focusPaused": "Paused",
+  "focusRemaining": "{time} left",
+  "@focusRemaining": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "focusCompleteTitle": "Focus complete",
+  "focusCompleteBody": "{minutes} minutes done. Nice and steady.",
+  "@focusCompleteBody": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "focusTodayTotal": "Focused today: {minutes} min",
+  "@focusTodayTotal": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "focusRecent": "Recent sessions",
+  "focusEmptyHint": "Pick a duration and start. Link a habit and finishing checks it in.",
+  "startFocusForHabit": "Start focus",
+  "todosSection": "Today's tasks",
+  "todoAddPlaceholder": "Add a task for today…",
+  "todoAdd": "Add task",
+  "todoEditTitle": "Edit task",
+  "todoTitleLabel": "Task",
+  "todoPriorityLabel": "Priority",
+  "todoPriorityLow": "Low",
+  "todoPriorityNormal": "Normal",
+  "todoPriorityHigh": "High",
+  "todoDueLabel": "Due",
+  "todoDueToday": "Today",
+  "todoDueTomorrow": "Tomorrow",
+  "todoOverdue": "Overdue",
+  "todoEmptyHint": "No tasks today. Add one above.",
+  "todoDeleteConfirmTitle": "Delete this task?",
+  "countdownsSection": "Countdowns",
+  "countdownAdd": "Add countdown",
+  "countdownEditTitle": "Edit countdown",
+  "countdownNewTitle": "New countdown",
+  "countdownTitleLabel": "Title",
+  "countdownTitlePlaceholder": "e.g. Exam day",
+  "countdownDateLabel": "Date",
+  "countdownAllDay": "All day",
+  "countdownTimeLabel": "Time",
+  "countdownRepeatYearly": "Repeat yearly",
+  "countdownDaysLeft": "{days} days left",
+  "@countdownDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "countdownToday": "Today",
+  "countdownTomorrow": "Tomorrow",
+  "countdownDaysAgo": "{days} days ago",
+  "@countdownDaysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "countdownEmptyHint": "No countdowns yet. Add an important date.",
+  "countdownArchive": "Archive",
+  "countdownUnarchive": "Unarchive",
+  "countdownDeleteConfirmTitle": "Delete this countdown?",
+  "shortcutNewTodo": "New task (Focus tab)",
+  "shortcutStartFocus": "Go to Focus / start timer",
+  "trayFocusRemaining": "Focus: {time} left",
+  "@trayFocusRemaining": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "trayFocusPaused": "Focus paused: {time} left",
+  "@trayFocusPaused": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "trayStartFocus25": "Start 25 min focus",
+  "backupFooterV2": "Export saves habits, check-ins, focus sessions, tasks, countdowns, and settings as a JSON file (format v2). Importing replaces all current data; v1 backups still import."
 }

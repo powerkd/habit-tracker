@@ -57,6 +57,11 @@ class AppSettings {
       other.launchAtStartup == launchAtStartup;
 
   @override
-  int get hashCode =>
-      Object.hash(themeMode, accentColor, language, closeToTray, launchAtStartup);
+  int get hashCode => Object.hash(
+    themeMode,
+    accentColor,
+    language,
+    closeToTray,
+    launchAtStartup,
+  );
 }

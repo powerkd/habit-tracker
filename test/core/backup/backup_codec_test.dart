@@ -2,10 +2,13 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/core/backup/backup_codec.dart';
+import 'package:habit_tracker/features/countdowns/domain/countdown.dart';
+import 'package:habit_tracker/features/focus/domain/focus_session.dart';
 import 'package:habit_tracker/features/habits/domain/check_in.dart';
 import 'package:habit_tracker/features/habits/domain/habit.dart';
 import 'package:habit_tracker/features/habits/domain/local_date.dart';
 import 'package:habit_tracker/features/habits/domain/weekday_schedule.dart';
+import 'package:habit_tracker/features/todos/domain/todo.dart';
 
 void main() {
   final habit = Habit(
@@ -26,10 +29,44 @@ void main() {
     count: 2,
     targetSnapshot: 2,
   );
+  final focusSession = FocusSession(
+    id: 'focus-1',
+    habitId: 'habit-1',
+    startedAt: DateTime.utc(2026, 12, 14, 9),
+    endedAt: DateTime.utc(2026, 12, 14, 9, 25),
+    plannedMinutes: 25,
+    actualSeconds: 1500,
+    accumulatedSeconds: 1500,
+    status: FocusStatus.completed,
+    createdAt: DateTime.utc(2026, 12, 14, 9),
+    updatedAt: DateTime.utc(2026, 12, 14, 9, 25),
+  );
+  final todo = Todo(
+    id: 'todo-1',
+    title: 'Buy milk',
+    dueDate: LocalDate(2026, 12, 15),
+    priority: TodoPriority.high,
+    sortOrder: 0,
+    createdAt: DateTime.utc(2026, 12, 14, 8),
+    updatedAt: DateTime.utc(2026, 12, 14, 8),
+  );
+  final countdown = Countdown(
+    id: 'countdown-1',
+    title: 'Exam',
+    targetAt: DateTime.utc(2027, 3, 6),
+    repeat: CountdownRepeat.yearly,
+    colorValue: 0xFF007AFF,
+    sortOrder: 0,
+    createdAt: DateTime.utc(2026, 12, 14, 8),
+    updatedAt: DateTime.utc(2026, 12, 14, 8),
+  );
   final data = BackupData(
     exportedAt: DateTime.utc(2026, 12, 14, 10),
     habits: [habit],
     checkIns: [checkIn],
+    focusSessions: [focusSession],
+    todos: [todo],
+    countdowns: [countdown],
     settings: const {'themeMode': 'dark', 'accentColor': 'purple'},
   );
 
@@ -37,18 +74,59 @@ void main() {
     final encoded = BackupCodec.encode(data);
     final decoded = BackupCodec.decode(encoded);
 
-    expect(jsonDecode(encoded)['version'], 1);
+    expect(jsonDecode(encoded)['version'], 2);
     expect(decoded.exportedAt, data.exportedAt);
     expect(decoded.habits, [habit]);
     expect(decoded.checkIns, [checkIn]);
+    expect(decoded.focusSessions, [focusSession]);
+    expect(decoded.todos, [todo]);
+    expect(decoded.countdowns, [countdown]);
     expect(decoded.settings, data.settings);
   });
 
   test('rejects unsupported version', () {
     final map = jsonDecode(BackupCodec.encode(data)) as Map<String, Object?>;
-    map['version'] = 2;
+    map['version'] = 3;
     expect(
       () => BackupCodec.decode(jsonEncode(map)),
+      throwsA(isA<BackupFormatException>()),
+    );
+  });
+
+  test('imports a v1 backup with empty new arrays', () {
+    final map = jsonDecode(BackupCodec.encode(data)) as Map<String, Object?>;
+    map['version'] = 1;
+    map.remove('focusSessions');
+    map.remove('todos');
+    map.remove('countdowns');
+    final decoded = BackupCodec.decode(jsonEncode(map));
+    expect(decoded.habits, [habit]);
+    expect(decoded.focusSessions, isEmpty);
+    expect(decoded.todos, isEmpty);
+    expect(decoded.countdowns, isEmpty);
+  });
+
+  test('rejects focus session for unknown habit and duplicates', () {
+    final orphan = BackupData(
+      exportedAt: data.exportedAt,
+      habits: const [],
+      checkIns: const [],
+      focusSessions: [focusSession],
+      settings: const {},
+    );
+    expect(
+      () => BackupCodec.decode(BackupCodec.encode(orphan)),
+      throwsA(isA<BackupFormatException>()),
+    );
+    final duplicate = BackupData(
+      exportedAt: data.exportedAt,
+      habits: [habit],
+      checkIns: const [],
+      todos: [todo, todo],
+      settings: const {},
+    );
+    expect(
+      () => BackupCodec.decode(BackupCodec.encode(duplicate)),
       throwsA(isA<BackupFormatException>()),
     );
   });

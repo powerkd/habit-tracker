@@ -63,6 +63,15 @@ abstract interface class ReminderScheduler {
   /// Cancels the pending notification with [id], if any.
   Future<void> cancel(int id);
 
+  /// Shows a notification immediately (focus-timer completion).
+  /// No payload routing: tapping just opens the app.
+  Future<void> showInstant({
+    required int id,
+    required String title,
+    required String body,
+    required String channelName,
+  });
+
   /// Opens the OS notification settings for this app, if supported.
   Future<void> openNotificationSettings();
 }

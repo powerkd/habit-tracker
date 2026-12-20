@@ -7,7 +7,8 @@ Future<void> showKeyboardShortcutsDialog(BuildContext context) {
   final l10n = AppLocalizations.of(context);
   final rows = <(String, String)>[
     ('Ctrl+N', l10n.shortcutNewHabit),
-    ('Ctrl+1 / Ctrl+2', l10n.shortcutSwitchTab),
+    ('Ctrl+1 / Ctrl+2 / Ctrl+3', l10n.shortcutSwitchTab),
+    ('Ctrl+F', l10n.shortcutStartFocus),
     ('↑ / ↓', l10n.shortcutMoveSelection),
     ('Enter / Space', l10n.shortcutCheckIn),
     ('- / Backspace', l10n.shortcutDecrement),

@@ -3,7 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/core/backup/backup_codec.dart';
 import 'package:habit_tracker/core/backup/backup_service.dart';
 import 'package:habit_tracker/core/database/app_database.dart';
+import 'package:habit_tracker/features/countdowns/data/drift_countdown_repository.dart';
+import 'package:habit_tracker/features/focus/data/drift_focus_repository.dart';
 import 'package:habit_tracker/features/habits/data/drift_habit_repository.dart';
+import 'package:habit_tracker/features/todos/data/drift_todo_repository.dart';
 import 'package:habit_tracker/features/habits/domain/local_date.dart';
 import 'package:habit_tracker/features/habits/domain/weekday_schedule.dart';
 import 'package:habit_tracker/features/settings/data/drift_settings_repository.dart';
@@ -59,6 +62,41 @@ void main() {
       );
     },
   );
+
+  test('v2 export/import carries focus, todos, countdowns', () async {
+    final habit = await habits.createHabit(
+      name: 'Calculus',
+      colorValue: 0xFF007AFF,
+      schedule: WeekdaySchedule.everyDay,
+    );
+    await DriftFocusRepository(database)
+        .startSession(plannedMinutes: 50, habitId: habit.id);
+    await DriftTodoRepository(database)
+        .createTodo(title: 'Homework', dueDate: LocalDate(2026, 12, 14));
+    await DriftCountdownRepository(database).createCountdown(
+      title: 'Exam',
+      targetAt: DateTime.utc(2027, 3, 6),
+      colorValue: 0xFF007AFF,
+    );
+
+    final exported = await backup.exportBackup();
+    final otherDatabase = AppDatabase(NativeDatabase.memory());
+    addTearDown(otherDatabase.close);
+    await BackupService(otherDatabase).importBackup(exported);
+
+    expect(
+      await otherDatabase.select(otherDatabase.focusSessions).get(),
+      hasLength(1),
+    );
+    expect(
+      (await otherDatabase.select(otherDatabase.todos).get()).single.title,
+      'Homework',
+    );
+    expect(
+      (await otherDatabase.select(otherDatabase.countdowns).get()).single.title,
+      'Exam',
+    );
+  });
 
   test('import replaces existing data wholesale', () async {
     await habits.createHabit(

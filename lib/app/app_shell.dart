@@ -13,6 +13,8 @@ import 'package:habit_tracker/design_system/glass.dart';
 import 'package:habit_tracker/design_system/motion.dart';
 import 'package:habit_tracker/features/habits/application/habit_detail_state.dart';
 import 'package:habit_tracker/features/habits/application/habit_providers.dart';
+import 'package:habit_tracker/features/focus/application/focus_providers.dart';
+import 'package:habit_tracker/features/focus/presentation/focus_page.dart';
 import 'package:habit_tracker/features/habits/presentation/habits_page.dart';
 import 'package:habit_tracker/features/settings/presentation/settings_page.dart';
 import 'package:habit_tracker/l10n/app_localizations.dart';
@@ -22,7 +24,8 @@ import 'package:habit_tracker/l10n/app_localizations.dart';
 /// windows. Content scrolls under the chrome. Each destination
 /// keeps its own navigator so pushed pages stay inside it, as
 /// with CupertinoTabScaffold. Desktop shortcuts: Ctrl+1/Ctrl+2
-/// switch destinations, Ctrl+N starts a new habit, Esc goes back.
+/// switch destinations, Ctrl+N starts a new habit, Ctrl+F jumps
+/// to focus, Esc goes back.
 ///
 /// Also owns reminder refresh on start/resume so pending
 /// notifications track date, timezone, and completion changes, and
@@ -39,6 +42,7 @@ class _AppShellState extends ConsumerState<AppShell>
   int _index = 0;
   bool _tabBarMinimized = false;
   final _navigatorKeys = [
+    GlobalKey<NavigatorState>(),
     GlobalKey<NavigatorState>(),
     GlobalKey<NavigatorState>(),
   ];
@@ -123,6 +127,10 @@ class _AppShellState extends ConsumerState<AppShell>
         _onTabTap(0);
       case LogicalKeyboardKey.digit2:
         _onTabTap(1);
+      case LogicalKeyboardKey.digit3:
+        _onTabTap(2);
+      case LogicalKeyboardKey.keyF:
+        _onTabTap(1);
       case LogicalKeyboardKey.keyN:
         if (_index != 0) _selectTab(0);
         ref.read(newHabitRequestProvider.notifier).request();
@@ -164,11 +172,22 @@ class _AppShellState extends ConsumerState<AppShell>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final wide = isWideLayout(context);
+    // Keep the focus timer ticking (and completing) even when
+    // another destination is visible or the window is in the tray.
+    ref.watch(focusTimerProvider);
+    ref.listen(shellTabRequestProvider, (_, index) {
+      if (index == null) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        ref.read(shellTabRequestProvider.notifier).clear();
+        if (mounted) _selectTab(index);
+      });
+    });
     final items = [
       GlassTabItem(
         icon: CupertinoIcons.check_mark_circled,
         label: l10n.habitsTab,
       ),
+      GlassTabItem(icon: CupertinoIcons.timer, label: l10n.focusTab),
       GlassTabItem(icon: CupertinoIcons.settings, label: l10n.settingsTab),
     ];
     final content = NotificationListener<UserScrollNotification>(
@@ -177,7 +196,8 @@ class _AppShellState extends ConsumerState<AppShell>
         index: _index,
         children: [
           _tabNavigator(0, const HabitsPage()),
-          _tabNavigator(1, const SettingsPage()),
+          _tabNavigator(1, const FocusPage()),
+          _tabNavigator(2, const SettingsPage()),
         ],
       ),
     );
