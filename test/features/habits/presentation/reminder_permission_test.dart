@@ -7,6 +7,7 @@ import 'package:habit_tracker/features/habits/domain/local_date.dart';
 import 'package:habit_tracker/features/habits/presentation/habit_form_page.dart';
 
 import '../../../core/notifications/fake_reminder_scheduler.dart';
+import '../../../helpers/planning_overrides.dart';
 import 'fake_habit_repository.dart';
 
 class _FixedToday extends TodayController {
@@ -23,6 +24,7 @@ void main() {
       ProviderScope(
         overrides: [
           habitRepositoryProvider.overrideWithValue(repository),
+        ...planningOverrides,
           reminderSchedulerProvider.overrideWithValue(scheduler),
           todayProvider.overrideWith(_FixedToday.new),
         ],
