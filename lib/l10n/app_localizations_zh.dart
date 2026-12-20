@@ -10,7 +10,7 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
-  String get appTitle => '習慣追蹤';
+  String get appTitle => '日痕 Daymark';
 
   @override
   String get habitsTab => '習慣';
@@ -204,7 +204,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get notificationPermissionDeniedMessage =>
-      '習慣已儲存，但要到系統設定允許 Habit Tracker 的通知，提醒才會出現。';
+      '習慣已儲存，但要到系統設定允許日痕的通知，提醒才會出現。';
 
   @override
   String get ok => '好';
@@ -305,7 +305,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get exportFailedMessage => '無法建立或分享備份檔案。';
 
   @override
-  String get importInvalidMessage => '這個檔案不是有效的 Habit Tracker 備份，目前的資料未被更動。';
+  String get importInvalidMessage => '這個檔案不是有效的日痕備份，目前的資料未被更動。';
 
   @override
   String importUnsupportedVersionMessage(int version) {
@@ -332,7 +332,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get closeToTrayFooter =>
-      '開啟時，關閉視窗會讓 Habit Tracker 繼續在系統匣執行，提醒才能跳出。要完全結束請從系統匣圖示選「結束」。';
+      '開啟時，關閉視窗會讓日痕繼續在系統匣執行，提醒才能跳出。要完全結束請從系統匣圖示選「結束」。';
 
   @override
   String get launchAtStartupLabel => '登入時自動啟動';
@@ -342,7 +342,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'Windows 版提醒在 App 執行中（包含縮在系統匣）才會跳出，完全結束 App 後不會提醒，建議保持「關閉時縮到系統匣」或「登入時自動啟動」開啟。若通知一直沒出現，請檢查 Windows 設定 → 系統 → 通知。';
 
   @override
-  String get trayOpen => '開啟 Habit Tracker';
+  String get trayOpen => '開啟日痕';
 
   @override
   String get trayQuit => '結束';
@@ -361,7 +361,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   AppLocalizationsZhTw() : super('zh_TW');
 
   @override
-  String get appTitle => '習慣追蹤';
+  String get appTitle => '日痕 Daymark';
 
   @override
   String get habitsTab => '習慣';
@@ -555,7 +555,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get notificationPermissionDeniedMessage =>
-      '習慣已儲存，但要到系統設定允許 Habit Tracker 的通知，提醒才會出現。';
+      '習慣已儲存，但要到系統設定允許日痕的通知，提醒才會出現。';
 
   @override
   String get ok => '好';
@@ -656,7 +656,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get exportFailedMessage => '無法建立或分享備份檔案。';
 
   @override
-  String get importInvalidMessage => '這個檔案不是有效的 Habit Tracker 備份，目前的資料未被更動。';
+  String get importInvalidMessage => '這個檔案不是有效的日痕備份，目前的資料未被更動。';
 
   @override
   String importUnsupportedVersionMessage(int version) {
@@ -683,7 +683,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get closeToTrayFooter =>
-      '開啟時，關閉視窗會讓 Habit Tracker 繼續在系統匣執行，提醒才能跳出。要完全結束請從系統匣圖示選「結束」。';
+      '開啟時，關閉視窗會讓日痕繼續在系統匣執行，提醒才能跳出。要完全結束請從系統匣圖示選「結束」。';
 
   @override
   String get launchAtStartupLabel => '登入時自動啟動';
@@ -693,7 +693,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
       'Windows 版提醒在 App 執行中（包含縮在系統匣）才會跳出，完全結束 App 後不會提醒，建議保持「關閉時縮到系統匣」或「登入時自動啟動」開啟。若通知一直沒出現，請檢查 Windows 設定 → 系統 → 通知。';
 
   @override
-  String get trayOpen => '開啟 Habit Tracker';
+  String get trayOpen => '開啟日痕';
 
   @override
   String get trayQuit => '結束';

@@ -1,6 +1,6 @@
-# Habit Tracker
+# Daymark 日痕
 
-A calm, reliable habit tracker for Android, iOS, and Windows, built
+Daymark (日痕) is a calm, reliable habit tracker for Android, iOS, and Windows, built
 with Flutter. One codebase, an iOS-native look on every platform, system fonts, and
 Traditional Chinese / English localization.
 
@@ -120,7 +120,8 @@ Windows Settings → System → Notifications.
 
 Distribution: CI produces both a portable zip
 (`habit-tracker-windows`) and an Inno Setup installer
-(`habit-tracker-windows-installer`, per-user install, Start
+(`Daymark-Setup.exe` in the `habit-tracker-windows-installer`
+artifact, per-user install, Start
 menu shortcut, optional desktop shortcut / launch-at-sign-in).
 The installer is unsigned, so SmartScreen may warn on first run
 ("More info" → "Run anyway").
@@ -140,7 +141,11 @@ through a text-only channel that cannot carry binary files.
 `tool/bootstrap_platform_assets.sh` regenerates exactly those files
 from a throwaway `flutter create` project and copies only the
 binaries in — it never touches `lib/` or any committed text file.
-CI runs the same script before building. Once the project is cloned
+CI runs the same script before building. The script also runs
+`tool/generate_icons.py`, which draws the Daymark icon
+(source: `assets/icon.svg`) into the Windows `.ico`, Android
+mipmaps/adaptive foreground, and the iOS AppIcon set, replacing
+the default Flutter icons. Once the project is cloned
 and developed normally, the regenerated icons can simply be committed
 like any other file and this step becomes unnecessary.
 

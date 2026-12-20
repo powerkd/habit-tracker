@@ -180,7 +180,7 @@ void main() {
 
     expect(find.text('Something went wrong'), findsOneWidget);
     expect(
-      find.textContaining('not a valid Habit Tracker backup'),
+      find.textContaining('not a valid Daymark backup'),
       findsOneWidget,
     );
     expect(await habitNames(tester), ['Old habit']);

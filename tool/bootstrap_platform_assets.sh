@@ -33,4 +33,15 @@ while IFS= read -r -d '' file; do
 done
 
 chmod +x "$repo_root/android/gradlew" 2>/dev/null || true
+
+# Replace the default Flutter icons copied above with the Daymark
+# icon (generated, since binaries are not committed). Pure-stdlib
+# Python; every CI runner image ships python3 or python.
+if command -v python3 >/dev/null 2>&1; then
+  python3 "$repo_root/tool/generate_icons.py"
+elif command -v python >/dev/null 2>&1; then
+  python "$repo_root/tool/generate_icons.py"
+else
+  echo "WARNING: python not found; keeping default Flutter icons" >&2
+fi
 echo "Done. Binary platform assets restored."

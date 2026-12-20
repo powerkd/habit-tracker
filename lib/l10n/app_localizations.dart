@@ -99,7 +99,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Habit Tracker'**
+  /// **'Daymark'**
   String get appTitle;
 
   /// No description provided for @habitsTab.
@@ -477,7 +477,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationPermissionDeniedMessage.
   ///
   /// In en, this message translates to:
-  /// **'Your habit was saved, but reminders will not appear until notifications are allowed for Habit Tracker in system Settings.'**
+  /// **'Your habit was saved, but reminders will not appear until notifications are allowed for Daymark in system Settings.'**
   String get notificationPermissionDeniedMessage;
 
   /// No description provided for @ok.
@@ -675,7 +675,7 @@ abstract class AppLocalizations {
   /// No description provided for @importInvalidMessage.
   ///
   /// In en, this message translates to:
-  /// **'This file is not a valid Habit Tracker backup. Your current data was not changed.'**
+  /// **'This file is not a valid Daymark backup. Your current data was not changed.'**
   String get importInvalidMessage;
 
   /// No description provided for @importUnsupportedVersionMessage.
@@ -723,7 +723,7 @@ abstract class AppLocalizations {
   /// No description provided for @closeToTrayFooter.
   ///
   /// In en, this message translates to:
-  /// **'When on, closing the window keeps Habit Tracker running in the system tray so reminders can fire. Quit from the tray icon to exit.'**
+  /// **'When on, closing the window keeps Daymark running in the system tray so reminders can fire. Quit from the tray icon to exit.'**
   String get closeToTrayFooter;
 
   /// No description provided for @launchAtStartupLabel.
@@ -735,13 +735,13 @@ abstract class AppLocalizations {
   /// No description provided for @notificationsDesktopFooter.
   ///
   /// In en, this message translates to:
-  /// **'On Windows, reminders fire while Habit Tracker is running, including in the system tray. They do not fire after quitting the app, so keep close-to-tray or launch-at-sign-in on. If toasts never appear, check Windows Settings → System → Notifications.'**
+  /// **'On Windows, reminders fire while Daymark is running, including in the system tray. They do not fire after quitting the app, so keep close-to-tray or launch-at-sign-in on. If toasts never appear, check Windows Settings → System → Notifications.'**
   String get notificationsDesktopFooter;
 
   /// No description provided for @trayOpen.
   ///
   /// In en, this message translates to:
-  /// **'Open Habit Tracker'**
+  /// **'Open Daymark'**
   String get trayOpen;
 
   /// No description provided for @trayQuit.

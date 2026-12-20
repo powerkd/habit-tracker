@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Habit Tracker';
+  String get appTitle => 'Daymark';
 
   @override
   String get habitsTab => 'Habits';
@@ -206,7 +206,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationPermissionDeniedMessage =>
-      'Your habit was saved, but reminders will not appear until notifications are allowed for Habit Tracker in system Settings.';
+      'Your habit was saved, but reminders will not appear until notifications are allowed for Daymark in system Settings.';
 
   @override
   String get ok => 'OK';
@@ -324,7 +324,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importInvalidMessage =>
-      'This file is not a valid Habit Tracker backup. Your current data was not changed.';
+      'This file is not a valid Daymark backup. Your current data was not changed.';
 
   @override
   String importUnsupportedVersionMessage(int version) {
@@ -354,17 +354,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get closeToTrayFooter =>
-      'When on, closing the window keeps Habit Tracker running in the system tray so reminders can fire. Quit from the tray icon to exit.';
+      'When on, closing the window keeps Daymark running in the system tray so reminders can fire. Quit from the tray icon to exit.';
 
   @override
   String get launchAtStartupLabel => 'Launch at sign-in';
 
   @override
   String get notificationsDesktopFooter =>
-      'On Windows, reminders fire while Habit Tracker is running, including in the system tray. They do not fire after quitting the app, so keep close-to-tray or launch-at-sign-in on. If toasts never appear, check Windows Settings → System → Notifications.';
+      'On Windows, reminders fire while Daymark is running, including in the system tray. They do not fire after quitting the app, so keep close-to-tray or launch-at-sign-in on. If toasts never appear, check Windows Settings → System → Notifications.';
 
   @override
-  String get trayOpen => 'Open Habit Tracker';
+  String get trayOpen => 'Open Daymark';
 
   @override
   String get trayQuit => 'Quit';

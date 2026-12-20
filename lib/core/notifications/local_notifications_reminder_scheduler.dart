@@ -49,7 +49,7 @@ class LocalNotificationsReminderScheduler implements ReminderScheduler {
         settings: const InitializationSettings(
           android: AndroidInitializationSettings('@mipmap/ic_launcher'),
           windows: WindowsInitializationSettings(
-            appName: 'Habit Tracker',
+            appName: 'Daymark',
             appUserModelId: 'com.powerkd.HabitTracker',
             guid: '8F3A2C41-6B7D-4E9A-A1C2-5D4E6F7A8B90',
           ),

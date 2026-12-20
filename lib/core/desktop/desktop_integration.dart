@@ -75,7 +75,7 @@ class _DesktopIntegrationState extends ConsumerState<DesktopIntegration>
       await _restoreWindowBounds();
       trayManager.addListener(this);
       await trayManager.setIcon(await _trayIconPath());
-      await trayManager.setToolTip('Habit Tracker');
+      await trayManager.setToolTip('Daymark');
       _ready = true;
       await _refreshTrayMenu();
       await _syncAutostartFromOs();
@@ -88,28 +88,39 @@ class _DesktopIntegrationState extends ConsumerState<DesktopIntegration>
 
   Future<String> _trayIconPath() async {
     // No binary icon asset is committed to the repo, so draw the
-    // tray icon (accent rounded square + check) at runtime.
+    // Daymark tray icon at runtime, matching assets/icon.svg:
+    // blue-to-teal gradient rounded square, white check, amber dot.
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
     const size = 64.0;
-    final paint = Paint()..color = const Color(0xFF0A84FF);
+    final paint = Paint()
+      ..shader = ui.Gradient.linear(
+        Offset.zero,
+        const Offset(size, size),
+        const [Color(0xFF0A84FF), Color(0xFF12B5A5)],
+      );
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-        const Rect.fromLTWH(4, 4, size - 8, size - 8),
+        const Rect.fromLTWH(2, 2, size - 4, size - 4),
         const Radius.circular(14),
       ),
       paint,
     );
+    canvas.drawCircle(
+      const Offset(size * 0.735, size * 0.255),
+      size * 0.052,
+      Paint()..color = const Color(0xFFFFC24B),
+    );
     final check = Paint()
       ..color = const Color(0xFFFFFFFF)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 8
+      ..strokeWidth = size * 0.105
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     final path = Path()
-      ..moveTo(18, 34)
-      ..lineTo(28, 44)
-      ..lineTo(47, 21);
+      ..moveTo(size * 0.285, size * 0.545)
+      ..lineTo(size * 0.44, size * 0.695)
+      ..lineTo(size * 0.685, size * 0.415);
     canvas.drawPath(path, check);
     final image = await recorder.endRecording().toImage(64, 64);
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
@@ -284,6 +295,9 @@ class _DesktopIntegrationState extends ConsumerState<DesktopIntegration>
   // --- Autostart ---
 
   void _setupAutostart() {
+    // Registry Run value name stays the pre-rename "Habit Tracker"
+    // so existing autostart entries keep syncing after the Daymark
+    // rename; it is not user-visible. The installer matches this.
     launchAtStartup.setup(
       appName: 'Habit Tracker',
       appPath: Platform.resolvedExecutable,
