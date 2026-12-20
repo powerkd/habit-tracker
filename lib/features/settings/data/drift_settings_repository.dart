@@ -4,7 +4,8 @@ import 'package:habit_tracker/features/settings/domain/settings_repository.dart'
 
 /// Drift key-value implementation of [SettingsRepository].
 ///
-/// Keys: `themeMode`, `accentColor`; values are enum names. Unknown or
+/// Keys: `themeMode`, `accentColor`, `language`, `closeToTray`,
+/// `launchAtStartup`; enum values are stored by name. Unknown or
 /// missing values fall back to defaults so old backups stay readable.
 class DriftSettingsRepository implements SettingsRepository {
   DriftSettingsRepository(this._database);
@@ -13,6 +14,7 @@ class DriftSettingsRepository implements SettingsRepository {
 
   static const String themeModeKey = 'themeMode';
   static const String accentColorKey = 'accentColor';
+  static const String languageKey = 'language';
   static const String closeToTrayKey = 'closeToTray';
   static const String launchAtStartupKey = 'launchAtStartup';
 
@@ -31,6 +33,11 @@ class DriftSettingsRepository implements SettingsRepository {
         values[accentColorKey],
         AccentColor.blue,
       ),
+      language: _enumByName(
+        AppLanguage.values,
+        values[languageKey],
+        AppLanguage.system,
+      ),
       closeToTray: values[closeToTrayKey] != 'false',
       launchAtStartup: values[launchAtStartupKey] == 'true',
     );
@@ -41,6 +48,7 @@ class DriftSettingsRepository implements SettingsRepository {
     await _database.transaction(() async {
       await _put(themeModeKey, settings.themeMode.name);
       await _put(accentColorKey, settings.accentColor.name);
+      await _put(languageKey, settings.language.name);
       await _put(closeToTrayKey, settings.closeToTray.toString());
       await _put(launchAtStartupKey, settings.launchAtStartup.toString());
     });

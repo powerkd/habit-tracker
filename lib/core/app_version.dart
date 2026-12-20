@@ -1,4 +1,4 @@
 /// User-visible app version, shown in Settings → About.
 /// Keep in sync with `version:` in pubspec.yaml (build number
-/// after `+` is not shown).
-const String appVersion = '0.1.0';
+/// after `+` is not shown). A unit test guards the sync.
+const String appVersion = '1.0.0';

@@ -176,6 +176,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get accentPink => '粉紅色';
 
   @override
+  String get languageLabel => '語言';
+
+  @override
+  String get languageSystem => '跟隨系統';
+
+  @override
+  String get languageTraditionalChinese => '繁體中文';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
   String get reminderNotificationBody => '該打卡了。';
 
   @override
@@ -599,6 +611,18 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get accentPink => '粉紅色';
+
+  @override
+  String get languageLabel => '語言';
+
+  @override
+  String get languageSystem => '跟隨系統';
+
+  @override
+  String get languageTraditionalChinese => '繁體中文';
+
+  @override
+  String get languageEnglish => 'English';
 
   @override
   String get reminderNotificationBody => '該打卡了。';

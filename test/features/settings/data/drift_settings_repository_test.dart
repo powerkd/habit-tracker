@@ -23,6 +23,7 @@ void main() {
     const settings = AppSettings(
       themeMode: AppThemeMode.dark,
       accentColor: AccentColor.purple,
+      language: AppLanguage.english,
     );
     await repository.save(settings);
     expect(await repository.load(), settings);
@@ -41,5 +42,6 @@ void main() {
         .into(database.settings)
         .insert(SettingsCompanion.insert(key: 'themeMode', value: 'sepia'));
     expect((await repository.load()).themeMode, AppThemeMode.system);
+    expect((await repository.load()).language, AppLanguage.system);
   });
 }

@@ -110,6 +110,54 @@ class SettingsPage extends ConsumerWidget {
                       ),
                     ),
                   ),
+                CupertinoListTile(
+                  title: Text(
+                    l10n.languageLabel,
+                    style: TextStyle(
+                      color: CupertinoColors.secondaryLabel.resolveFrom(
+                        context,
+                      ),
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+                for (final language in AppLanguage.values)
+                  HoverRegion(
+                    builder: (context, hovered) => AnimatedRowBackground(
+                      color: rowBackgroundColor(
+                        context,
+                        hovered: hovered,
+                        selected: settings.language == language,
+                      ),
+                      child: CupertinoListTile(
+                        backgroundColor: CupertinoColors.transparent,
+                        title: Text(_languageName(l10n, language)),
+                        trailing: SizedBox(
+                          width: 24,
+                          child: AnimatedScale(
+                            scale: settings.language == language ? 1 : 0.5,
+                            duration: AppMotion.duration(
+                              context,
+                              AppMotion.standard,
+                            ),
+                            curve: AppMotion.spring,
+                            child: AnimatedOpacity(
+                              opacity: settings.language == language ? 1 : 0,
+                              duration: AppMotion.duration(
+                                context,
+                                AppMotion.fast,
+                              ),
+                              child: Icon(
+                                CupertinoIcons.check_mark,
+                                color: CupertinoTheme.of(context).primaryColor,
+                              ),
+                            ),
+                          ),
+                        ),
+                        onTap: () => controller.setLanguage(language),
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),
@@ -211,6 +259,14 @@ class SettingsPage extends ConsumerWidget {
       await coordinator.openNotificationSettings();
     }
     ref.invalidate(notificationPermissionProvider);
+  }
+
+  String _languageName(AppLocalizations l10n, AppLanguage language) {
+    return switch (language) {
+      AppLanguage.system => l10n.languageSystem,
+      AppLanguage.traditionalChinese => l10n.languageTraditionalChinese,
+      AppLanguage.english => l10n.languageEnglish,
+    };
   }
 
   String _accentName(AppLocalizations l10n, AccentColor color) {

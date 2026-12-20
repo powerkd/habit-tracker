@@ -58,6 +58,18 @@ void main() {
     expect(settings.accentColor, AccentColor.green);
   });
 
+  test('setLanguage updates state and persists', () async {
+    container
+        .read(settingsControllerProvider.notifier)
+        .setLanguage(AppLanguage.traditionalChinese);
+    expect(
+      container.read(settingsControllerProvider).language,
+      AppLanguage.traditionalChinese,
+    );
+    await Future<void>.delayed(Duration.zero);
+    expect(repository.stored.language, AppLanguage.traditionalChinese);
+  });
+
   test('changes persist through the repository', () async {
     final database = AppDatabase(NativeDatabase.memory());
     addTearDown(database.close);

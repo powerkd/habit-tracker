@@ -7,6 +7,7 @@ import 'package:habit_tracker/app/desktop_layout.dart';
 import 'package:habit_tracker/core/desktop/desktop_integration.dart';
 import 'package:habit_tracker/design_system/app_theme.dart';
 import 'package:habit_tracker/features/settings/application/settings_controller.dart';
+import 'package:habit_tracker/features/settings/domain/app_settings.dart';
 import 'package:habit_tracker/l10n/app_localizations.dart';
 
 /// Root widget. Wires localization and the user-selected appearance
@@ -27,6 +28,11 @@ class HabitTrackerApp extends ConsumerWidget {
         GlobalWidgetsLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
+      locale: switch (settings.language) {
+        AppLanguage.system => null,
+        AppLanguage.traditionalChinese => const Locale('zh', 'TW'),
+        AppLanguage.english => const Locale('en'),
+      },
       scrollBehavior: const DesktopScrollBehavior(),
       home: const DesktopIntegration(
         child: DesktopContentFrame(child: AppShell()),

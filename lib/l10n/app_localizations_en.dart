@@ -178,6 +178,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accentPink => 'Pink';
 
   @override
+  String get languageLabel => 'Language';
+
+  @override
+  String get languageSystem => 'System';
+
+  @override
+  String get languageTraditionalChinese => '繁體中文';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
   String get reminderNotificationBody => 'Time to check in.';
 
   @override

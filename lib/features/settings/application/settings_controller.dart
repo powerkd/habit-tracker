@@ -34,6 +34,11 @@ class SettingsController extends Notifier<AppSettings> {
     _persist();
   }
 
+  void setLanguage(AppLanguage language) {
+    state = state.copyWith(language: language);
+    _persist();
+  }
+
   void setCloseToTray(bool value) {
     state = state.copyWith(closeToTray: value);
     _persist();
