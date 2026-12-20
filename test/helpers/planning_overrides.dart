@@ -1,4 +1,6 @@
 import 'package:habit_tracker/features/countdowns/application/countdown_providers.dart';
+import 'package:habit_tracker/features/daily_notes/application/daily_note_providers.dart';
+import 'package:habit_tracker/features/review/application/review_providers.dart';
 import 'package:habit_tracker/features/focus/application/focus_providers.dart';
 import 'package:habit_tracker/features/todos/application/todo_providers.dart';
 
@@ -15,4 +17,8 @@ final planningOverrides = [
   recentFocusSessionsProvider.overrideWith((ref) => Stream.value(const [])),
   todosProvider.overrideWith((ref) => Stream.value(const [])),
   countdownsProvider.overrideWith((ref) => Stream.value(const [])),
+  dailyNotesProvider.overrideWith((ref) => Stream.value(const [])),
+  weeklyReflectionsProvider.overrideWith((ref) => Stream.value(const [])),
+  allCheckInsProvider.overrideWith((ref) => Stream.value(const [])),
+  allFocusSessionsProvider.overrideWith((ref) => Stream.value(const [])),
 ];

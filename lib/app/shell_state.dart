@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Which shell destination is visible (0 = habits, 1 = focus,
-/// 2 = settings).
+/// 2 = review, 3 = settings).
 /// Set by the app shell; pages use it to scope global keyboard
 /// shortcuts to the visible destination.
 class ActiveDestinationController extends Notifier<int> {

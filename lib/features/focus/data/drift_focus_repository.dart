@@ -93,6 +93,15 @@ class DriftFocusRepository {
     );
   }
 
+  /// Every session, oldest first (review / export).
+  Stream<List<FocusSession>> watchAllSessions() {
+    final query = _database.select(_database.focusSessions)
+      ..orderBy([(row) => OrderingTerm.asc(row.startedAt)]);
+    return query.watch().map(
+      (rows) => rows.map((row) => row.toDomain()).toList(),
+    );
+  }
+
   Future<FocusSession> startSession({
     required int plannedMinutes,
     String? habitId,

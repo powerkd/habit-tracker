@@ -3156,6 +3156,749 @@ class CountdownsCompanion extends UpdateCompanion<CountdownRow> {
   }
 }
 
+class $DailyNotesTable extends DailyNotes
+    with TableInfo<$DailyNotesTable, DailyNoteRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DailyNotesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<String> date = GeneratedColumn<String>(
+    'date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _noteTextMeta = const VerificationMeta(
+    'noteText',
+  );
+  @override
+  late final GeneratedColumn<String> noteText = GeneratedColumn<String>(
+    'note_text',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _moodMeta = const VerificationMeta('mood');
+  @override
+  late final GeneratedColumn<String> mood = GeneratedColumn<String>(
+    'mood',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _energyMeta = const VerificationMeta('energy');
+  @override
+  late final GeneratedColumn<int> energy = GeneratedColumn<int>(
+    'energy',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    date,
+    noteText,
+    mood,
+    energy,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'daily_notes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DailyNoteRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('date')) {
+      context.handle(
+        _dateMeta,
+        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dateMeta);
+    }
+    if (data.containsKey('note_text')) {
+      context.handle(
+        _noteTextMeta,
+        noteText.isAcceptableOrUnknown(data['note_text']!, _noteTextMeta),
+      );
+    }
+    if (data.containsKey('mood')) {
+      context.handle(
+        _moodMeta,
+        mood.isAcceptableOrUnknown(data['mood']!, _moodMeta),
+      );
+    }
+    if (data.containsKey('energy')) {
+      context.handle(
+        _energyMeta,
+        energy.isAcceptableOrUnknown(data['energy']!, _energyMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {date};
+  @override
+  DailyNoteRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DailyNoteRow(
+      date: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}date'],
+      )!,
+      noteText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note_text'],
+      ),
+      mood: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mood'],
+      ),
+      energy: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}energy'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $DailyNotesTable createAlias(String alias) {
+    return $DailyNotesTable(attachedDatabase, alias);
+  }
+}
+
+class DailyNoteRow extends DataClass implements Insertable<DailyNoteRow> {
+  /// Local date string, `YYYY-MM-DD`, one note per day.
+  final String date;
+  final String? noteText;
+
+  /// Mood enum name, or null for text-only.
+  final String? mood;
+
+  /// Optional energy level, 1..5.
+  final int? energy;
+  final int createdAt;
+  final int updatedAt;
+  const DailyNoteRow({
+    required this.date,
+    this.noteText,
+    this.mood,
+    this.energy,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['date'] = Variable<String>(date);
+    if (!nullToAbsent || noteText != null) {
+      map['note_text'] = Variable<String>(noteText);
+    }
+    if (!nullToAbsent || mood != null) {
+      map['mood'] = Variable<String>(mood);
+    }
+    if (!nullToAbsent || energy != null) {
+      map['energy'] = Variable<int>(energy);
+    }
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  DailyNotesCompanion toCompanion(bool nullToAbsent) {
+    return DailyNotesCompanion(
+      date: Value(date),
+      noteText: noteText == null && nullToAbsent
+          ? const Value.absent()
+          : Value(noteText),
+      mood: mood == null && nullToAbsent ? const Value.absent() : Value(mood),
+      energy: energy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(energy),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory DailyNoteRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DailyNoteRow(
+      date: serializer.fromJson<String>(json['date']),
+      noteText: serializer.fromJson<String?>(json['noteText']),
+      mood: serializer.fromJson<String?>(json['mood']),
+      energy: serializer.fromJson<int?>(json['energy']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'date': serializer.toJson<String>(date),
+      'noteText': serializer.toJson<String?>(noteText),
+      'mood': serializer.toJson<String?>(mood),
+      'energy': serializer.toJson<int?>(energy),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  DailyNoteRow copyWith({
+    String? date,
+    Value<String?> noteText = const Value.absent(),
+    Value<String?> mood = const Value.absent(),
+    Value<int?> energy = const Value.absent(),
+    int? createdAt,
+    int? updatedAt,
+  }) => DailyNoteRow(
+    date: date ?? this.date,
+    noteText: noteText.present ? noteText.value : this.noteText,
+    mood: mood.present ? mood.value : this.mood,
+    energy: energy.present ? energy.value : this.energy,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  DailyNoteRow copyWithCompanion(DailyNotesCompanion data) {
+    return DailyNoteRow(
+      date: data.date.present ? data.date.value : this.date,
+      noteText: data.noteText.present ? data.noteText.value : this.noteText,
+      mood: data.mood.present ? data.mood.value : this.mood,
+      energy: data.energy.present ? data.energy.value : this.energy,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DailyNoteRow(')
+          ..write('date: $date, ')
+          ..write('noteText: $noteText, ')
+          ..write('mood: $mood, ')
+          ..write('energy: $energy, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(date, noteText, mood, energy, createdAt, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DailyNoteRow &&
+          other.date == this.date &&
+          other.noteText == this.noteText &&
+          other.mood == this.mood &&
+          other.energy == this.energy &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class DailyNotesCompanion extends UpdateCompanion<DailyNoteRow> {
+  final Value<String> date;
+  final Value<String?> noteText;
+  final Value<String?> mood;
+  final Value<int?> energy;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int> rowid;
+  const DailyNotesCompanion({
+    this.date = const Value.absent(),
+    this.noteText = const Value.absent(),
+    this.mood = const Value.absent(),
+    this.energy = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DailyNotesCompanion.insert({
+    required String date,
+    this.noteText = const Value.absent(),
+    this.mood = const Value.absent(),
+    this.energy = const Value.absent(),
+    required int createdAt,
+    required int updatedAt,
+    this.rowid = const Value.absent(),
+  }) : date = Value(date),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<DailyNoteRow> custom({
+    Expression<String>? date,
+    Expression<String>? noteText,
+    Expression<String>? mood,
+    Expression<int>? energy,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (date != null) 'date': date,
+      if (noteText != null) 'note_text': noteText,
+      if (mood != null) 'mood': mood,
+      if (energy != null) 'energy': energy,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DailyNotesCompanion copyWith({
+    Value<String>? date,
+    Value<String?>? noteText,
+    Value<String?>? mood,
+    Value<int?>? energy,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return DailyNotesCompanion(
+      date: date ?? this.date,
+      noteText: noteText ?? this.noteText,
+      mood: mood ?? this.mood,
+      energy: energy ?? this.energy,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (date.present) {
+      map['date'] = Variable<String>(date.value);
+    }
+    if (noteText.present) {
+      map['note_text'] = Variable<String>(noteText.value);
+    }
+    if (mood.present) {
+      map['mood'] = Variable<String>(mood.value);
+    }
+    if (energy.present) {
+      map['energy'] = Variable<int>(energy.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DailyNotesCompanion(')
+          ..write('date: $date, ')
+          ..write('noteText: $noteText, ')
+          ..write('mood: $mood, ')
+          ..write('energy: $energy, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $WeeklyReflectionsTable extends WeeklyReflections
+    with TableInfo<$WeeklyReflectionsTable, WeeklyReflectionRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WeeklyReflectionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _weekStartMeta = const VerificationMeta(
+    'weekStart',
+  );
+  @override
+  late final GeneratedColumn<String> weekStart = GeneratedColumn<String>(
+    'week_start',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _reflectionTextMeta = const VerificationMeta(
+    'reflectionText',
+  );
+  @override
+  late final GeneratedColumn<String> reflectionText = GeneratedColumn<String>(
+    'reflection_text',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    weekStart,
+    reflectionText,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'weekly_reflections';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WeeklyReflectionRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('week_start')) {
+      context.handle(
+        _weekStartMeta,
+        weekStart.isAcceptableOrUnknown(data['week_start']!, _weekStartMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_weekStartMeta);
+    }
+    if (data.containsKey('reflection_text')) {
+      context.handle(
+        _reflectionTextMeta,
+        reflectionText.isAcceptableOrUnknown(
+          data['reflection_text']!,
+          _reflectionTextMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_reflectionTextMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {weekStart};
+  @override
+  WeeklyReflectionRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WeeklyReflectionRow(
+      weekStart: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}week_start'],
+      )!,
+      reflectionText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reflection_text'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $WeeklyReflectionsTable createAlias(String alias) {
+    return $WeeklyReflectionsTable(attachedDatabase, alias);
+  }
+}
+
+class WeeklyReflectionRow extends DataClass
+    implements Insertable<WeeklyReflectionRow> {
+  /// Monday of the week, `YYYY-MM-DD`.
+  final String weekStart;
+  final String reflectionText;
+  final int createdAt;
+  final int updatedAt;
+  const WeeklyReflectionRow({
+    required this.weekStart,
+    required this.reflectionText,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['week_start'] = Variable<String>(weekStart);
+    map['reflection_text'] = Variable<String>(reflectionText);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  WeeklyReflectionsCompanion toCompanion(bool nullToAbsent) {
+    return WeeklyReflectionsCompanion(
+      weekStart: Value(weekStart),
+      reflectionText: Value(reflectionText),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory WeeklyReflectionRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WeeklyReflectionRow(
+      weekStart: serializer.fromJson<String>(json['weekStart']),
+      reflectionText: serializer.fromJson<String>(json['reflectionText']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'weekStart': serializer.toJson<String>(weekStart),
+      'reflectionText': serializer.toJson<String>(reflectionText),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  WeeklyReflectionRow copyWith({
+    String? weekStart,
+    String? reflectionText,
+    int? createdAt,
+    int? updatedAt,
+  }) => WeeklyReflectionRow(
+    weekStart: weekStart ?? this.weekStart,
+    reflectionText: reflectionText ?? this.reflectionText,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  WeeklyReflectionRow copyWithCompanion(WeeklyReflectionsCompanion data) {
+    return WeeklyReflectionRow(
+      weekStart: data.weekStart.present ? data.weekStart.value : this.weekStart,
+      reflectionText: data.reflectionText.present
+          ? data.reflectionText.value
+          : this.reflectionText,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WeeklyReflectionRow(')
+          ..write('weekStart: $weekStart, ')
+          ..write('reflectionText: $reflectionText, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(weekStart, reflectionText, createdAt, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WeeklyReflectionRow &&
+          other.weekStart == this.weekStart &&
+          other.reflectionText == this.reflectionText &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class WeeklyReflectionsCompanion extends UpdateCompanion<WeeklyReflectionRow> {
+  final Value<String> weekStart;
+  final Value<String> reflectionText;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int> rowid;
+  const WeeklyReflectionsCompanion({
+    this.weekStart = const Value.absent(),
+    this.reflectionText = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  WeeklyReflectionsCompanion.insert({
+    required String weekStart,
+    required String reflectionText,
+    required int createdAt,
+    required int updatedAt,
+    this.rowid = const Value.absent(),
+  }) : weekStart = Value(weekStart),
+       reflectionText = Value(reflectionText),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<WeeklyReflectionRow> custom({
+    Expression<String>? weekStart,
+    Expression<String>? reflectionText,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (weekStart != null) 'week_start': weekStart,
+      if (reflectionText != null) 'reflection_text': reflectionText,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  WeeklyReflectionsCompanion copyWith({
+    Value<String>? weekStart,
+    Value<String>? reflectionText,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return WeeklyReflectionsCompanion(
+      weekStart: weekStart ?? this.weekStart,
+      reflectionText: reflectionText ?? this.reflectionText,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (weekStart.present) {
+      map['week_start'] = Variable<String>(weekStart.value);
+    }
+    if (reflectionText.present) {
+      map['reflection_text'] = Variable<String>(reflectionText.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WeeklyReflectionsCompanion(')
+          ..write('weekStart: $weekStart, ')
+          ..write('reflectionText: $reflectionText, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3165,6 +3908,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $FocusSessionsTable focusSessions = $FocusSessionsTable(this);
   late final $TodosTable todos = $TodosTable(this);
   late final $CountdownsTable countdowns = $CountdownsTable(this);
+  late final $DailyNotesTable dailyNotes = $DailyNotesTable(this);
+  late final $WeeklyReflectionsTable weeklyReflections =
+      $WeeklyReflectionsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3176,6 +3922,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     focusSessions,
     todos,
     countdowns,
+    dailyNotes,
+    weeklyReflections,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -5214,6 +5962,439 @@ typedef $$CountdownsTableProcessedTableManager =
       CountdownRow,
       PrefetchHooks Function()
     >;
+typedef $$DailyNotesTableCreateCompanionBuilder = DailyNotesCompanion Function({
+  required String date,
+  Value<String?> noteText,
+  Value<String?> mood,
+  Value<int?> energy,
+  required int createdAt,
+  required int updatedAt,
+  Value<int> rowid,
+});
+typedef $$DailyNotesTableUpdateCompanionBuilder = DailyNotesCompanion Function({
+  Value<String> date,
+  Value<String?> noteText,
+  Value<String?> mood,
+  Value<int?> energy,
+  Value<int> createdAt,
+  Value<int> updatedAt,
+  Value<int> rowid,
+});
+
+class $$DailyNotesTableFilterComposer
+    extends Composer<_$AppDatabase, $DailyNotesTable> {
+  $$DailyNotesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get noteText => $composableBuilder(
+    column: $table.noteText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mood => $composableBuilder(
+    column: $table.mood,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get energy => $composableBuilder(
+    column: $table.energy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$DailyNotesTableOrderingComposer
+    extends Composer<_$AppDatabase, $DailyNotesTable> {
+  $$DailyNotesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get noteText => $composableBuilder(
+    column: $table.noteText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mood => $composableBuilder(
+    column: $table.mood,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get energy => $composableBuilder(
+    column: $table.energy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DailyNotesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DailyNotesTable> {
+  $$DailyNotesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumn<String> get noteText =>
+      $composableBuilder(column: $table.noteText, builder: (column) => column);
+
+  GeneratedColumn<String> get mood =>
+      $composableBuilder(column: $table.mood, builder: (column) => column);
+
+  GeneratedColumn<int> get energy =>
+      $composableBuilder(column: $table.energy, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$DailyNotesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DailyNotesTable,
+          DailyNoteRow,
+          $$DailyNotesTableFilterComposer,
+          $$DailyNotesTableOrderingComposer,
+          $$DailyNotesTableAnnotationComposer,
+          $$DailyNotesTableCreateCompanionBuilder,
+          $$DailyNotesTableUpdateCompanionBuilder,
+          (
+            DailyNoteRow,
+            BaseReferences<_$AppDatabase, $DailyNotesTable, DailyNoteRow>,
+          ),
+          DailyNoteRow,
+          PrefetchHooks Function()
+        > {
+  $$DailyNotesTableTableManager(_$AppDatabase db, $DailyNotesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DailyNotesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DailyNotesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DailyNotesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> date = const Value.absent(),
+                Value<String?> noteText = const Value.absent(),
+                Value<String?> mood = const Value.absent(),
+                Value<int?> energy = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DailyNotesCompanion(
+                date: date,
+                noteText: noteText,
+                mood: mood,
+                energy: energy,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String date,
+                Value<String?> noteText = const Value.absent(),
+                Value<String?> mood = const Value.absent(),
+                Value<int?> energy = const Value.absent(),
+                required int createdAt,
+                required int updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => DailyNotesCompanion.insert(
+                date: date,
+                noteText: noteText,
+                mood: mood,
+                energy: energy,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DailyNotesTable, DailyNoteRow>(table),
+                  BaseReferences<_$AppDatabase, $DailyNotesTable, DailyNoteRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$DailyNotesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DailyNotesTable,
+      DailyNoteRow,
+      $$DailyNotesTableFilterComposer,
+      $$DailyNotesTableOrderingComposer,
+      $$DailyNotesTableAnnotationComposer,
+      $$DailyNotesTableCreateCompanionBuilder,
+      $$DailyNotesTableUpdateCompanionBuilder,
+      (
+        DailyNoteRow,
+        BaseReferences<_$AppDatabase, $DailyNotesTable, DailyNoteRow>,
+      ),
+      DailyNoteRow,
+      PrefetchHooks Function()
+    >;
+typedef $$WeeklyReflectionsTableCreateCompanionBuilder =
+    WeeklyReflectionsCompanion Function({
+      required String weekStart,
+      required String reflectionText,
+      required int createdAt,
+      required int updatedAt,
+      Value<int> rowid,
+    });
+typedef $$WeeklyReflectionsTableUpdateCompanionBuilder =
+    WeeklyReflectionsCompanion Function({
+      Value<String> weekStart,
+      Value<String> reflectionText,
+      Value<int> createdAt,
+      Value<int> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$WeeklyReflectionsTableFilterComposer
+    extends Composer<_$AppDatabase, $WeeklyReflectionsTable> {
+  $$WeeklyReflectionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get weekStart => $composableBuilder(
+    column: $table.weekStart,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reflectionText => $composableBuilder(
+    column: $table.reflectionText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$WeeklyReflectionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $WeeklyReflectionsTable> {
+  $$WeeklyReflectionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get weekStart => $composableBuilder(
+    column: $table.weekStart,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reflectionText => $composableBuilder(
+    column: $table.reflectionText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$WeeklyReflectionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $WeeklyReflectionsTable> {
+  $$WeeklyReflectionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get weekStart =>
+      $composableBuilder(column: $table.weekStart, builder: (column) => column);
+
+  GeneratedColumn<String> get reflectionText => $composableBuilder(
+    column: $table.reflectionText,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$WeeklyReflectionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $WeeklyReflectionsTable,
+          WeeklyReflectionRow,
+          $$WeeklyReflectionsTableFilterComposer,
+          $$WeeklyReflectionsTableOrderingComposer,
+          $$WeeklyReflectionsTableAnnotationComposer,
+          $$WeeklyReflectionsTableCreateCompanionBuilder,
+          $$WeeklyReflectionsTableUpdateCompanionBuilder,
+          (
+            WeeklyReflectionRow,
+            BaseReferences<
+              _$AppDatabase,
+              $WeeklyReflectionsTable,
+              WeeklyReflectionRow
+            >,
+          ),
+          WeeklyReflectionRow,
+          PrefetchHooks Function()
+        > {
+  $$WeeklyReflectionsTableTableManager(
+    _$AppDatabase db,
+    $WeeklyReflectionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$WeeklyReflectionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$WeeklyReflectionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$WeeklyReflectionsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> weekStart = const Value.absent(),
+                Value<String> reflectionText = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WeeklyReflectionsCompanion(
+                weekStart: weekStart,
+                reflectionText: reflectionText,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String weekStart,
+                required String reflectionText,
+                required int createdAt,
+                required int updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => WeeklyReflectionsCompanion.insert(
+                weekStart: weekStart,
+                reflectionText: reflectionText,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$WeeklyReflectionsTable, WeeklyReflectionRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $WeeklyReflectionsTable,
+                    WeeklyReflectionRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$WeeklyReflectionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $WeeklyReflectionsTable,
+      WeeklyReflectionRow,
+      $$WeeklyReflectionsTableFilterComposer,
+      $$WeeklyReflectionsTableOrderingComposer,
+      $$WeeklyReflectionsTableAnnotationComposer,
+      $$WeeklyReflectionsTableCreateCompanionBuilder,
+      $$WeeklyReflectionsTableUpdateCompanionBuilder,
+      (
+        WeeklyReflectionRow,
+        BaseReferences<
+          _$AppDatabase,
+          $WeeklyReflectionsTable,
+          WeeklyReflectionRow
+        >,
+      ),
+      WeeklyReflectionRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -5230,4 +6411,8 @@ class $AppDatabaseManager {
       $$TodosTableTableManager(_db, _db.todos);
   $$CountdownsTableTableManager get countdowns =>
       $$CountdownsTableTableManager(_db, _db.countdowns);
+  $$DailyNotesTableTableManager get dailyNotes =>
+      $$DailyNotesTableTableManager(_db, _db.dailyNotes);
+  $$WeeklyReflectionsTableTableManager get weeklyReflections =>
+      $$WeeklyReflectionsTableTableManager(_db, _db.weeklyReflections);
 }

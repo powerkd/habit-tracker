@@ -307,8 +307,9 @@ class AppLocalizationsEn extends AppLocalizations {
     int checkInCount,
     int todoCount,
     int countdownCount,
+    int noteCount,
   ) {
-    return 'This backup was exported on $date and contains $habitCount habits, $checkInCount check-in records, $todoCount to-dos, and $countdownCount countdowns.\n\nImporting will permanently replace all current data. This cannot be undone.';
+    return 'This backup was exported on $date and contains $habitCount habits, $checkInCount check-in records, $todoCount to-dos, $countdownCount countdowns, and $noteCount daily marks.\n\nImporting will permanently replace all current data. This cannot be undone.';
   }
 
   @override
@@ -658,6 +659,164 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trayStartFocus25 => 'Start 25 min focus';
 
   @override
-  String get backupFooterV2 =>
-      'Export saves habits, check-ins, focus sessions, tasks, countdowns, and settings as a JSON file (format v2). Importing replaces all current data; v1 backups still import.';
+  String get reviewTab => 'Review';
+
+  @override
+  String get shortcutReview => 'Go to Review';
+
+  @override
+  String get dailyNoteSection => 'Today\'s mark';
+
+  @override
+  String get dailyNotePlaceholder => 'One sentence for today…';
+
+  @override
+  String get dailyNoteEmptyHint =>
+      'Leave one sentence and a mood. Thirty seconds is enough.';
+
+  @override
+  String get moodLabel => 'Mood';
+
+  @override
+  String get moodLow => 'Low';
+
+  @override
+  String get moodTired => 'Tired';
+
+  @override
+  String get moodCalm => 'Calm';
+
+  @override
+  String get moodFocused => 'Focused';
+
+  @override
+  String get moodBright => 'Bright';
+
+  @override
+  String get energyLabel => 'Energy';
+
+  @override
+  String get dailyNoteHistory => 'Recent marks';
+
+  @override
+  String get dailyNoteEditTitle => 'Edit mark';
+
+  @override
+  String get dailyNoteDeleteConfirmTitle => 'Delete this mark?';
+
+  @override
+  String reviewWeekOf(String date) {
+    return 'Week of $date';
+  }
+
+  @override
+  String get reviewPreviousWeek => 'Previous week';
+
+  @override
+  String get reviewNextWeek => 'Next week';
+
+  @override
+  String get reviewCompletion => 'Habit completion';
+
+  @override
+  String get reviewFocusTime => 'Focus time';
+
+  @override
+  String get reviewTodosDone => 'Tasks done';
+
+  @override
+  String get reviewMarks => 'Daily marks';
+
+  @override
+  String reviewVsPrevious(String delta) {
+    return '$delta vs previous week';
+  }
+
+  @override
+  String get reviewMoodDistribution => 'Mood this week';
+
+  @override
+  String get reviewNotesThisWeek => 'This week\'s marks';
+
+  @override
+  String get reviewReflectionLabel => 'Week reflection';
+
+  @override
+  String get reviewReflectionPlaceholder => 'A few words about this week…';
+
+  @override
+  String get reviewOverviewTitle => 'Habits, last 30 days';
+
+  @override
+  String get reviewWeekdayTitle => 'By weekday, last 90 days';
+
+  @override
+  String get reviewYearPixels => 'Year in Pixels';
+
+  @override
+  String get reviewModeMood => 'Mood';
+
+  @override
+  String get reviewModeCompletion => 'Completion';
+
+  @override
+  String get reviewModeFocus => 'Focus';
+
+  @override
+  String get reviewPreviousYear => 'Previous year';
+
+  @override
+  String get reviewNextYear => 'Next year';
+
+  @override
+  String reviewDayHabits(int completed, int scheduled) {
+    return 'Habits $completed/$scheduled';
+  }
+
+  @override
+  String reviewDayFocus(int minutes) {
+    return 'Focus $minutes min';
+  }
+
+  @override
+  String reviewDayTodos(int count) {
+    return 'Tasks done $count';
+  }
+
+  @override
+  String get reviewNoData =>
+      'Nothing here yet. Marks will gather as days pass.';
+
+  @override
+  String get exportSection => 'Export data';
+
+  @override
+  String get exportCheckInsCsv => 'Check-ins (CSV)';
+
+  @override
+  String get exportFocusCsv => 'Focus sessions (CSV)';
+
+  @override
+  String get exportTodosCsv => 'Tasks (CSV)';
+
+  @override
+  String get exportDailyNotesCsv => 'Daily marks (CSV)';
+
+  @override
+  String get exportWeekMarkdown => 'This week (Markdown)';
+
+  @override
+  String get exportDailyNotesMarkdown => 'Daily marks (Markdown)';
+
+  @override
+  String get exportFooter =>
+      'CSV and Markdown are for reading and analysis; they cannot be imported back. Keep the JSON backup above for restore.';
+
+  @override
+  String get exportDataFailedMessage =>
+      'The export file could not be created or shared.';
+
+  @override
+  String get backupFooterV3 =>
+      'Export saves habits, check-ins, focus sessions, tasks, countdowns, daily marks, and settings as a JSON file (format v3). Importing replaces all current data; v1 and v2 backups still import.';
 }

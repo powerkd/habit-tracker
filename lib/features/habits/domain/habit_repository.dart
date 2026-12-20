@@ -47,4 +47,7 @@ abstract interface class HabitRepository {
 
   /// All check-ins for one habit, ordered by date.
   Stream<List<CheckIn>> watchCheckInsForHabit(String habitId);
+
+  /// Every check-in, ordered by date (review / export).
+  Stream<List<CheckIn>> watchAllCheckIns();
 }

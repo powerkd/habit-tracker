@@ -4,6 +4,8 @@ import 'package:habit_tracker/core/backup/backup_codec.dart';
 import 'package:habit_tracker/core/backup/backup_service.dart';
 import 'package:habit_tracker/core/database/app_database.dart';
 import 'package:habit_tracker/features/countdowns/data/drift_countdown_repository.dart';
+import 'package:habit_tracker/features/daily_notes/data/drift_daily_note_repository.dart';
+import 'package:habit_tracker/features/daily_notes/domain/daily_note.dart';
 import 'package:habit_tracker/features/focus/data/drift_focus_repository.dart';
 import 'package:habit_tracker/features/habits/data/drift_habit_repository.dart';
 import 'package:habit_tracker/features/todos/data/drift_todo_repository.dart';
@@ -63,7 +65,7 @@ void main() {
     },
   );
 
-  test('v2 export/import carries focus, todos, countdowns', () async {
+  test('v3 export/import carries focus, todos, countdowns, marks', () async {
     final habit = await habits.createHabit(
       name: 'Calculus',
       colorValue: 0xFF007AFF,
@@ -78,6 +80,15 @@ void main() {
       targetAt: DateTime.utc(2027, 3, 6),
       colorValue: 0xFF007AFF,
     );
+    await DriftDailyNoteRepository(database).saveNote(
+      date: LocalDate(2026, 12, 14),
+      text: 'First mark',
+      mood: Mood.calm,
+      energy: 4,
+    );
+    await DriftDailyNoteRepository(
+      database,
+    ).saveReflection(weekStart: LocalDate(2026, 12, 14), text: 'Steady week');
 
     final exported = await backup.exportBackup();
     final otherDatabase = AppDatabase(NativeDatabase.memory());
@@ -96,6 +107,13 @@ void main() {
       (await otherDatabase.select(otherDatabase.countdowns).get()).single.title,
       'Exam',
     );
+    final notes = await otherDatabase.select(otherDatabase.dailyNotes).get();
+    expect(notes.single.noteText, 'First mark');
+    expect(notes.single.mood, 'calm');
+    final reflections = await otherDatabase
+        .select(otherDatabase.weeklyReflections)
+        .get();
+    expect(reflections.single.reflectionText, 'Steady week');
   });
 
   test('import replaces existing data wholesale', () async {

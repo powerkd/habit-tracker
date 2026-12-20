@@ -13,6 +13,7 @@ import 'package:habit_tracker/features/habits/application/habit_list_state.dart'
 import 'package:habit_tracker/features/habits/application/habit_providers.dart';
 import 'package:habit_tracker/features/habits/application/optimistic_order.dart';
 import 'package:habit_tracker/features/countdowns/presentation/widgets/countdown_section.dart';
+import 'package:habit_tracker/features/daily_notes/presentation/widgets/daily_note_section.dart';
 import 'package:habit_tracker/features/habits/domain/habit.dart';
 import 'package:habit_tracker/features/habits/presentation/habit_detail_page.dart';
 import 'package:habit_tracker/features/habits/presentation/habit_form_presentation.dart';
@@ -334,6 +335,8 @@ class _HabitsPageState extends ConsumerState<HabitsPage>
             actions,
             editing: editing,
           ),
+          if (_segment == _HabitsSegment.today)
+            const SliverToBoxAdapter(child: DailyNoteSection()),
           SliverToBoxAdapter(
             child: SizedBox(height: bottomScrollClearance(context)),
           ),

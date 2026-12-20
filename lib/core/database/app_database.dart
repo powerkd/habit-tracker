@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:habit_tracker/features/countdowns/data/countdown_tables.dart';
+import 'package:habit_tracker/features/daily_notes/data/daily_note_tables.dart';
 import 'package:habit_tracker/features/focus/data/focus_tables.dart';
 import 'package:habit_tracker/features/habits/data/habit_tables.dart';
 import 'package:habit_tracker/features/settings/data/settings_table.dart';
@@ -13,16 +14,26 @@ part 'app_database.g.dart';
 /// Schema history:
 /// - v1: habits, check-ins, settings (Daymark 1.0).
 /// - v2: + focus_sessions, todos, countdowns (Daymark 1.1).
+/// - v3: + daily_notes, weekly_reflections (Daymark 1.2).
 ///   Purely additive — existing rows are never touched.
 @DriftDatabase(
-  tables: [Habits, CheckIns, Settings, FocusSessions, Todos, Countdowns],
+  tables: [
+    Habits,
+    CheckIns,
+    Settings,
+    FocusSessions,
+    Todos,
+    Countdowns,
+    DailyNotes,
+    WeeklyReflections,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
     : super(executor ?? driftDatabase(name: 'habit_tracker'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -34,6 +45,13 @@ class AppDatabase extends _$AppDatabase {
         await migrator.createTable(focusSessions);
         await migrator.createTable(todos);
         await migrator.createTable(countdowns);
+      }
+      if (from < 3) {
+        // v2 -> v3: daily notes + weekly reflections only.
+        // Habits, check-ins, focus, todos, countdowns, and
+        // settings keep every row exactly as they were.
+        await migrator.createTable(dailyNotes);
+        await migrator.createTable(weeklyReflections);
       }
     },
     beforeOpen: (details) async {

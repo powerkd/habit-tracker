@@ -25,6 +25,10 @@ abstract interface class BackupFileGateway {
     required String fileName,
     required String contents,
     Rect? sharePositionOrigin,
+
+    /// MIME type of [contents]; JSON backup by default, CSV /
+    /// Markdown for data exports through the same channel.
+    String mimeType = 'application/json',
   });
 
   /// Lets the user pick a backup file and returns its text contents,

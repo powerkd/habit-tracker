@@ -1,6 +1,6 @@
 part of 'backup_codec.dart';
 
-/// Entity decoders for the v2 backup arrays (focus sessions,
+/// Entity decoders for the v2/v3 backup arrays (focus sessions,
 /// todos, countdowns), split from the codec core for size.
 FocusSession _decodeFocusSession(Map<String, Object?> map) {
   try {
@@ -114,5 +114,68 @@ Countdown _decodeCountdown(Map<String, Object?> map) {
     );
   } on ArgumentError catch (error) {
     throw BackupFormatException('invalid countdown: ${error.message}');
+  }
+}
+
+DailyNote _decodeDailyNote(Map<String, Object?> map) {
+  final dateValue = BackupCodec._asString(map['date'], 'dailyNote.date');
+  final LocalDate date;
+  try {
+    date = LocalDate.parse(dateValue);
+  } on FormatException {
+    throw BackupFormatException('invalid daily note date: $dateValue');
+  }
+  try {
+    final moodName = BackupCodec._asNullableString(
+      map['mood'],
+      'dailyNote.mood',
+    );
+    return DailyNote(
+      date: date,
+      text: BackupCodec._asNullableString(map['text'], 'dailyNote.text'),
+      mood: moodName == null ? null : Mood.values.byName(moodName),
+      energy: BackupCodec._asNullableInt(map['energy'], 'dailyNote.energy'),
+      createdAt: BackupCodec._asDateTime(
+        map['createdAt'],
+        'dailyNote.createdAt',
+      ),
+      updatedAt: BackupCodec._asDateTime(
+        map['updatedAt'],
+        'dailyNote.updatedAt',
+      ),
+    );
+  } on ArgumentError catch (error) {
+    throw BackupFormatException('invalid daily note: ${error.message}');
+  }
+}
+
+WeeklyReflection _decodeWeeklyReflection(Map<String, Object?> map) {
+  final weekValue = BackupCodec._asString(
+    map['weekStart'],
+    'weeklyReflection.weekStart',
+  );
+  final LocalDate weekStart;
+  try {
+    weekStart = LocalDate.parse(weekValue);
+  } on FormatException {
+    throw BackupFormatException(
+      'invalid weekly reflection weekStart: $weekValue',
+    );
+  }
+  try {
+    return WeeklyReflection(
+      weekStart: weekStart,
+      text: BackupCodec._asString(map['text'], 'weeklyReflection.text'),
+      createdAt: BackupCodec._asDateTime(
+        map['createdAt'],
+        'weeklyReflection.createdAt',
+      ),
+      updatedAt: BackupCodec._asDateTime(
+        map['updatedAt'],
+        'weeklyReflection.updatedAt',
+      ),
+    );
+  } on ArgumentError catch (error) {
+    throw BackupFormatException('invalid weekly reflection: ${error.message}');
   }
 }

@@ -73,10 +73,11 @@ void main() {
     expect(find.byKey(const ValueKey('glass-sidebar-0')), findsOneWidget);
     expect(find.byKey(const ValueKey('glass-sidebar-1')), findsOneWidget);
     expect(find.byKey(const ValueKey('glass-sidebar-2')), findsOneWidget);
+    expect(find.byKey(const ValueKey('glass-sidebar-3')), findsOneWidget);
     expect(find.byKey(const ValueKey('glass-tab-0')), findsNothing);
 
-    // Sidebar navigation switches destinations.
-    await tester.tap(find.byKey(const ValueKey('glass-sidebar-2')));
+    // Sidebar navigation switches destinations (3 = settings).
+    await tester.tap(find.byKey(const ValueKey('glass-sidebar-3')));
     await tester.pumpAndSettle();
     expect(find.text('Appearance'), findsOneWidget);
   });
@@ -113,7 +114,7 @@ void main() {
     expect(find.text('Read'), findsOneWidget);
   });
 
-  testWidgets('Ctrl+1/Ctrl+2/Ctrl+3 switch destinations, Ctrl+N opens the '
+  testWidgets('Ctrl+1..Ctrl+4 switch destinations, Ctrl+N opens the '
       'centered form dialog, Esc closes it', (tester) async {
     await _pumpWideApp(tester, FakeHabitRepository([_habit('read', 'Read')]));
 
@@ -121,6 +122,9 @@ void main() {
     expect(find.byKey(const ValueKey('focus-start')), findsOneWidget);
 
     await _ctrlKey(tester, LogicalKeyboardKey.digit3);
+    expect(find.text('Year in Pixels'), findsOneWidget);
+
+    await _ctrlKey(tester, LogicalKeyboardKey.digit4);
     expect(find.text('Appearance'), findsOneWidget);
 
     await _ctrlKey(tester, LogicalKeyboardKey.digit1);

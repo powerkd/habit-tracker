@@ -13,6 +13,7 @@ import 'package:habit_tracker/design_system/motion.dart';
 import 'package:habit_tracker/core/notifications/reminder_scheduler.dart';
 import 'package:habit_tracker/features/habits/application/habit_providers.dart';
 import 'package:habit_tracker/features/settings/application/settings_controller.dart';
+import 'package:habit_tracker/features/review/presentation/widgets/export_section.dart';
 import 'package:habit_tracker/features/settings/presentation/backup_section.dart';
 import 'package:habit_tracker/features/settings/domain/app_settings.dart';
 import 'package:habit_tracker/l10n/app_localizations.dart';
@@ -228,6 +229,7 @@ class SettingsPage extends ConsumerWidget {
               ),
             ),
           const SliverToBoxAdapter(child: BackupSection()),
+          const SliverToBoxAdapter(child: ExportSection()),
           SliverToBoxAdapter(
             child: CupertinoListSection.insetGrouped(
               header: Text(l10n.aboutSection),

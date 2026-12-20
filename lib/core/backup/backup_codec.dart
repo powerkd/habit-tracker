@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:habit_tracker/features/countdowns/domain/countdown.dart';
+import 'package:habit_tracker/features/daily_notes/domain/daily_note.dart';
 import 'package:habit_tracker/features/focus/domain/focus_session.dart';
 import 'package:habit_tracker/features/habits/domain/check_in.dart';
 import 'package:habit_tracker/features/habits/domain/habit.dart';
@@ -39,7 +40,8 @@ class BackupFormatException implements Exception {
 }
 
 /// Everything a backup carries: habits, check-ins, focus
-/// sessions, todos, countdowns, and raw settings.
+/// sessions, todos, countdowns, daily notes, weekly
+/// reflections, and raw settings.
 class BackupData {
   const BackupData({
     required this.exportedAt,
@@ -48,6 +50,8 @@ class BackupData {
     this.focusSessions = const [],
     this.todos = const [],
     this.countdowns = const [],
+    this.dailyNotes = const [],
+    this.weeklyReflections = const [],
     required this.settings,
   });
 
@@ -57,15 +61,17 @@ class BackupData {
   final List<FocusSession> focusSessions;
   final List<Todo> todos;
   final List<Countdown> countdowns;
+  final List<DailyNote> dailyNotes;
+  final List<WeeklyReflection> weeklyReflections;
   final Map<String, String> settings;
 }
 
-/// JSON backup format, version 2 (version 1 backups still import;
-/// their missing focus/todo/countdown arrays read as empty):
+/// JSON backup format, version 3 (v1/v2 backups still import;
+/// their missing newer arrays read as empty):
 ///
 /// ```json
 /// {
-///   "version": 2,
+///   "version": 3,
 ///   "exportedAt": "2026-12-14T01:00:00.000Z",
 ///   "habits": [{ "id": "...", "name": "...", "note": null,
 ///     "colorValue": 0, "targetCount": 1, "scheduleMask": 127,
@@ -80,7 +86,7 @@ class BackupData {
 /// Restore replaces all existing data; there is no merge. The version
 /// field exists from the first release so future formats can migrate.
 abstract final class BackupCodec {
-  static const int currentVersion = 2;
+  static const int currentVersion = 3;
   static const int minSupportedVersion = 1;
 
   static String encode(BackupData data) {
@@ -157,6 +163,26 @@ abstract final class BackupCodec {
             'sortOrder': countdown.sortOrder,
             'createdAt': countdown.createdAt.toUtc().toIso8601String(),
             'updatedAt': countdown.updatedAt.toUtc().toIso8601String(),
+          },
+      ],
+      'dailyNotes': [
+        for (final note in data.dailyNotes)
+          {
+            'date': note.date.toString(),
+            'text': note.text,
+            'mood': note.mood?.name,
+            'energy': note.energy,
+            'createdAt': note.createdAt.toUtc().toIso8601String(),
+            'updatedAt': note.updatedAt.toUtc().toIso8601String(),
+          },
+      ],
+      'weeklyReflections': [
+        for (final reflection in data.weeklyReflections)
+          {
+            'weekStart': reflection.weekStart.toString(),
+            'text': reflection.text,
+            'createdAt': reflection.createdAt.toUtc().toIso8601String(),
+            'updatedAt': reflection.updatedAt.toUtc().toIso8601String(),
           },
       ],
       'settings': data.settings,
@@ -253,6 +279,34 @@ abstract final class BackupCodec {
       countdowns.add(countdown);
     }
 
+    // v1/v2 backups predate these arrays; missing means empty.
+    final dailyNotes = <DailyNote>[];
+    final noteDates = <String>{};
+    for (final entry in _asOptionalList(map['dailyNotes'], 'dailyNotes')) {
+      final note = _decodeDailyNote(_asMap(entry, 'dailyNotes[]'));
+      if (!noteDates.add(note.date.toString())) {
+        throw BackupFormatException('duplicate daily note: ${note.date}');
+      }
+      dailyNotes.add(note);
+    }
+
+    final weeklyReflections = <WeeklyReflection>[];
+    final reflectionWeeks = <String>{};
+    for (final entry in _asOptionalList(
+      map['weeklyReflections'],
+      'weeklyReflections',
+    )) {
+      final reflection = _decodeWeeklyReflection(
+        _asMap(entry, 'weeklyReflections[]'),
+      );
+      if (!reflectionWeeks.add(reflection.weekStart.toString())) {
+        throw BackupFormatException(
+          'duplicate weekly reflection: ${reflection.weekStart}',
+        );
+      }
+      weeklyReflections.add(reflection);
+    }
+
     final settings = <String, String>{};
     final rawSettings = _asMap(map['settings'], 'settings');
     for (final entry in rawSettings.entries) {
@@ -266,6 +320,8 @@ abstract final class BackupCodec {
       focusSessions: focusSessions,
       todos: todos,
       countdowns: countdowns,
+      dailyNotes: dailyNotes,
+      weeklyReflections: weeklyReflections,
       settings: settings,
     );
   }

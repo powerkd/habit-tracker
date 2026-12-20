@@ -21,7 +21,7 @@ class BackupSection extends ConsumerWidget {
 
     return CupertinoListSection.insetGrouped(
       header: Text(l10n.backupSection),
-      footer: Text(l10n.backupFooterV2),
+      footer: Text(l10n.backupFooterV3),
       children: [
         CupertinoListTile(
           leading: const Icon(CupertinoIcons.share),
@@ -115,6 +115,7 @@ class BackupSection extends ConsumerWidget {
             data.checkIns.length,
             data.todos.length,
             data.countdowns.length,
+            data.dailyNotes.length,
           ),
         ),
         actions: [

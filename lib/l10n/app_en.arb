@@ -108,7 +108,7 @@
   "importBackup": "Import backup",
   "backupFooter": "Export saves all habits, check-ins, and settings as a JSON file. Importing replaces all current data with the backup.",
   "importConfirmTitle": "Replace all data?",
-  "importConfirmMessage": "This backup was exported on {date} and contains {habitCount} habits, {checkInCount} check-in records, {todoCount} to-dos, and {countdownCount} countdowns.\n\nImporting will permanently replace all current data. This cannot be undone.",
+  "importConfirmMessage": "This backup was exported on {date} and contains {habitCount} habits, {checkInCount} check-in records, {todoCount} to-dos, {countdownCount} countdowns, and {noteCount} daily marks.\n\nImporting will permanently replace all current data. This cannot be undone.",
   "@importConfirmMessage": {
     "placeholders": {
       "date": {
@@ -124,6 +124,9 @@
         "type": "int"
       },
       "countdownCount": {
+        "type": "int"
+      },
+      "noteCount": {
         "type": "int"
       }
     }
@@ -338,5 +341,91 @@
     }
   },
   "trayStartFocus25": "Start 25 min focus",
-  "backupFooterV2": "Export saves habits, check-ins, focus sessions, tasks, countdowns, and settings as a JSON file (format v2). Importing replaces all current data; v1 backups still import."
+  "reviewTab": "Review",
+  "shortcutReview": "Go to Review",
+  "dailyNoteSection": "Today's mark",
+  "dailyNotePlaceholder": "One sentence for today…",
+  "dailyNoteEmptyHint": "Leave one sentence and a mood. Thirty seconds is enough.",
+  "moodLabel": "Mood",
+  "moodLow": "Low",
+  "moodTired": "Tired",
+  "moodCalm": "Calm",
+  "moodFocused": "Focused",
+  "moodBright": "Bright",
+  "energyLabel": "Energy",
+  "dailyNoteHistory": "Recent marks",
+  "dailyNoteEditTitle": "Edit mark",
+  "dailyNoteDeleteConfirmTitle": "Delete this mark?",
+  "reviewWeekOf": "Week of {date}",
+  "@reviewWeekOf": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewPreviousWeek": "Previous week",
+  "reviewNextWeek": "Next week",
+  "reviewCompletion": "Habit completion",
+  "reviewFocusTime": "Focus time",
+  "reviewTodosDone": "Tasks done",
+  "reviewMarks": "Daily marks",
+  "reviewVsPrevious": "{delta} vs previous week",
+  "@reviewVsPrevious": {
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewMoodDistribution": "Mood this week",
+  "reviewNotesThisWeek": "This week's marks",
+  "reviewReflectionLabel": "Week reflection",
+  "reviewReflectionPlaceholder": "A few words about this week…",
+  "reviewOverviewTitle": "Habits, last 30 days",
+  "reviewWeekdayTitle": "By weekday, last 90 days",
+  "reviewYearPixels": "Year in Pixels",
+  "reviewModeMood": "Mood",
+  "reviewModeCompletion": "Completion",
+  "reviewModeFocus": "Focus",
+  "reviewPreviousYear": "Previous year",
+  "reviewNextYear": "Next year",
+  "reviewDayHabits": "Habits {completed}/{scheduled}",
+  "@reviewDayHabits": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "scheduled": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewDayFocus": "Focus {minutes} min",
+  "@reviewDayFocus": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewDayTodos": "Tasks done {count}",
+  "@reviewDayTodos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewNoData": "Nothing here yet. Marks will gather as days pass.",
+  "exportSection": "Export data",
+  "exportCheckInsCsv": "Check-ins (CSV)",
+  "exportFocusCsv": "Focus sessions (CSV)",
+  "exportTodosCsv": "Tasks (CSV)",
+  "exportDailyNotesCsv": "Daily marks (CSV)",
+  "exportWeekMarkdown": "This week (Markdown)",
+  "exportDailyNotesMarkdown": "Daily marks (Markdown)",
+  "exportFooter": "CSV and Markdown are for reading and analysis; they cannot be imported back. Keep the JSON backup above for restore.",
+  "exportDataFailedMessage": "The export file could not be created or shared.",
+  "backupFooterV3": "Export saves habits, check-ins, focus sessions, tasks, countdowns, daily marks, and settings as a JSON file (format v3). Importing replaces all current data; v1 and v2 backups still import."
 }

@@ -19,6 +19,7 @@ class PlatformBackupFileGateway implements BackupFileGateway {
     required String fileName,
     required String contents,
     Rect? sharePositionOrigin,
+    String mimeType = 'application/json',
   }) async {
     final desktop =
         defaultTargetPlatform == TargetPlatform.windows ||
@@ -28,7 +29,7 @@ class PlatformBackupFileGateway implements BackupFileGateway {
       final saved = await FilePicker.saveFile(
         fileName: fileName,
         bytes: utf8.encode(contents),
-        mimeType: 'application/json',
+        mimeType: mimeType,
       );
       return saved != null;
     }
@@ -37,7 +38,7 @@ class PlatformBackupFileGateway implements BackupFileGateway {
     await file.writeAsString(contents, flush: true);
     final result = await SharePlus.instance.share(
       ShareParams(
-        files: [XFile(file.path, mimeType: 'application/json')],
+        files: [XFile(file.path, mimeType: mimeType)],
         subject: fileName,
         sharePositionOrigin: sharePositionOrigin,
       ),

@@ -16,6 +16,7 @@ import 'package:habit_tracker/features/habits/application/habit_providers.dart';
 import 'package:habit_tracker/features/focus/application/focus_providers.dart';
 import 'package:habit_tracker/features/focus/presentation/focus_page.dart';
 import 'package:habit_tracker/features/habits/presentation/habits_page.dart';
+import 'package:habit_tracker/features/review/presentation/review_page.dart';
 import 'package:habit_tracker/features/settings/presentation/settings_page.dart';
 import 'package:habit_tracker/l10n/app_localizations.dart';
 
@@ -42,6 +43,7 @@ class _AppShellState extends ConsumerState<AppShell>
   int _index = 0;
   bool _tabBarMinimized = false;
   final _navigatorKeys = [
+    GlobalKey<NavigatorState>(),
     GlobalKey<NavigatorState>(),
     GlobalKey<NavigatorState>(),
     GlobalKey<NavigatorState>(),
@@ -129,8 +131,12 @@ class _AppShellState extends ConsumerState<AppShell>
         _onTabTap(1);
       case LogicalKeyboardKey.digit3:
         _onTabTap(2);
+      case LogicalKeyboardKey.digit4:
+        _onTabTap(3);
       case LogicalKeyboardKey.keyF:
         _onTabTap(1);
+      case LogicalKeyboardKey.keyR:
+        _onTabTap(2);
       case LogicalKeyboardKey.keyN:
         if (_index != 0) _selectTab(0);
         ref.read(newHabitRequestProvider.notifier).request();
@@ -188,6 +194,10 @@ class _AppShellState extends ConsumerState<AppShell>
         label: l10n.habitsTab,
       ),
       GlassTabItem(icon: CupertinoIcons.timer, label: l10n.focusTab),
+      GlassTabItem(
+        icon: CupertinoIcons.chart_bar_square,
+        label: l10n.reviewTab,
+      ),
       GlassTabItem(icon: CupertinoIcons.settings, label: l10n.settingsTab),
     ];
     final content = NotificationListener<UserScrollNotification>(
@@ -197,7 +207,8 @@ class _AppShellState extends ConsumerState<AppShell>
         children: [
           _tabNavigator(0, const HabitsPage()),
           _tabNavigator(1, const FocusPage()),
-          _tabNavigator(2, const SettingsPage()),
+          _tabNavigator(2, const ReviewPage()),
+          _tabNavigator(3, const SettingsPage()),
         ],
       ),
     );

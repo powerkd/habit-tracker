@@ -663,13 +663,14 @@ abstract class AppLocalizations {
   /// No description provided for @importConfirmMessage.
   ///
   /// In en, this message translates to:
-  /// **'This backup was exported on {date} and contains {habitCount} habits, {checkInCount} check-in records, {todoCount} to-dos, and {countdownCount} countdowns.\n\nImporting will permanently replace all current data. This cannot be undone.'**
+  /// **'This backup was exported on {date} and contains {habitCount} habits, {checkInCount} check-in records, {todoCount} to-dos, {countdownCount} countdowns, and {noteCount} daily marks.\n\nImporting will permanently replace all current data. This cannot be undone.'**
   String importConfirmMessage(
     String date,
     int habitCount,
     int checkInCount,
     int todoCount,
     int countdownCount,
+    int noteCount,
   );
 
   /// No description provided for @importReplaceAction.
@@ -1290,11 +1291,299 @@ abstract class AppLocalizations {
   /// **'Start 25 min focus'**
   String get trayStartFocus25;
 
-  /// No description provided for @backupFooterV2.
+  /// No description provided for @reviewTab.
   ///
   /// In en, this message translates to:
-  /// **'Export saves habits, check-ins, focus sessions, tasks, countdowns, and settings as a JSON file (format v2). Importing replaces all current data; v1 backups still import.'**
-  String get backupFooterV2;
+  /// **'Review'**
+  String get reviewTab;
+
+  /// No description provided for @shortcutReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Review'**
+  String get shortcutReview;
+
+  /// No description provided for @dailyNoteSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s mark'**
+  String get dailyNoteSection;
+
+  /// No description provided for @dailyNotePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'One sentence for today…'**
+  String get dailyNotePlaceholder;
+
+  /// No description provided for @dailyNoteEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave one sentence and a mood. Thirty seconds is enough.'**
+  String get dailyNoteEmptyHint;
+
+  /// No description provided for @moodLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood'**
+  String get moodLabel;
+
+  /// No description provided for @moodLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get moodLow;
+
+  /// No description provided for @moodTired.
+  ///
+  /// In en, this message translates to:
+  /// **'Tired'**
+  String get moodTired;
+
+  /// No description provided for @moodCalm.
+  ///
+  /// In en, this message translates to:
+  /// **'Calm'**
+  String get moodCalm;
+
+  /// No description provided for @moodFocused.
+  ///
+  /// In en, this message translates to:
+  /// **'Focused'**
+  String get moodFocused;
+
+  /// No description provided for @moodBright.
+  ///
+  /// In en, this message translates to:
+  /// **'Bright'**
+  String get moodBright;
+
+  /// No description provided for @energyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy'**
+  String get energyLabel;
+
+  /// No description provided for @dailyNoteHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent marks'**
+  String get dailyNoteHistory;
+
+  /// No description provided for @dailyNoteEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit mark'**
+  String get dailyNoteEditTitle;
+
+  /// No description provided for @dailyNoteDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this mark?'**
+  String get dailyNoteDeleteConfirmTitle;
+
+  /// No description provided for @reviewWeekOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Week of {date}'**
+  String reviewWeekOf(String date);
+
+  /// No description provided for @reviewPreviousWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous week'**
+  String get reviewPreviousWeek;
+
+  /// No description provided for @reviewNextWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get reviewNextWeek;
+
+  /// No description provided for @reviewCompletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit completion'**
+  String get reviewCompletion;
+
+  /// No description provided for @reviewFocusTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus time'**
+  String get reviewFocusTime;
+
+  /// No description provided for @reviewTodosDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks done'**
+  String get reviewTodosDone;
+
+  /// No description provided for @reviewMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily marks'**
+  String get reviewMarks;
+
+  /// No description provided for @reviewVsPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'{delta} vs previous week'**
+  String reviewVsPrevious(String delta);
+
+  /// No description provided for @reviewMoodDistribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood this week'**
+  String get reviewMoodDistribution;
+
+  /// No description provided for @reviewNotesThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week\'s marks'**
+  String get reviewNotesThisWeek;
+
+  /// No description provided for @reviewReflectionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Week reflection'**
+  String get reviewReflectionLabel;
+
+  /// No description provided for @reviewReflectionPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'A few words about this week…'**
+  String get reviewReflectionPlaceholder;
+
+  /// No description provided for @reviewOverviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Habits, last 30 days'**
+  String get reviewOverviewTitle;
+
+  /// No description provided for @reviewWeekdayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'By weekday, last 90 days'**
+  String get reviewWeekdayTitle;
+
+  /// No description provided for @reviewYearPixels.
+  ///
+  /// In en, this message translates to:
+  /// **'Year in Pixels'**
+  String get reviewYearPixels;
+
+  /// No description provided for @reviewModeMood.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood'**
+  String get reviewModeMood;
+
+  /// No description provided for @reviewModeCompletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Completion'**
+  String get reviewModeCompletion;
+
+  /// No description provided for @reviewModeFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus'**
+  String get reviewModeFocus;
+
+  /// No description provided for @reviewPreviousYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous year'**
+  String get reviewPreviousYear;
+
+  /// No description provided for @reviewNextYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Next year'**
+  String get reviewNextYear;
+
+  /// No description provided for @reviewDayHabits.
+  ///
+  /// In en, this message translates to:
+  /// **'Habits {completed}/{scheduled}'**
+  String reviewDayHabits(int completed, int scheduled);
+
+  /// No description provided for @reviewDayFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus {minutes} min'**
+  String reviewDayFocus(int minutes);
+
+  /// No description provided for @reviewDayTodos.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks done {count}'**
+  String reviewDayTodos(int count);
+
+  /// No description provided for @reviewNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet. Marks will gather as days pass.'**
+  String get reviewNoData;
+
+  /// No description provided for @exportSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Export data'**
+  String get exportSection;
+
+  /// No description provided for @exportCheckInsCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-ins (CSV)'**
+  String get exportCheckInsCsv;
+
+  /// No description provided for @exportFocusCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus sessions (CSV)'**
+  String get exportFocusCsv;
+
+  /// No description provided for @exportTodosCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks (CSV)'**
+  String get exportTodosCsv;
+
+  /// No description provided for @exportDailyNotesCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily marks (CSV)'**
+  String get exportDailyNotesCsv;
+
+  /// No description provided for @exportWeekMarkdown.
+  ///
+  /// In en, this message translates to:
+  /// **'This week (Markdown)'**
+  String get exportWeekMarkdown;
+
+  /// No description provided for @exportDailyNotesMarkdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily marks (Markdown)'**
+  String get exportDailyNotesMarkdown;
+
+  /// No description provided for @exportFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'CSV and Markdown are for reading and analysis; they cannot be imported back. Keep the JSON backup above for restore.'**
+  String get exportFooter;
+
+  /// No description provided for @exportDataFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The export file could not be created or shared.'**
+  String get exportDataFailedMessage;
+
+  /// No description provided for @backupFooterV3.
+  ///
+  /// In en, this message translates to:
+  /// **'Export saves habits, check-ins, focus sessions, tasks, countdowns, daily marks, and settings as a JSON file (format v3). Importing replaces all current data; v1 and v2 backups still import.'**
+  String get backupFooterV3;
 }
 
 class _AppLocalizationsDelegate

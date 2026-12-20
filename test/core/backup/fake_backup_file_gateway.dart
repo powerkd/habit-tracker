@@ -24,6 +24,7 @@ class FakeBackupFileGateway implements BackupFileGateway {
   String? sharedFileName;
   String? sharedContents;
   Rect? sharedOrigin;
+  String? sharedMimeType;
   int shareCalls = 0;
   int pickCalls = 0;
 
@@ -32,11 +33,13 @@ class FakeBackupFileGateway implements BackupFileGateway {
     required String fileName,
     required String contents,
     Rect? sharePositionOrigin,
+    String mimeType = 'application/json',
   }) async {
     shareCalls++;
     sharedFileName = fileName;
     sharedContents = contents;
     sharedOrigin = sharePositionOrigin;
+    sharedMimeType = mimeType;
     if (shareGate != null) await shareGate!.future;
     if (shareError != null) throw shareError!;
     return shareResult;

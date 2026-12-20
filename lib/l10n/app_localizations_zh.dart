@@ -303,8 +303,9 @@ class AppLocalizationsZh extends AppLocalizations {
     int checkInCount,
     int todoCount,
     int countdownCount,
+    int noteCount,
   ) {
-    return '這份備份匯出於 $date，包含 $habitCount 個習慣、$checkInCount 筆打卡紀錄、$todoCount 個待辦與 $countdownCount 個倒數日。\n\n匯入會永久取代目前的全部資料，無法復原。';
+    return '這份備份匯出於 $date，包含 $habitCount 個習慣、$checkInCount 筆打卡、$todoCount 個待辦、$countdownCount 個倒數日與 $noteCount 則每日一痕。\n\n匯入會永久取代目前所有資料，無法復原。';
   }
 
   @override
@@ -647,8 +648,163 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trayStartFocus25 => '開始 25 分鐘專注';
 
   @override
-  String get backupFooterV2 =>
-      '匯出會把習慣、打卡、專注紀錄、待辦、倒數日與設定存成 JSON 檔（格式 v2）。匯入會整包取代目前資料；v1 備份仍可匯入。';
+  String get reviewTab => '回顧';
+
+  @override
+  String get shortcutReview => '前往回顧';
+
+  @override
+  String get dailyNoteSection => '今日一痕';
+
+  @override
+  String get dailyNotePlaceholder => '為今天留一句話…';
+
+  @override
+  String get dailyNoteEmptyHint => '留一句話、選一個心情，三十秒就夠。';
+
+  @override
+  String get moodLabel => '心情';
+
+  @override
+  String get moodLow => '低落';
+
+  @override
+  String get moodTired => '疲累';
+
+  @override
+  String get moodCalm => '平穩';
+
+  @override
+  String get moodFocused => '專注';
+
+  @override
+  String get moodBright => '開心';
+
+  @override
+  String get energyLabel => '精力';
+
+  @override
+  String get dailyNoteHistory => '最近的日痕';
+
+  @override
+  String get dailyNoteEditTitle => '編輯日痕';
+
+  @override
+  String get dailyNoteDeleteConfirmTitle => '刪除這則日痕？';
+
+  @override
+  String reviewWeekOf(String date) {
+    return '$date 那一週';
+  }
+
+  @override
+  String get reviewPreviousWeek => '上一週';
+
+  @override
+  String get reviewNextWeek => '下一週';
+
+  @override
+  String get reviewCompletion => '習慣完成率';
+
+  @override
+  String get reviewFocusTime => '專注時間';
+
+  @override
+  String get reviewTodosDone => '完成待辦';
+
+  @override
+  String get reviewMarks => '每日一痕';
+
+  @override
+  String reviewVsPrevious(String delta) {
+    return '與上一週相比 $delta';
+  }
+
+  @override
+  String get reviewMoodDistribution => '本週心情';
+
+  @override
+  String get reviewNotesThisWeek => '本週的日痕';
+
+  @override
+  String get reviewReflectionLabel => '本週反思';
+
+  @override
+  String get reviewReflectionPlaceholder => '為這一週留幾句話…';
+
+  @override
+  String get reviewOverviewTitle => '各習慣近 30 天';
+
+  @override
+  String get reviewWeekdayTitle => '星期分布（近 90 天）';
+
+  @override
+  String get reviewYearPixels => '年度像素圖';
+
+  @override
+  String get reviewModeMood => '心情';
+
+  @override
+  String get reviewModeCompletion => '完成率';
+
+  @override
+  String get reviewModeFocus => '專注';
+
+  @override
+  String get reviewPreviousYear => '上一年';
+
+  @override
+  String get reviewNextYear => '下一年';
+
+  @override
+  String reviewDayHabits(int completed, int scheduled) {
+    return '習慣 $completed/$scheduled';
+  }
+
+  @override
+  String reviewDayFocus(int minutes) {
+    return '專注 $minutes 分鐘';
+  }
+
+  @override
+  String reviewDayTodos(int count) {
+    return '完成待辦 $count';
+  }
+
+  @override
+  String get reviewNoData => '還沒有資料，日子過去就會慢慢累積。';
+
+  @override
+  String get exportSection => '匯出資料';
+
+  @override
+  String get exportCheckInsCsv => '打卡紀錄（CSV）';
+
+  @override
+  String get exportFocusCsv => '專注紀錄（CSV）';
+
+  @override
+  String get exportTodosCsv => '待辦（CSV）';
+
+  @override
+  String get exportDailyNotesCsv => '每日一痕（CSV）';
+
+  @override
+  String get exportWeekMarkdown => '本週回顧（Markdown）';
+
+  @override
+  String get exportDailyNotesMarkdown => '每日一痕（Markdown）';
+
+  @override
+  String get exportFooter =>
+      'CSV 與 Markdown 是給閱讀與分析用的，無法匯入還原；還原請保留上方的 JSON 備份。';
+
+  @override
+  String get exportDataFailedMessage => '匯出檔案無法建立或分享。';
+
+  @override
+  String get backupFooterV3 =>
+      '匯出會把習慣、打卡、專注紀錄、待辦、倒數日、每日一痕與設定存成 JSON 檔（格式 v3）。匯入會整包取代目前資料；v1、v2 備份仍可匯入。';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -949,8 +1105,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
     int checkInCount,
     int todoCount,
     int countdownCount,
+    int noteCount,
   ) {
-    return '這份備份匯出於 $date，包含 $habitCount 個習慣、$checkInCount 筆打卡紀錄、$todoCount 個待辦與 $countdownCount 個倒數日。\n\n匯入會永久取代目前的全部資料，無法復原。';
+    return '這份備份匯出於 $date，包含 $habitCount 個習慣、$checkInCount 筆打卡、$todoCount 個待辦、$countdownCount 個倒數日與 $noteCount 則每日一痕。\n\n匯入會永久取代目前所有資料，無法復原。';
   }
 
   @override
@@ -1293,6 +1450,161 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get trayStartFocus25 => '開始 25 分鐘專注';
 
   @override
-  String get backupFooterV2 =>
-      '匯出會把習慣、打卡、專注紀錄、待辦、倒數日與設定存成 JSON 檔（格式 v2）。匯入會整包取代目前資料；v1 備份仍可匯入。';
+  String get reviewTab => '回顧';
+
+  @override
+  String get shortcutReview => '前往回顧';
+
+  @override
+  String get dailyNoteSection => '今日一痕';
+
+  @override
+  String get dailyNotePlaceholder => '為今天留一句話…';
+
+  @override
+  String get dailyNoteEmptyHint => '留一句話、選一個心情，三十秒就夠。';
+
+  @override
+  String get moodLabel => '心情';
+
+  @override
+  String get moodLow => '低落';
+
+  @override
+  String get moodTired => '疲累';
+
+  @override
+  String get moodCalm => '平穩';
+
+  @override
+  String get moodFocused => '專注';
+
+  @override
+  String get moodBright => '開心';
+
+  @override
+  String get energyLabel => '精力';
+
+  @override
+  String get dailyNoteHistory => '最近的日痕';
+
+  @override
+  String get dailyNoteEditTitle => '編輯日痕';
+
+  @override
+  String get dailyNoteDeleteConfirmTitle => '刪除這則日痕？';
+
+  @override
+  String reviewWeekOf(String date) {
+    return '$date 那一週';
+  }
+
+  @override
+  String get reviewPreviousWeek => '上一週';
+
+  @override
+  String get reviewNextWeek => '下一週';
+
+  @override
+  String get reviewCompletion => '習慣完成率';
+
+  @override
+  String get reviewFocusTime => '專注時間';
+
+  @override
+  String get reviewTodosDone => '完成待辦';
+
+  @override
+  String get reviewMarks => '每日一痕';
+
+  @override
+  String reviewVsPrevious(String delta) {
+    return '與上一週相比 $delta';
+  }
+
+  @override
+  String get reviewMoodDistribution => '本週心情';
+
+  @override
+  String get reviewNotesThisWeek => '本週的日痕';
+
+  @override
+  String get reviewReflectionLabel => '本週反思';
+
+  @override
+  String get reviewReflectionPlaceholder => '為這一週留幾句話…';
+
+  @override
+  String get reviewOverviewTitle => '各習慣近 30 天';
+
+  @override
+  String get reviewWeekdayTitle => '星期分布（近 90 天）';
+
+  @override
+  String get reviewYearPixels => '年度像素圖';
+
+  @override
+  String get reviewModeMood => '心情';
+
+  @override
+  String get reviewModeCompletion => '完成率';
+
+  @override
+  String get reviewModeFocus => '專注';
+
+  @override
+  String get reviewPreviousYear => '上一年';
+
+  @override
+  String get reviewNextYear => '下一年';
+
+  @override
+  String reviewDayHabits(int completed, int scheduled) {
+    return '習慣 $completed/$scheduled';
+  }
+
+  @override
+  String reviewDayFocus(int minutes) {
+    return '專注 $minutes 分鐘';
+  }
+
+  @override
+  String reviewDayTodos(int count) {
+    return '完成待辦 $count';
+  }
+
+  @override
+  String get reviewNoData => '還沒有資料，日子過去就會慢慢累積。';
+
+  @override
+  String get exportSection => '匯出資料';
+
+  @override
+  String get exportCheckInsCsv => '打卡紀錄（CSV）';
+
+  @override
+  String get exportFocusCsv => '專注紀錄（CSV）';
+
+  @override
+  String get exportTodosCsv => '待辦（CSV）';
+
+  @override
+  String get exportDailyNotesCsv => '每日一痕（CSV）';
+
+  @override
+  String get exportWeekMarkdown => '本週回顧（Markdown）';
+
+  @override
+  String get exportDailyNotesMarkdown => '每日一痕（Markdown）';
+
+  @override
+  String get exportFooter =>
+      'CSV 與 Markdown 是給閱讀與分析用的，無法匯入還原；還原請保留上方的 JSON 備份。';
+
+  @override
+  String get exportDataFailedMessage => '匯出檔案無法建立或分享。';
+
+  @override
+  String get backupFooterV3 =>
+      '匯出會把習慣、打卡、專注紀錄、待辦、倒數日、每日一痕與設定存成 JSON 檔（格式 v3）。匯入會整包取代目前資料；v1、v2 備份仍可匯入。';
 }

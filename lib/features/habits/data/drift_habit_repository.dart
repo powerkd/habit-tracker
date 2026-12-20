@@ -152,6 +152,15 @@ class DriftHabitRepository implements HabitRepository {
     );
   }
 
+  @override
+  Stream<List<CheckIn>> watchAllCheckIns() {
+    final query = _database.select(_database.checkIns)
+      ..orderBy([(row) => OrderingTerm.asc(row.date)]);
+    return query.watch().map(
+      (rows) => rows.map((row) => row.toDomain()).toList(),
+    );
+  }
+
   Future<int> _nextSortOrder() async {
     final maxSort = _database.habits.sortOrder.max();
     final query = _database.selectOnly(_database.habits)..addColumns([maxSort]);

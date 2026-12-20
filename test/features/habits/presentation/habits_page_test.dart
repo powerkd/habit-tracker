@@ -442,6 +442,9 @@ void main() {
     expect(find.byKey(const ValueKey('focus-start')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('glass-tab-2')));
     await tester.pumpAndSettle();
+    expect(find.text('Year in Pixels'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('glass-tab-3')));
+    await tester.pumpAndSettle();
     expect(find.text('Appearance'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('glass-tab-0')));
     await tester.pumpAndSettle();

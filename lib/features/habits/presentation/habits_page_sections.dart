@@ -16,6 +16,13 @@ extension _HabitsPageSections on _HabitsPageState {
     if (ref.read(activeDestinationProvider) != 0) return false;
     if (Navigator.of(context, rootNavigator: true).canPop()) return false;
     if (Navigator.of(context).canPop()) return false;
+    // Never steal keys from an inline text field (daily note):
+    // Space/Backspace/arrows belong to typing there.
+    final focusContext = FocusManager.instance.primaryFocus?.context;
+    if (focusContext != null &&
+        focusContext.findAncestorWidgetOfExactType<EditableText>() != null) {
+      return false;
+    }
     final key = event.logicalKey;
     if (key == LogicalKeyboardKey.arrowDown ||
         key == LogicalKeyboardKey.arrowUp) {

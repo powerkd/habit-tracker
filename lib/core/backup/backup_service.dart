@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:habit_tracker/core/backup/backup_codec.dart';
 import 'package:habit_tracker/core/database/app_database.dart';
 import 'package:habit_tracker/features/countdowns/data/drift_countdown_repository.dart';
+import 'package:habit_tracker/features/daily_notes/data/drift_daily_note_repository.dart';
 import 'package:habit_tracker/features/focus/data/drift_focus_repository.dart';
 import 'package:habit_tracker/features/habits/data/habit_mappers.dart';
 import 'package:habit_tracker/features/todos/data/drift_todo_repository.dart';
@@ -35,6 +36,12 @@ class BackupService {
     final countdownRows = await (_database.select(
       _database.countdowns,
     )..orderBy([(row) => OrderingTerm.asc(row.sortOrder)])).get();
+    final noteRows = await (_database.select(
+      _database.dailyNotes,
+    )..orderBy([(row) => OrderingTerm.asc(row.date)])).get();
+    final reflectionRows = await (_database.select(
+      _database.weeklyReflections,
+    )..orderBy([(row) => OrderingTerm.asc(row.weekStart)])).get();
     final settingRows = await _database.select(_database.settings).get();
     return BackupCodec.encode(
       BackupData(
@@ -44,6 +51,8 @@ class BackupService {
         focusSessions: focusRows.map((row) => row.toDomain()).toList(),
         todos: todoRows.map((row) => row.toDomain()).toList(),
         countdowns: countdownRows.map((row) => row.toDomain()).toList(),
+        dailyNotes: noteRows.map((row) => row.toDomain()).toList(),
+        weeklyReflections: reflectionRows.map((row) => row.toDomain()).toList(),
         settings: {for (final row in settingRows) row.key: row.value},
       ),
     );
@@ -61,6 +70,8 @@ class BackupService {
       await _database.delete(_database.focusSessions).go();
       await _database.delete(_database.todos).go();
       await _database.delete(_database.countdowns).go();
+      await _database.delete(_database.dailyNotes).go();
+      await _database.delete(_database.weeklyReflections).go();
       await _database.delete(_database.checkIns).go();
       await _database.delete(_database.habits).go();
       await _database.delete(_database.settings).go();
@@ -84,6 +95,14 @@ class BackupService {
         batch.insertAll(
           _database.countdowns,
           data.countdowns.map((c) => c.toCompanion()).toList(),
+        );
+        batch.insertAll(
+          _database.dailyNotes,
+          data.dailyNotes.map((n) => n.toCompanion()).toList(),
+        );
+        batch.insertAll(
+          _database.weeklyReflections,
+          data.weeklyReflections.map((r) => r.toCompanion()).toList(),
         );
         batch.insertAll(_database.settings, [
           for (final entry in data.settings.entries)

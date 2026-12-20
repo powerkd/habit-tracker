@@ -150,4 +150,9 @@ class FakeHabitRepository implements HabitRepository {
       () => _checkIns.values.where((c) => c.habitId == habitId).toList(),
     );
   }
+
+  @override
+  Stream<List<CheckIn>> watchAllCheckIns() {
+    return _watch(() => _checkIns.values.toList());
+  }
 }

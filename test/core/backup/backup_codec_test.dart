@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/core/backup/backup_codec.dart';
 import 'package:habit_tracker/features/countdowns/domain/countdown.dart';
+import 'package:habit_tracker/features/daily_notes/domain/daily_note.dart';
 import 'package:habit_tracker/features/focus/domain/focus_session.dart';
 import 'package:habit_tracker/features/habits/domain/check_in.dart';
 import 'package:habit_tracker/features/habits/domain/habit.dart';
@@ -60,6 +61,20 @@ void main() {
     createdAt: DateTime.utc(2026, 12, 14, 8),
     updatedAt: DateTime.utc(2026, 12, 14, 8),
   );
+  final dailyNote = DailyNote(
+    date: LocalDate(2026, 12, 14),
+    text: 'Finished linear algebra ch.1',
+    mood: Mood.focused,
+    energy: 4,
+    createdAt: DateTime.utc(2026, 12, 14, 22),
+    updatedAt: DateTime.utc(2026, 12, 14, 22),
+  );
+  final reflection = WeeklyReflection(
+    weekStart: LocalDate(2026, 12, 14),
+    text: 'Steady week',
+    createdAt: DateTime.utc(2026, 12, 20, 22),
+    updatedAt: DateTime.utc(2026, 12, 20, 22),
+  );
   final data = BackupData(
     exportedAt: DateTime.utc(2026, 12, 14, 10),
     habits: [habit],
@@ -67,6 +82,8 @@ void main() {
     focusSessions: [focusSession],
     todos: [todo],
     countdowns: [countdown],
+    dailyNotes: [dailyNote],
+    weeklyReflections: [reflection],
     settings: const {'themeMode': 'dark', 'accentColor': 'purple'},
   );
 
@@ -74,19 +91,21 @@ void main() {
     final encoded = BackupCodec.encode(data);
     final decoded = BackupCodec.decode(encoded);
 
-    expect(jsonDecode(encoded)['version'], 2);
+    expect(jsonDecode(encoded)['version'], 3);
     expect(decoded.exportedAt, data.exportedAt);
     expect(decoded.habits, [habit]);
     expect(decoded.checkIns, [checkIn]);
     expect(decoded.focusSessions, [focusSession]);
     expect(decoded.todos, [todo]);
     expect(decoded.countdowns, [countdown]);
+    expect(decoded.dailyNotes, [dailyNote]);
+    expect(decoded.weeklyReflections, [reflection]);
     expect(decoded.settings, data.settings);
   });
 
   test('rejects unsupported version', () {
     final map = jsonDecode(BackupCodec.encode(data)) as Map<String, Object?>;
-    map['version'] = 3;
+    map['version'] = 4;
     expect(
       () => BackupCodec.decode(jsonEncode(map)),
       throwsA(isA<BackupFormatException>()),
@@ -99,11 +118,54 @@ void main() {
     map.remove('focusSessions');
     map.remove('todos');
     map.remove('countdowns');
+    map.remove('dailyNotes');
+    map.remove('weeklyReflections');
     final decoded = BackupCodec.decode(jsonEncode(map));
     expect(decoded.habits, [habit]);
     expect(decoded.focusSessions, isEmpty);
     expect(decoded.todos, isEmpty);
     expect(decoded.countdowns, isEmpty);
+    expect(decoded.dailyNotes, isEmpty);
+    expect(decoded.weeklyReflections, isEmpty);
+  });
+
+  test('imports a v2 backup with empty note arrays', () {
+    final map = jsonDecode(BackupCodec.encode(data)) as Map<String, Object?>;
+    map['version'] = 2;
+    map.remove('dailyNotes');
+    map.remove('weeklyReflections');
+    final decoded = BackupCodec.decode(jsonEncode(map));
+    expect(decoded.focusSessions, [focusSession]);
+    expect(decoded.dailyNotes, isEmpty);
+    expect(decoded.weeklyReflections, isEmpty);
+  });
+
+  test('rejects duplicate daily notes and invalid mood/energy', () {
+    final duplicate = BackupData(
+      exportedAt: data.exportedAt,
+      habits: const [],
+      checkIns: const [],
+      dailyNotes: [dailyNote, dailyNote],
+      settings: const {},
+    );
+    expect(
+      () => BackupCodec.decode(BackupCodec.encode(duplicate)),
+      throwsA(isA<BackupFormatException>()),
+    );
+    final map = jsonDecode(BackupCodec.encode(data)) as Map<String, Object?>;
+    final notes = map['dailyNotes']! as List<Object?>;
+    (notes.single! as Map<String, Object?>)['mood'] = 'ecstatic';
+    expect(
+      () => BackupCodec.decode(jsonEncode(map)),
+      throwsA(isA<BackupFormatException>()),
+    );
+    final map2 = jsonDecode(BackupCodec.encode(data)) as Map<String, Object?>;
+    final notes2 = map2['dailyNotes']! as List<Object?>;
+    (notes2.single! as Map<String, Object?>)['energy'] = 9;
+    expect(
+      () => BackupCodec.decode(jsonEncode(map2)),
+      throwsA(isA<BackupFormatException>()),
+    );
   });
 
   test('rejects focus session for unknown habit and duplicates', () {
