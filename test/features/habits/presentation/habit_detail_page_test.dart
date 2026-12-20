@@ -146,16 +146,34 @@ void main() {
     await tester.tap(find.text('Read'));
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(
+    await tester.scrollUntilVisible(
       find.byKey(const ValueKey('calendar-day-2026-12-12')),
+      200,
+      scrollable: find.descendant(
+        of: find.byType(HabitDetailPage),
+        matching: find.byType(Scrollable),
+      ),
     );
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('calendar-day-2026-12-12')));
     await tester.pumpAndSettle();
+    // Trend bars push the day detail below the fold.
+    await _scrollToDayDetail(tester);
     expect(find.textContaining('In progress'), findsOneWidget);
     expect(find.textContaining('1 / 2'), findsOneWidget);
 
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('calendar-day-2026-12-11')),
+      -200,
+      scrollable: find.descendant(
+        of: find.byType(HabitDetailPage),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('calendar-day-2026-12-11')));
     await tester.pumpAndSettle();
+    await _scrollToDayDetail(tester);
     expect(find.textContaining('Missed'), findsOneWidget);
 
     await tester.ensureVisible(
