@@ -104,6 +104,16 @@ void main() {
     expect(find.text('5'), findsWidgets);
 
     // Calendar shows December 2026; next month is disabled.
+    // Trend bars push the calendar down; scroll it into view.
+    await tester.scrollUntilVisible(
+      find.text('December 2026'),
+      200,
+      scrollable: find.descendant(
+        of: find.byType(HabitDetailPage),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.pumpAndSettle();
     expect(find.text('December 2026'), findsOneWidget);
     final nextButton = tester.widget<CupertinoButton>(
       find.byKey(const ValueKey('calendar-next-month')),

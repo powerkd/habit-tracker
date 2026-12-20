@@ -124,12 +124,16 @@ void main() {
     await gesture.addPointer(location: Offset.zero);
     await gesture.moveTo(tester.getCenter(find.text('Read')));
     await tester.pumpAndSettle();
-    final opacity = tester.widget<AnimatedOpacity>(
-      find.ancestor(
-        of: find.byKey(const ValueKey('decrement-read')),
-        matching: find.byType(AnimatedOpacity),
-      ),
-    );
+    // Nearest AnimatedOpacity ancestor is the hover fade (the
+    // destination stack has one further up).
+    final opacity = tester
+        .widgetList<AnimatedOpacity>(
+          find.ancestor(
+            of: find.byKey(const ValueKey('decrement-read')),
+            matching: find.byType(AnimatedOpacity),
+          ),
+        )
+        .first;
     expect(opacity.opacity, 1);
     await tester.tap(find.byKey(const ValueKey('decrement-read')));
     await tester.pumpAndSettle();
