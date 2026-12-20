@@ -97,14 +97,29 @@ jobs:
         with:
           name: habit-tracker-windows
           path: habit-tracker-windows.zip
-      # Inno Setup ships on the windows-latest runner image.
+      # Inno Setup ships on the windows-latest runner image, but
+      # its install folder varies by version (6 vs 7, x86 vs x64),
+      # so locate ISCC instead of hard-coding one path.
       - name: Build installer (Inno Setup)
         shell: pwsh
         run: |
           $version = (Select-String -Path pubspec.yaml -Pattern '^version:\s*(\S+)').Matches[0].Groups[1].Value.Split('+')[0]
-          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DAppVersion=$version" installer\habit_tracker.iss
+          $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) {
+            $candidates = @(
+              "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+              "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
+              "${env:ProgramFiles(x86)}\Inno Setup 7\ISCC.exe",
+              "$env:ProgramFiles\Inno Setup 7\ISCC.exe"
+            )
+            $iscc = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          }
+          if (-not $iscc) { throw "ISCC.exe not found on this runner" }
+          Write-Host "Using $iscc"
+          & $iscc "/DAppVersion=$version" installer\habit_tracker.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:
           name: habit-tracker-windows-installer
-          path: build/installer/HabitTracker-Setup.exe
+          path: build/installer/Daymark-Setup.exe
+          if-no-files-found: error
