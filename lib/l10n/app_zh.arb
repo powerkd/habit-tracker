@@ -600,5 +600,20 @@
   "calendarLegendCompleted": "完成",
   "calendarLegendPartial": "部分完成",
   "calendarLegendMissed": "未完成",
-  "calendarLegendRest": "休息"
+  "calendarLegendRest": "休息",
+  "commandPaletteTitle": "命令面板",
+  "commandPaletteHint": "搜尋命令…",
+  "commandPaletteEmpty": "沒有符合的命令",
+  "commandGoTo": "前往",
+  "commandCheckIn": "打卡",
+  "commandOpenHabit": "開啟習慣",
+  "commandNewTodo": "新增待辦…",
+  "commandTodoHint": "輸入待辦內容，Enter 新增",
+  "commandStartFocus": "開始專注",
+  "commandMinutes": "分鐘",
+  "commandExportBackup": "匯出備份",
+  "commandToggleTheme": "切換主題",
+  "commandToggleLanguage": "切換語言",
+  "shortcutCommandPalette": "命令面板",
+  "commandPaletteSettingsHint": "Ctrl+K 開啟命令面板"
 }

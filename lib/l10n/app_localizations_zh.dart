@@ -1096,6 +1096,51 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get calendarLegendRest => '休息';
+
+  @override
+  String get commandPaletteTitle => '命令面板';
+
+  @override
+  String get commandPaletteHint => '搜尋命令…';
+
+  @override
+  String get commandPaletteEmpty => '沒有符合的命令';
+
+  @override
+  String get commandGoTo => '前往';
+
+  @override
+  String get commandCheckIn => '打卡';
+
+  @override
+  String get commandOpenHabit => '開啟習慣';
+
+  @override
+  String get commandNewTodo => '新增待辦…';
+
+  @override
+  String get commandTodoHint => '輸入待辦內容，Enter 新增';
+
+  @override
+  String get commandStartFocus => '開始專注';
+
+  @override
+  String get commandMinutes => '分鐘';
+
+  @override
+  String get commandExportBackup => '匯出備份';
+
+  @override
+  String get commandToggleTheme => '切換主題';
+
+  @override
+  String get commandToggleLanguage => '切換語言';
+
+  @override
+  String get shortcutCommandPalette => '命令面板';
+
+  @override
+  String get commandPaletteSettingsHint => 'Ctrl+K 開啟命令面板';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -2189,4 +2234,49 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get calendarLegendRest => '休息';
+
+  @override
+  String get commandPaletteTitle => '命令面板';
+
+  @override
+  String get commandPaletteHint => '搜尋命令…';
+
+  @override
+  String get commandPaletteEmpty => '沒有符合的命令';
+
+  @override
+  String get commandGoTo => '前往';
+
+  @override
+  String get commandCheckIn => '打卡';
+
+  @override
+  String get commandOpenHabit => '開啟習慣';
+
+  @override
+  String get commandNewTodo => '新增待辦…';
+
+  @override
+  String get commandTodoHint => '輸入待辦內容，Enter 新增';
+
+  @override
+  String get commandStartFocus => '開始專注';
+
+  @override
+  String get commandMinutes => '分鐘';
+
+  @override
+  String get commandExportBackup => '匯出備份';
+
+  @override
+  String get commandToggleTheme => '切換主題';
+
+  @override
+  String get commandToggleLanguage => '切換語言';
+
+  @override
+  String get shortcutCommandPalette => '命令面板';
+
+  @override
+  String get commandPaletteSettingsHint => 'Ctrl+K 開啟命令面板';
 }

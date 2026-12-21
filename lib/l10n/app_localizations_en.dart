@@ -1114,4 +1114,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calendarLegendRest => 'Rest';
+
+  @override
+  String get commandPaletteTitle => 'Command palette';
+
+  @override
+  String get commandPaletteHint => 'Search commands…';
+
+  @override
+  String get commandPaletteEmpty => 'No matching commands';
+
+  @override
+  String get commandGoTo => 'Go to';
+
+  @override
+  String get commandCheckIn => 'Check in';
+
+  @override
+  String get commandOpenHabit => 'Open habit';
+
+  @override
+  String get commandNewTodo => 'New task…';
+
+  @override
+  String get commandTodoHint => 'Type a task, Enter to add';
+
+  @override
+  String get commandStartFocus => 'Start focus';
+
+  @override
+  String get commandMinutes => 'min';
+
+  @override
+  String get commandExportBackup => 'Export backup';
+
+  @override
+  String get commandToggleTheme => 'Toggle theme';
+
+  @override
+  String get commandToggleLanguage => 'Toggle language';
+
+  @override
+  String get shortcutCommandPalette => 'Command palette';
+
+  @override
+  String get commandPaletteSettingsHint => 'Ctrl+K opens the command palette';
 }

@@ -268,6 +268,7 @@ class SettingsPage extends ConsumerWidget {
                   ),
                   CupertinoListTile(
                     title: Text(l10n.keyboardShortcutsLabel),
+                    subtitle: Text(l10n.commandPaletteSettingsHint),
                     trailing: const CupertinoListTileChevron(),
                     onTap: () => showKeyboardShortcutsDialog(
                       context,

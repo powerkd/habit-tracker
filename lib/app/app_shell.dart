@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter/services.dart'
     show HardwareKeyboard, KeyDownEvent, LogicalKeyboardKey, SystemNavigator;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:habit_tracker/app/command_palette_dialog.dart';
 import 'package:habit_tracker/app/desktop_layout.dart';
 import 'package:habit_tracker/app/glass_sidebar.dart';
 import 'package:habit_tracker/app/glass_tab_bar.dart';
@@ -49,6 +50,7 @@ class AppShell extends ConsumerStatefulWidget {
 class _AppShellState extends ConsumerState<AppShell>
     with WidgetsBindingObserver {
   int _index = 0;
+  bool _paletteOpen = false;
   bool _tabBarMinimized = false;
   final _navigatorKeys = [
     GlobalKey<NavigatorState>(),
@@ -123,6 +125,22 @@ class _AppShellState extends ConsumerState<AppShell>
   /// (form dialog/sheet handle their own Escape and text input).
   bool _onHardwareKey(KeyEvent event) {
     if (event is! KeyDownEvent || !mounted) return false;
+    // Ctrl+K / Cmd+K opens the command palette from anywhere,
+    // including while a text field has focus; pressing it again
+    // while open closes it.
+    final keyboard0 = HardwareKeyboard.instance;
+    if (event.logicalKey == LogicalKeyboardKey.keyK &&
+        (keyboard0.isControlPressed || keyboard0.isMetaPressed)) {
+      if (_paletteOpen) {
+        Navigator.of(context, rootNavigator: true).pop();
+      } else if (!ref.read(trayPanelProvider)) {
+        _paletteOpen = true;
+        unawaited(
+          showCommandPalette(context).whenComplete(() => _paletteOpen = false),
+        );
+      }
+      return true;
+    }
     if (Navigator.of(context, rootNavigator: true).canPop()) return false;
     if (event.logicalKey == LogicalKeyboardKey.escape) {
       _onSystemBack(fromEscape: true);

@@ -2112,6 +2112,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rest'**
   String get calendarLegendRest;
+
+  /// No description provided for @commandPaletteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Command palette'**
+  String get commandPaletteTitle;
+
+  /// No description provided for @commandPaletteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search commands…'**
+  String get commandPaletteHint;
+
+  /// No description provided for @commandPaletteEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching commands'**
+  String get commandPaletteEmpty;
+
+  /// No description provided for @commandGoTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to'**
+  String get commandGoTo;
+
+  /// No description provided for @commandCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in'**
+  String get commandCheckIn;
+
+  /// No description provided for @commandOpenHabit.
+  ///
+  /// In en, this message translates to:
+  /// **'Open habit'**
+  String get commandOpenHabit;
+
+  /// No description provided for @commandNewTodo.
+  ///
+  /// In en, this message translates to:
+  /// **'New task…'**
+  String get commandNewTodo;
+
+  /// No description provided for @commandTodoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a task, Enter to add'**
+  String get commandTodoHint;
+
+  /// No description provided for @commandStartFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Start focus'**
+  String get commandStartFocus;
+
+  /// No description provided for @commandMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'min'**
+  String get commandMinutes;
+
+  /// No description provided for @commandExportBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Export backup'**
+  String get commandExportBackup;
+
+  /// No description provided for @commandToggleTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle theme'**
+  String get commandToggleTheme;
+
+  /// No description provided for @commandToggleLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle language'**
+  String get commandToggleLanguage;
+
+  /// No description provided for @shortcutCommandPalette.
+  ///
+  /// In en, this message translates to:
+  /// **'Command palette'**
+  String get shortcutCommandPalette;
+
+  /// No description provided for @commandPaletteSettingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ctrl+K opens the command palette'**
+  String get commandPaletteSettingsHint;
 }
 
 class _AppLocalizationsDelegate

@@ -10,6 +10,7 @@ Future<void> showKeyboardShortcutsDialog(
 }) {
   final l10n = AppLocalizations.of(context);
   final rows = <(String, String)>[
+    ('Ctrl+K', l10n.shortcutCommandPalette),
     (quickCaptureHotkeyLabel, l10n.shortcutQuickCapture),
     ('Ctrl+N', l10n.shortcutNewHabit),
     ('Ctrl+1 / Ctrl+2 / Ctrl+3 / Ctrl+4', l10n.shortcutSwitchTab),

@@ -621,5 +621,20 @@
   "calendarLegendCompleted": "Completed",
   "calendarLegendPartial": "Partial",
   "calendarLegendMissed": "Missed",
-  "calendarLegendRest": "Rest"
+  "calendarLegendRest": "Rest",
+  "commandPaletteTitle": "Command palette",
+  "commandPaletteHint": "Search commands…",
+  "commandPaletteEmpty": "No matching commands",
+  "commandGoTo": "Go to",
+  "commandCheckIn": "Check in",
+  "commandOpenHabit": "Open habit",
+  "commandNewTodo": "New task…",
+  "commandTodoHint": "Type a task, Enter to add",
+  "commandStartFocus": "Start focus",
+  "commandMinutes": "min",
+  "commandExportBackup": "Export backup",
+  "commandToggleTheme": "Toggle theme",
+  "commandToggleLanguage": "Toggle language",
+  "shortcutCommandPalette": "Command palette",
+  "commandPaletteSettingsHint": "Ctrl+K opens the command palette"
 }
