@@ -24,7 +24,7 @@ void main() {
       ProviderScope(
         overrides: [
           habitRepositoryProvider.overrideWithValue(repository),
-        ...planningOverrides,
+          ...planningOverrides,
           reminderSchedulerProvider.overrideWithValue(scheduler),
           todayProvider.overrideWith(_FixedToday.new),
         ],

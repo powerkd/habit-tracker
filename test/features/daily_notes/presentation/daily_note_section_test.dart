@@ -56,9 +56,7 @@ void main() {
     );
     await tester.pump();
 
-    final notes = await tester.runAsync(
-      () => repository.watchNotes().first,
-    );
+    final notes = await tester.runAsync(() => repository.watchNotes().first);
     expect(notes!.single.text, 'Finished chapter one');
     expect(notes.single.mood, Mood.focused);
     expect(notes.single.date, LocalDate(2026, 12, 14));

@@ -5,6 +5,8 @@ import 'package:habit_tracker/features/countdowns/data/drift_countdown_repositor
 import 'package:habit_tracker/features/daily_notes/data/drift_daily_note_repository.dart';
 import 'package:habit_tracker/features/focus/data/drift_focus_repository.dart';
 import 'package:habit_tracker/features/habits/data/habit_mappers.dart';
+import 'package:habit_tracker/features/settings/domain/app_settings.dart'
+    show deviceLocalSettingKeys;
 import 'package:habit_tracker/features/todos/data/drift_todo_repository.dart';
 
 /// Exports and imports the whole database as versioned JSON.
@@ -53,7 +55,12 @@ class BackupService {
         countdowns: countdownRows.map((row) => row.toDomain()).toList(),
         dailyNotes: noteRows.map((row) => row.toDomain()).toList(),
         weeklyReflections: reflectionRows.map((row) => row.toDomain()).toList(),
-        settings: {for (final row in settingRows) row.key: row.value},
+        // Device-local values (auto-backup folder, window bounds,
+        // last-run timestamps) never travel in a backup.
+        settings: {
+          for (final row in settingRows)
+            if (!deviceLocalSettingKeys.contains(row.key)) row.key: row.value,
+        },
       ),
     );
   }
@@ -66,6 +73,13 @@ class BackupService {
   /// Whole-replace import of already-decoded [data], so callers can
   /// preview a backup (counts, export date) before confirming.
   Future<void> importData(BackupData data) async {
+    // Preserve this device's local settings (folder paths, window
+    // bounds) across the whole-replace: a backup from another
+    // machine must not point auto backup at its folders.
+    final localRows = await (_database.select(
+      _database.settings,
+    )..where((row) => row.key.isIn(deviceLocalSettingKeys.toList()))).get();
+    final preserved = {for (final row in localRows) row.key: row.value};
     await _database.transaction(() async {
       await _database.delete(_database.focusSessions).go();
       await _database.delete(_database.todos).go();
@@ -106,6 +120,9 @@ class BackupService {
         );
         batch.insertAll(_database.settings, [
           for (final entry in data.settings.entries)
+            if (!deviceLocalSettingKeys.contains(entry.key))
+              SettingsCompanion.insert(key: entry.key, value: entry.value),
+          for (final entry in preserved.entries)
             SettingsCompanion.insert(key: entry.key, value: entry.value),
         ]);
       });

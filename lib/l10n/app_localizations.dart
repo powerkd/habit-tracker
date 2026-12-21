@@ -1584,6 +1584,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Export saves habits, check-ins, focus sessions, tasks, countdowns, daily marks, and settings as a JSON file (format v3). Importing replaces all current data; v1 and v2 backups still import.'**
   String get backupFooterV3;
+
+  /// No description provided for @hotkeyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Global quick-capture hotkey'**
+  String get hotkeyLabel;
+
+  /// No description provided for @hotkeyFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Press the hotkey in any app to open quick capture (todo, daily mark, check-in, focus).'**
+  String get hotkeyFooter;
+
+  /// No description provided for @hotkeyRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record hotkey'**
+  String get hotkeyRecord;
+
+  /// No description provided for @hotkeyRecordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Press a new combination (must include Ctrl, Alt, or Win). Esc cancels.'**
+  String get hotkeyRecordHint;
+
+  /// No description provided for @hotkeyConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This combination is already used by another app. Pick another.'**
+  String get hotkeyConflict;
+
+  /// No description provided for @hotkeyRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get hotkeyRegistered;
+
+  /// No description provided for @hotkeyDisabledStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get hotkeyDisabledStatus;
+
+  /// No description provided for @quickCaptureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick capture'**
+  String get quickCaptureTitle;
+
+  /// No description provided for @quickCaptureTodo.
+  ///
+  /// In en, this message translates to:
+  /// **'Todo'**
+  String get quickCaptureTodo;
+
+  /// No description provided for @quickCaptureMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily mark'**
+  String get quickCaptureMark;
+
+  /// No description provided for @quickCaptureCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in'**
+  String get quickCaptureCheckIn;
+
+  /// No description provided for @quickCaptureFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus'**
+  String get quickCaptureFocus;
+
+  /// No description provided for @quickCaptureTodoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a todo, Enter to save'**
+  String get quickCaptureTodoHint;
+
+  /// No description provided for @quickCaptureMarkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One line for today, Enter to save'**
+  String get quickCaptureMarkHint;
+
+  /// No description provided for @quickCaptureAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All of today\'s habits are done.'**
+  String get quickCaptureAllDone;
+
+  /// No description provided for @quickCaptureStartFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Start {minutes} min focus'**
+  String quickCaptureStartFocus(int minutes);
+
+  /// No description provided for @trayMiniPanel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mini panel'**
+  String get trayMiniPanel;
+
+  /// No description provided for @trayQuickCapture.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick capture'**
+  String get trayQuickCapture;
+
+  /// No description provided for @miniPanelOpenApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Daymark'**
+  String get miniPanelOpenApp;
+
+  /// No description provided for @miniPanelToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get miniPanelToday;
+
+  /// No description provided for @miniPanelNoTodos.
+  ///
+  /// In en, this message translates to:
+  /// **'No todos'**
+  String get miniPanelNoTodos;
+
+  /// No description provided for @autoBackupSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto backup & folder sync'**
+  String get autoBackupSection;
+
+  /// No description provided for @autoBackupLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto backup'**
+  String get autoBackupLabel;
+
+  /// No description provided for @autoBackupFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup folder'**
+  String get autoBackupFolder;
+
+  /// No description provided for @autoBackupChooseFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose folder'**
+  String get autoBackupChooseFolder;
+
+  /// No description provided for @autoBackupNoFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Not chosen'**
+  String get autoBackupNoFolder;
+
+  /// No description provided for @autoBackupFrequencyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency'**
+  String get autoBackupFrequencyLabel;
+
+  /// No description provided for @autoBackupDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get autoBackupDaily;
+
+  /// No description provided for @autoBackupWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get autoBackupWeekly;
+
+  /// No description provided for @autoBackupRetentionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep backups'**
+  String get autoBackupRetentionLabel;
+
+  /// No description provided for @autoBackupNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up now'**
+  String get autoBackupNow;
+
+  /// No description provided for @autoBackupLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup {time}'**
+  String autoBackupLast(String time);
+
+  /// No description provided for @autoBackupNever.
+  ///
+  /// In en, this message translates to:
+  /// **'No backup yet'**
+  String get autoBackupNever;
+
+  /// No description provided for @autoBackupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup failed: {error}'**
+  String autoBackupFailed(String error);
+
+  /// No description provided for @autoBackupFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Backups go to your chosen folder (a OneDrive/Google Drive sync folder works). If a newer backup from another device appears, Daymark only prompts — it never overwrites automatically.'**
+  String get autoBackupFooter;
+
+  /// No description provided for @syncPromptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Newer backup found'**
+  String get syncPromptTitle;
+
+  /// No description provided for @syncPromptBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The folder contains {file} (exported {date}, {habits} habits). Importing replaces all current data. Import it?'**
+  String syncPromptBody(String file, String date, int habits);
+
+  /// No description provided for @syncPromptImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get syncPromptImport;
+
+  /// No description provided for @syncPromptLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get syncPromptLater;
+
+  /// No description provided for @syncPromptDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t prompt for this file again'**
+  String get syncPromptDismiss;
+
+  /// No description provided for @syncImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder backup imported.'**
+  String get syncImported;
+
+  /// No description provided for @syncImportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Import failed; current data was not changed.'**
+  String get syncImportFailed;
+
+  /// No description provided for @shortcutQuickCapture.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick capture (global)'**
+  String get shortcutQuickCapture;
 }
 
 class _AppLocalizationsDelegate

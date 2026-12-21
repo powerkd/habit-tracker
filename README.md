@@ -68,6 +68,19 @@ the same codebase and feature set.
   list/detail at wide widths), keyboard shortcuts, system tray
   with remaining count and direct check-in, close-to-tray,
   launch-at-sign-in, persisted window state
+- **Global quick capture** (Windows, v2.0) — press `Ctrl+Shift+D`
+  (configurable, conflict-detected) in any app to add a todo,
+  leave today's mark, check in, or start focus, even while
+  Daymark sits in the tray; Enter saves and returns you to work
+- **Tray mini panel** (Windows, v2.0) — left-click the tray icon
+  for a compact panel: today's progress, remaining habits with
+  quick check-in, focus status, open todos; click away to dismiss
+- **Auto backup & folder sync** (Windows, v2.0) — scheduled JSON
+  backups (daily/weekly, keep 7/14/30) into a folder you choose,
+  e.g. a OneDrive/Google Drive sync folder. If a newer backup
+  from another device appears there, Daymark prompts before
+  importing — it never overwrites automatically, and folder paths
+  never travel inside a backup
 
 ## Download & install (Windows)
 
@@ -92,13 +105,15 @@ All data stays on your device. Daymark has no account, no server,
 no analytics, and no network calls; habits and check-ins live in a
 local SQLite database (Drift) in the app documents directory.
 The only way data leaves the device is a backup file you export
-yourself. There is no cloud sync — use JSON backup export/import
-to move data between phone and desktop.
+yourself. There is no cloud account or sync service — auto backup to your
+own synced folder (with an import prompt) moves data between
+devices; JSON backup export/import also works.
 
 ## Keyboard shortcuts (desktop)
 
 | Shortcut | Action |
 | --- | --- |
+| `Ctrl+Shift+D` (global, configurable) | Quick capture from any app |
 | `Ctrl+N` | New habit |
 | `Ctrl+1` / `Ctrl+2` / `Ctrl+3` / `Ctrl+4` | Go to Habits / Focus / Review / Settings |
 | `Ctrl+F` | Go to Focus timer |

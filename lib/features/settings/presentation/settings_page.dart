@@ -14,7 +14,12 @@ import 'package:habit_tracker/core/notifications/reminder_scheduler.dart';
 import 'package:habit_tracker/features/habits/application/habit_providers.dart';
 import 'package:habit_tracker/features/settings/application/settings_controller.dart';
 import 'package:habit_tracker/features/review/presentation/widgets/export_section.dart';
+import 'package:habit_tracker/core/desktop/desktop_integration.dart'
+    show hotkeyStatusProvider;
+import 'package:habit_tracker/core/desktop/hotkey_config.dart';
+import 'package:habit_tracker/features/settings/presentation/auto_backup_section.dart';
 import 'package:habit_tracker/features/settings/presentation/backup_section.dart';
+import 'package:habit_tracker/features/settings/presentation/hotkey_record_dialog.dart';
 import 'package:habit_tracker/features/settings/domain/app_settings.dart';
 import 'package:habit_tracker/l10n/app_localizations.dart';
 
@@ -203,7 +208,9 @@ class SettingsPage extends ConsumerWidget {
                 header: Text(l10n.desktopSection),
                 footer: Padding(
                   padding: const EdgeInsets.only(top: 6),
-                  child: Text(l10n.closeToTrayFooter),
+                  child: Text(
+                    '${l10n.closeToTrayFooter}\n${l10n.hotkeyFooter}',
+                  ),
                 ),
                 children: [
                   CupertinoListTile(
@@ -221,14 +228,43 @@ class SettingsPage extends ConsumerWidget {
                     ),
                   ),
                   CupertinoListTile(
+                    title: Text(l10n.hotkeyLabel),
+                    subtitle: Text(switch (ref.watch(hotkeyStatusProvider)) {
+                      HotkeyStatus.registered => l10n.hotkeyRegistered,
+                      HotkeyStatus.conflict => l10n.hotkeyConflict,
+                      HotkeyStatus.disabled => l10n.hotkeyDisabledStatus,
+                      HotkeyStatus.unavailable => l10n.hotkeyDisabledStatus,
+                    }),
+                    trailing: CupertinoSwitch(
+                      value: settings.hotkeyEnabled,
+                      onChanged: controller.setHotkeyEnabled,
+                    ),
+                  ),
+                  CupertinoListTile(
+                    title: Text(
+                      HotkeyConfig.parseOrDefault(settings.quickCaptureHotkey)
+                          .label,
+                    ),
+                    trailing: Text(l10n.hotkeyRecord),
+                    onTap: () =>
+                        unawaited(showHotkeyRecordDialog(context, ref)),
+                  ),
+                  CupertinoListTile(
                     title: Text(l10n.keyboardShortcutsLabel),
                     trailing: const CupertinoListTileChevron(),
-                    onTap: () => showKeyboardShortcutsDialog(context),
+                    onTap: () => showKeyboardShortcutsDialog(
+                      context,
+                      quickCaptureHotkeyLabel: HotkeyConfig.parseOrDefault(
+                        settings.quickCaptureHotkey,
+                      ).label,
+                    ),
                   ),
                 ],
               ),
             ),
           const SliverToBoxAdapter(child: BackupSection()),
+          if (isWindowsPlatform)
+            const SliverToBoxAdapter(child: AutoBackupSection()),
           const SliverToBoxAdapter(child: ExportSection()),
           SliverToBoxAdapter(
             child: CupertinoListSection.insetGrouped(

@@ -819,4 +819,145 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get backupFooterV3 =>
       'Export saves habits, check-ins, focus sessions, tasks, countdowns, daily marks, and settings as a JSON file (format v3). Importing replaces all current data; v1 and v2 backups still import.';
+
+  @override
+  String get hotkeyLabel => 'Global quick-capture hotkey';
+
+  @override
+  String get hotkeyFooter =>
+      'Press the hotkey in any app to open quick capture (todo, daily mark, check-in, focus).';
+
+  @override
+  String get hotkeyRecord => 'Record hotkey';
+
+  @override
+  String get hotkeyRecordHint =>
+      'Press a new combination (must include Ctrl, Alt, or Win). Esc cancels.';
+
+  @override
+  String get hotkeyConflict =>
+      'This combination is already used by another app. Pick another.';
+
+  @override
+  String get hotkeyRegistered => 'Active';
+
+  @override
+  String get hotkeyDisabledStatus => 'Off';
+
+  @override
+  String get quickCaptureTitle => 'Quick capture';
+
+  @override
+  String get quickCaptureTodo => 'Todo';
+
+  @override
+  String get quickCaptureMark => 'Daily mark';
+
+  @override
+  String get quickCaptureCheckIn => 'Check in';
+
+  @override
+  String get quickCaptureFocus => 'Focus';
+
+  @override
+  String get quickCaptureTodoHint => 'Type a todo, Enter to save';
+
+  @override
+  String get quickCaptureMarkHint => 'One line for today, Enter to save';
+
+  @override
+  String get quickCaptureAllDone => 'All of today\'s habits are done.';
+
+  @override
+  String quickCaptureStartFocus(int minutes) {
+    return 'Start $minutes min focus';
+  }
+
+  @override
+  String get trayMiniPanel => 'Mini panel';
+
+  @override
+  String get trayQuickCapture => 'Quick capture';
+
+  @override
+  String get miniPanelOpenApp => 'Open Daymark';
+
+  @override
+  String get miniPanelToday => 'Today';
+
+  @override
+  String get miniPanelNoTodos => 'No todos';
+
+  @override
+  String get autoBackupSection => 'Auto backup & folder sync';
+
+  @override
+  String get autoBackupLabel => 'Auto backup';
+
+  @override
+  String get autoBackupFolder => 'Backup folder';
+
+  @override
+  String get autoBackupChooseFolder => 'Choose folder';
+
+  @override
+  String get autoBackupNoFolder => 'Not chosen';
+
+  @override
+  String get autoBackupFrequencyLabel => 'Frequency';
+
+  @override
+  String get autoBackupDaily => 'Daily';
+
+  @override
+  String get autoBackupWeekly => 'Weekly';
+
+  @override
+  String get autoBackupRetentionLabel => 'Keep backups';
+
+  @override
+  String get autoBackupNow => 'Back up now';
+
+  @override
+  String autoBackupLast(String time) {
+    return 'Last backup $time';
+  }
+
+  @override
+  String get autoBackupNever => 'No backup yet';
+
+  @override
+  String autoBackupFailed(String error) {
+    return 'Last backup failed: $error';
+  }
+
+  @override
+  String get autoBackupFooter =>
+      'Backups go to your chosen folder (a OneDrive/Google Drive sync folder works). If a newer backup from another device appears, Daymark only prompts — it never overwrites automatically.';
+
+  @override
+  String get syncPromptTitle => 'Newer backup found';
+
+  @override
+  String syncPromptBody(String file, String date, int habits) {
+    return 'The folder contains $file (exported $date, $habits habits). Importing replaces all current data. Import it?';
+  }
+
+  @override
+  String get syncPromptImport => 'Import';
+
+  @override
+  String get syncPromptLater => 'Later';
+
+  @override
+  String get syncPromptDismiss => 'Don\'t prompt for this file again';
+
+  @override
+  String get syncImported => 'Folder backup imported.';
+
+  @override
+  String get syncImportFailed => 'Import failed; current data was not changed.';
+
+  @override
+  String get shortcutQuickCapture => 'Quick capture (global)';
 }

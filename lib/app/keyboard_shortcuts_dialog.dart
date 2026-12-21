@@ -3,9 +3,13 @@ import 'package:habit_tracker/l10n/app_localizations.dart';
 
 /// Desktop keyboard shortcut reference, shared by the sidebar
 /// hint and the settings page so the two never drift apart.
-Future<void> showKeyboardShortcutsDialog(BuildContext context) {
+Future<void> showKeyboardShortcutsDialog(
+  BuildContext context, {
+  String quickCaptureHotkeyLabel = 'Ctrl+Shift+D',
+}) {
   final l10n = AppLocalizations.of(context);
   final rows = <(String, String)>[
+    (quickCaptureHotkeyLabel, l10n.shortcutQuickCapture),
     ('Ctrl+N', l10n.shortcutNewHabit),
     ('Ctrl+1 / Ctrl+2 / Ctrl+3 / Ctrl+4', l10n.shortcutSwitchTab),
     ('Ctrl+F', l10n.shortcutStartFocus),

@@ -49,6 +49,59 @@ class SettingsController extends Notifier<AppSettings> {
     _persist();
   }
 
+  void setHotkeyEnabled(bool value) {
+    state = state.copyWith(hotkeyEnabled: value);
+    _persist();
+  }
+
+  void setQuickCaptureHotkey(String encoded) {
+    state = state.copyWith(quickCaptureHotkey: encoded);
+    _persist();
+  }
+
+  void setAutoBackupEnabled(bool value) {
+    state = state.copyWith(autoBackupEnabled: value);
+    _persist();
+  }
+
+  void setAutoBackupFrequency(AutoBackupFrequency value) {
+    state = state.copyWith(autoBackupFrequency: value);
+    _persist();
+  }
+
+  void setAutoBackupRetention(int value) {
+    state = state.copyWith(autoBackupRetention: value);
+    _persist();
+  }
+
+  void setAutoBackupDirectory(String? path) {
+    state = path == null
+        ? state.copyWith(clearAutoBackupDirectory: true)
+        : state.copyWith(autoBackupDirectory: path);
+    _persist();
+  }
+
+  /// Records an auto-backup outcome. [error] null clears the
+  /// previous failure; [at] null keeps the last success time.
+  void recordAutoBackup({int? at, String? error}) {
+    state = state.copyWith(
+      lastAutoBackupAt: at,
+      lastAutoBackupError: error,
+      clearLastAutoBackupError: error == null,
+    );
+    _persist();
+  }
+
+  void setSyncDismissedKey(String key) {
+    state = state.copyWith(syncDismissedKey: key);
+    _persist();
+  }
+
+  void setLastImportedBackupAt(int epochMs) {
+    state = state.copyWith(lastImportedBackupAt: epochMs);
+    _persist();
+  }
+
   /// Re-reads persisted settings into state, e.g. after a backup
   /// restore replaced the settings table. Does not persist — storage
   /// is already the source of truth here.

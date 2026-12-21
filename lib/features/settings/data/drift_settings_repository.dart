@@ -17,6 +17,16 @@ class DriftSettingsRepository implements SettingsRepository {
   static const String languageKey = 'language';
   static const String closeToTrayKey = 'closeToTray';
   static const String launchAtStartupKey = 'launchAtStartup';
+  static const String hotkeyEnabledKey = 'hotkeyEnabled';
+  static const String quickCaptureHotkeyKey = 'quickCaptureHotkey';
+  static const String autoBackupEnabledKey = 'autoBackupEnabled';
+  static const String autoBackupFrequencyKey = 'autoBackupFrequency';
+  static const String autoBackupRetentionKey = 'autoBackupRetention';
+  static const String autoBackupDirectoryKey = 'autoBackupDirectory';
+  static const String lastAutoBackupAtKey = 'lastAutoBackupAt';
+  static const String lastAutoBackupErrorKey = 'lastAutoBackupError';
+  static const String syncDismissedKeyKey = 'syncDismissedKey';
+  static const String lastImportedBackupAtKey = 'lastImportedBackupAt';
 
   @override
   Future<AppSettings> load() async {
@@ -40,6 +50,21 @@ class DriftSettingsRepository implements SettingsRepository {
       ),
       closeToTray: values[closeToTrayKey] != 'false',
       launchAtStartup: values[launchAtStartupKey] == 'true',
+      hotkeyEnabled: values[hotkeyEnabledKey] != 'false',
+      quickCaptureHotkey: values[quickCaptureHotkeyKey] ?? 'ctrl+shift+d',
+      autoBackupEnabled: values[autoBackupEnabledKey] == 'true',
+      autoBackupFrequency: _enumByName(
+        AutoBackupFrequency.values,
+        values[autoBackupFrequencyKey],
+        AutoBackupFrequency.daily,
+      ),
+      autoBackupRetention:
+          int.tryParse(values[autoBackupRetentionKey] ?? '') ?? 7,
+      autoBackupDirectory: values[autoBackupDirectoryKey],
+      lastAutoBackupAt: int.tryParse(values[lastAutoBackupAtKey] ?? ''),
+      lastAutoBackupError: values[lastAutoBackupErrorKey],
+      syncDismissedKey: values[syncDismissedKeyKey],
+      lastImportedBackupAt: int.tryParse(values[lastImportedBackupAtKey] ?? ''),
     );
   }
 
@@ -51,7 +76,36 @@ class DriftSettingsRepository implements SettingsRepository {
       await _put(languageKey, settings.language.name);
       await _put(closeToTrayKey, settings.closeToTray.toString());
       await _put(launchAtStartupKey, settings.launchAtStartup.toString());
+      await _put(hotkeyEnabledKey, settings.hotkeyEnabled.toString());
+      await _put(quickCaptureHotkeyKey, settings.quickCaptureHotkey);
+      await _put(autoBackupEnabledKey, settings.autoBackupEnabled.toString());
+      await _put(autoBackupFrequencyKey, settings.autoBackupFrequency.name);
+      await _put(
+        autoBackupRetentionKey,
+        settings.autoBackupRetention.toString(),
+      );
+      await _putOrDelete(autoBackupDirectoryKey, settings.autoBackupDirectory);
+      await _putOrDelete(
+        lastAutoBackupAtKey,
+        settings.lastAutoBackupAt?.toString(),
+      );
+      await _putOrDelete(lastAutoBackupErrorKey, settings.lastAutoBackupError);
+      await _putOrDelete(syncDismissedKeyKey, settings.syncDismissedKey);
+      await _putOrDelete(
+        lastImportedBackupAtKey,
+        settings.lastImportedBackupAt?.toString(),
+      );
     });
+  }
+
+  Future<void> _putOrDelete(String key, String? value) async {
+    if (value == null) {
+      await (_database.delete(
+        _database.settings,
+      )..where((row) => row.key.equals(key))).go();
+    } else {
+      await _put(key, value);
+    }
   }
 
   Future<void> _put(String key, String value) {

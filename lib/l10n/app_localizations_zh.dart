@@ -805,6 +805,144 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get backupFooterV3 =>
       '匯出會把習慣、打卡、專注紀錄、待辦、倒數日、每日一痕與設定存成 JSON 檔（格式 v3）。匯入會整包取代目前資料；v1、v2 備份仍可匯入。';
+
+  @override
+  String get hotkeyLabel => '全域快速記錄快捷鍵';
+
+  @override
+  String get hotkeyFooter => '在任何程式按下快捷鍵，開啟快速記錄（待辦、每日一痕、打卡、專注）。';
+
+  @override
+  String get hotkeyRecord => '錄製快捷鍵';
+
+  @override
+  String get hotkeyRecordHint => '按下新的組合鍵（需含 Ctrl、Alt 或 Win），Esc 取消。';
+
+  @override
+  String get hotkeyConflict => '這個組合已被其他程式占用，請換一個。';
+
+  @override
+  String get hotkeyRegistered => '已啟用';
+
+  @override
+  String get hotkeyDisabledStatus => '已停用';
+
+  @override
+  String get quickCaptureTitle => '快速記錄';
+
+  @override
+  String get quickCaptureTodo => '待辦';
+
+  @override
+  String get quickCaptureMark => '每日一痕';
+
+  @override
+  String get quickCaptureCheckIn => '打卡';
+
+  @override
+  String get quickCaptureFocus => '專注';
+
+  @override
+  String get quickCaptureTodoHint => '輸入待辦，按 Enter 儲存';
+
+  @override
+  String get quickCaptureMarkHint => '今天留一句，按 Enter 儲存';
+
+  @override
+  String get quickCaptureAllDone => '今天的習慣都完成了。';
+
+  @override
+  String quickCaptureStartFocus(int minutes) {
+    return '開始 $minutes 分鐘專注';
+  }
+
+  @override
+  String get trayMiniPanel => '迷你面板';
+
+  @override
+  String get trayQuickCapture => '快速記錄';
+
+  @override
+  String get miniPanelOpenApp => '開啟 Daymark';
+
+  @override
+  String get miniPanelToday => '今天';
+
+  @override
+  String get miniPanelNoTodos => '沒有待辦';
+
+  @override
+  String get autoBackupSection => '自動備份與資料夾同步';
+
+  @override
+  String get autoBackupLabel => '自動備份';
+
+  @override
+  String get autoBackupFolder => '備份資料夾';
+
+  @override
+  String get autoBackupChooseFolder => '選擇資料夾';
+
+  @override
+  String get autoBackupNoFolder => '尚未選擇';
+
+  @override
+  String get autoBackupFrequencyLabel => '頻率';
+
+  @override
+  String get autoBackupDaily => '每天';
+
+  @override
+  String get autoBackupWeekly => '每週';
+
+  @override
+  String get autoBackupRetentionLabel => '保留份數';
+
+  @override
+  String get autoBackupNow => '立即備份';
+
+  @override
+  String autoBackupLast(String time) {
+    return '上次備份 $time';
+  }
+
+  @override
+  String get autoBackupNever => '尚未備份';
+
+  @override
+  String autoBackupFailed(String error) {
+    return '上次備份失敗：$error';
+  }
+
+  @override
+  String get autoBackupFooter =>
+      '備份寫入你選的資料夾（可用 OneDrive／Google Drive 同步資料夾）。若資料夾出現其他裝置較新的備份，Daymark 只會提示，絕不自動覆蓋。';
+
+  @override
+  String get syncPromptTitle => '發現較新的備份';
+
+  @override
+  String syncPromptBody(String file, String date, int habits) {
+    return '資料夾中有 $file（$date 匯出，含 $habits 個習慣）。匯入會整包取代目前資料，要匯入嗎？';
+  }
+
+  @override
+  String get syncPromptImport => '匯入';
+
+  @override
+  String get syncPromptLater => '稍後';
+
+  @override
+  String get syncPromptDismiss => '不要再提示這個檔案';
+
+  @override
+  String get syncImported => '已匯入資料夾備份。';
+
+  @override
+  String get syncImportFailed => '匯入失敗，目前資料未被更動。';
+
+  @override
+  String get shortcutQuickCapture => '快速記錄（全域）';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -1607,4 +1745,142 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   @override
   String get backupFooterV3 =>
       '匯出會把習慣、打卡、專注紀錄、待辦、倒數日、每日一痕與設定存成 JSON 檔（格式 v3）。匯入會整包取代目前資料；v1、v2 備份仍可匯入。';
+
+  @override
+  String get hotkeyLabel => '全域快速記錄快捷鍵';
+
+  @override
+  String get hotkeyFooter => '在任何程式按下快捷鍵，開啟快速記錄（待辦、每日一痕、打卡、專注）。';
+
+  @override
+  String get hotkeyRecord => '錄製快捷鍵';
+
+  @override
+  String get hotkeyRecordHint => '按下新的組合鍵（需含 Ctrl、Alt 或 Win），Esc 取消。';
+
+  @override
+  String get hotkeyConflict => '這個組合已被其他程式占用，請換一個。';
+
+  @override
+  String get hotkeyRegistered => '已啟用';
+
+  @override
+  String get hotkeyDisabledStatus => '已停用';
+
+  @override
+  String get quickCaptureTitle => '快速記錄';
+
+  @override
+  String get quickCaptureTodo => '待辦';
+
+  @override
+  String get quickCaptureMark => '每日一痕';
+
+  @override
+  String get quickCaptureCheckIn => '打卡';
+
+  @override
+  String get quickCaptureFocus => '專注';
+
+  @override
+  String get quickCaptureTodoHint => '輸入待辦，按 Enter 儲存';
+
+  @override
+  String get quickCaptureMarkHint => '今天留一句，按 Enter 儲存';
+
+  @override
+  String get quickCaptureAllDone => '今天的習慣都完成了。';
+
+  @override
+  String quickCaptureStartFocus(int minutes) {
+    return '開始 $minutes 分鐘專注';
+  }
+
+  @override
+  String get trayMiniPanel => '迷你面板';
+
+  @override
+  String get trayQuickCapture => '快速記錄';
+
+  @override
+  String get miniPanelOpenApp => '開啟 Daymark';
+
+  @override
+  String get miniPanelToday => '今天';
+
+  @override
+  String get miniPanelNoTodos => '沒有待辦';
+
+  @override
+  String get autoBackupSection => '自動備份與資料夾同步';
+
+  @override
+  String get autoBackupLabel => '自動備份';
+
+  @override
+  String get autoBackupFolder => '備份資料夾';
+
+  @override
+  String get autoBackupChooseFolder => '選擇資料夾';
+
+  @override
+  String get autoBackupNoFolder => '尚未選擇';
+
+  @override
+  String get autoBackupFrequencyLabel => '頻率';
+
+  @override
+  String get autoBackupDaily => '每天';
+
+  @override
+  String get autoBackupWeekly => '每週';
+
+  @override
+  String get autoBackupRetentionLabel => '保留份數';
+
+  @override
+  String get autoBackupNow => '立即備份';
+
+  @override
+  String autoBackupLast(String time) {
+    return '上次備份 $time';
+  }
+
+  @override
+  String get autoBackupNever => '尚未備份';
+
+  @override
+  String autoBackupFailed(String error) {
+    return '上次備份失敗：$error';
+  }
+
+  @override
+  String get autoBackupFooter =>
+      '備份寫入你選的資料夾（可用 OneDrive／Google Drive 同步資料夾）。若資料夾出現其他裝置較新的備份，Daymark 只會提示，絕不自動覆蓋。';
+
+  @override
+  String get syncPromptTitle => '發現較新的備份';
+
+  @override
+  String syncPromptBody(String file, String date, int habits) {
+    return '資料夾中有 $file（$date 匯出，含 $habits 個習慣）。匯入會整包取代目前資料，要匯入嗎？';
+  }
+
+  @override
+  String get syncPromptImport => '匯入';
+
+  @override
+  String get syncPromptLater => '稍後';
+
+  @override
+  String get syncPromptDismiss => '不要再提示這個檔案';
+
+  @override
+  String get syncImported => '已匯入資料夾備份。';
+
+  @override
+  String get syncImportFailed => '匯入失敗，目前資料未被更動。';
+
+  @override
+  String get shortcutQuickCapture => '快速記錄（全域）';
 }

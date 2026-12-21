@@ -9,6 +9,23 @@ enum AccentColor { blue, green, orange, purple, pink }
 /// others pin the app to that language regardless of the system.
 enum AppLanguage { system, traditionalChinese, english }
 
+/// How often auto backup writes a fresh JSON backup.
+enum AutoBackupFrequency { daily, weekly }
+
+/// Settings keys that belong to this device only (folder paths,
+/// last-run timestamps). They are excluded from exported backups,
+/// and a restore preserves the local values instead of applying
+/// another machine's paths.
+const Set<String> deviceLocalSettingKeys = {
+  'autoBackupDirectory',
+  'lastAutoBackupAt',
+  'lastAutoBackupError',
+  'syncDismissedKey',
+  'lastImportedBackupAt',
+  'windowBounds',
+  'windowMaximized',
+};
+
 /// Immutable appearance settings, persisted through the settings
 /// repository (key-value table) and loaded before the first frame.
 class AppSettings {
@@ -18,6 +35,16 @@ class AppSettings {
     this.language = AppLanguage.system,
     this.closeToTray = true,
     this.launchAtStartup = false,
+    this.hotkeyEnabled = true,
+    this.quickCaptureHotkey = 'ctrl+shift+d',
+    this.autoBackupEnabled = false,
+    this.autoBackupFrequency = AutoBackupFrequency.daily,
+    this.autoBackupRetention = 7,
+    this.autoBackupDirectory,
+    this.lastAutoBackupAt,
+    this.lastAutoBackupError,
+    this.syncDismissedKey,
+    this.lastImportedBackupAt,
   });
 
   final AppThemeMode themeMode;
@@ -31,12 +58,55 @@ class AppSettings {
   /// Windows: start automatically at sign-in. Ignored on mobile.
   final bool launchAtStartup;
 
+  /// Windows: register the global quick-capture hotkey.
+  final bool hotkeyEnabled;
+
+  /// Encoded hotkey, e.g. `ctrl+shift+d` (see HotkeyConfig).
+  final String quickCaptureHotkey;
+
+  /// Periodically write a JSON backup to [autoBackupDirectory].
+  final bool autoBackupEnabled;
+  final AutoBackupFrequency autoBackupFrequency;
+
+  /// How many auto-backup files to keep (oldest rotated out).
+  final int autoBackupRetention;
+
+  /// Device-local folder for auto backup / folder-sync detection.
+  /// Never exported in a backup.
+  final String? autoBackupDirectory;
+
+  /// Epoch ms of the last successful auto backup (device-local).
+  final int? lastAutoBackupAt;
+
+  /// Last auto-backup failure message, cleared on success.
+  final String? lastAutoBackupError;
+
+  /// Identity of a folder-sync backup the user dismissed, so the
+  /// same file does not prompt again (device-local).
+  final String? syncDismissedKey;
+
+  /// `exportedAt` epoch ms of the last backup imported from the
+  /// sync folder; only strictly newer files prompt (device-local).
+  final int? lastImportedBackupAt;
+
   AppSettings copyWith({
     AppThemeMode? themeMode,
     AccentColor? accentColor,
     AppLanguage? language,
     bool? closeToTray,
     bool? launchAtStartup,
+    bool? hotkeyEnabled,
+    String? quickCaptureHotkey,
+    bool? autoBackupEnabled,
+    AutoBackupFrequency? autoBackupFrequency,
+    int? autoBackupRetention,
+    String? autoBackupDirectory,
+    bool clearAutoBackupDirectory = false,
+    int? lastAutoBackupAt,
+    String? lastAutoBackupError,
+    bool clearLastAutoBackupError = false,
+    String? syncDismissedKey,
+    int? lastImportedBackupAt,
   }) {
     return AppSettings(
       themeMode: themeMode ?? this.themeMode,
@@ -44,6 +114,20 @@ class AppSettings {
       language: language ?? this.language,
       closeToTray: closeToTray ?? this.closeToTray,
       launchAtStartup: launchAtStartup ?? this.launchAtStartup,
+      hotkeyEnabled: hotkeyEnabled ?? this.hotkeyEnabled,
+      quickCaptureHotkey: quickCaptureHotkey ?? this.quickCaptureHotkey,
+      autoBackupEnabled: autoBackupEnabled ?? this.autoBackupEnabled,
+      autoBackupFrequency: autoBackupFrequency ?? this.autoBackupFrequency,
+      autoBackupRetention: autoBackupRetention ?? this.autoBackupRetention,
+      autoBackupDirectory: clearAutoBackupDirectory
+          ? null
+          : autoBackupDirectory ?? this.autoBackupDirectory,
+      lastAutoBackupAt: lastAutoBackupAt ?? this.lastAutoBackupAt,
+      lastAutoBackupError: clearLastAutoBackupError
+          ? null
+          : lastAutoBackupError ?? this.lastAutoBackupError,
+      syncDismissedKey: syncDismissedKey ?? this.syncDismissedKey,
+      lastImportedBackupAt: lastImportedBackupAt ?? this.lastImportedBackupAt,
     );
   }
 
@@ -54,14 +138,34 @@ class AppSettings {
       other.accentColor == accentColor &&
       other.language == language &&
       other.closeToTray == closeToTray &&
-      other.launchAtStartup == launchAtStartup;
+      other.launchAtStartup == launchAtStartup &&
+      other.hotkeyEnabled == hotkeyEnabled &&
+      other.quickCaptureHotkey == quickCaptureHotkey &&
+      other.autoBackupEnabled == autoBackupEnabled &&
+      other.autoBackupFrequency == autoBackupFrequency &&
+      other.autoBackupRetention == autoBackupRetention &&
+      other.autoBackupDirectory == autoBackupDirectory &&
+      other.lastAutoBackupAt == lastAutoBackupAt &&
+      other.lastAutoBackupError == lastAutoBackupError &&
+      other.syncDismissedKey == syncDismissedKey &&
+      other.lastImportedBackupAt == lastImportedBackupAt;
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     themeMode,
     accentColor,
     language,
     closeToTray,
     launchAtStartup,
-  );
+    hotkeyEnabled,
+    quickCaptureHotkey,
+    autoBackupEnabled,
+    autoBackupFrequency,
+    autoBackupRetention,
+    autoBackupDirectory,
+    lastAutoBackupAt,
+    lastAutoBackupError,
+    syncDismissedKey,
+    lastImportedBackupAt,
+  ]);
 }

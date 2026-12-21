@@ -12,7 +12,10 @@ import 'package:path_provider/path_provider.dart';
 import 'package:tray_manager/legacy.dart';
 import 'package:window_manager/legacy.dart';
 
+import 'package:habit_tracker/app/shell_state.dart';
 import 'package:habit_tracker/core/database/app_database.dart';
+import 'package:habit_tracker/core/desktop/hotkey_config.dart';
+import 'package:habit_tracker/core/desktop/hotkey_gateway.dart';
 import 'package:habit_tracker/core/database/database_provider.dart';
 import 'package:habit_tracker/core/notifications/reminder_scheduler.dart'
     show isWindowsPlatform;
@@ -31,6 +34,18 @@ String trayRemainingLabel({
   required String allDone,
   required String Function(int count) remainingText,
 }) => remaining <= 0 ? allDone : remainingText(remaining);
+
+/// Live global-hotkey registration status for Settings feedback.
+class HotkeyStatusController extends Notifier<HotkeyStatus> {
+  @override
+  HotkeyStatus build() => HotkeyStatus.unavailable;
+  void set(HotkeyStatus value) => state = value;
+}
+
+final hotkeyStatusProvider =
+    NotifierProvider<HotkeyStatusController, HotkeyStatus>(
+      HotkeyStatusController.new,
+    );
 
 /// Windows desktop integration: system tray, close-to-tray,
 /// launch-at-startup sync, and window bounds persistence.
@@ -56,6 +71,9 @@ class _DesktopIntegrationState extends ConsumerState<DesktopIntegration>
   String? _lastTraySignature;
   String? _lastLocale;
   String? _lastFocusSignature;
+  final HotkeyGateway _hotkeyGateway = HotkeyGateway();
+  Rect? _boundsBeforePanel;
+  bool _panelVisible = false;
 
   @override
   void initState() {
@@ -69,6 +87,7 @@ class _DesktopIntegrationState extends ConsumerState<DesktopIntegration>
     if (isWindowsPlatform && _ready) {
       trayManager.removeListener(this);
       windowManager.removeListener(this);
+      unawaited(_hotkeyGateway.unregister());
     }
     super.dispose();
   }
@@ -85,6 +104,8 @@ class _DesktopIntegrationState extends ConsumerState<DesktopIntegration>
       _ready = true;
       await _refreshTrayMenu();
       await _syncAutostartFromOs();
+      _hotkeyGateway.setHandler(() => unawaited(_onHotkeyPressed()));
+      await _applyHotkey();
     } on Object catch (error) {
       debugPrint('Desktop integration init failed: $error');
     }
@@ -185,6 +206,12 @@ class _DesktopIntegrationState extends ConsumerState<DesktopIntegration>
                 label: l10n.trayCheckInHabit(progress.habit.name),
               ),
             if (_incompleteToday().isNotEmpty) MenuItem.separator(),
+            MenuItem(
+              key: 'quick-capture',
+              label:
+                  '${l10n.trayQuickCapture} (${HotkeyConfig.parseOrDefault(ref.read(settingsControllerProvider).quickCaptureHotkey).label})',
+            ),
+            MenuItem(key: 'mini-panel', label: l10n.trayMiniPanel),
             MenuItem(key: 'new', label: l10n.trayNewHabit),
             MenuItem(key: 'open', label: l10n.trayOpen),
             MenuItem(key: 'quit', label: l10n.trayQuit),
@@ -263,7 +290,110 @@ class _DesktopIntegrationState extends ConsumerState<DesktopIntegration>
   }
 
   @override
-  void onTrayIconMouseDown() => unawaited(_showWindow());
+  void onTrayIconMouseDown() => unawaited(_toggleMiniPanel());
+
+  /// Left-click toggles the compact mini panel: the same window
+  /// shrinks to ~360x540 at the bottom-right, always on top, and
+  /// hides on blur. "Open Daymark" restores the saved bounds.
+  Future<void> _toggleMiniPanel() async {
+    if (_panelVisible) {
+      await _hideMiniPanel();
+      return;
+    }
+    try {
+      _boundsBeforePanel = await windowManager.getBounds();
+      final display = ui.PlatformDispatcher.instance.views.first.display;
+      final logical = display.size / display.devicePixelRatio;
+      const panelSize = Size(360, 540);
+      ref.read(trayPanelProvider.notifier).set(true);
+      _panelVisible = true;
+      await windowManager.setAlwaysOnTop(true);
+      await windowManager.setBounds(
+        Rect.fromLTWH(
+          logical.width - panelSize.width - 16,
+          logical.height - panelSize.height - 64,
+          panelSize.width,
+          panelSize.height,
+        ),
+      );
+      await windowManager.show();
+      await windowManager.focus();
+    } on Object catch (error) {
+      debugPrint('Mini panel failed: $error');
+      _panelVisible = false;
+      ref.read(trayPanelProvider.notifier).set(false);
+      await _showWindow();
+    }
+  }
+
+  Future<void> _hideMiniPanel() async {
+    _panelVisible = false;
+    ref.read(trayPanelProvider.notifier).set(false);
+    try {
+      await windowManager.setAlwaysOnTop(false);
+      await windowManager.hide();
+      final bounds = _boundsBeforePanel;
+      if (bounds != null) await windowManager.setBounds(bounds);
+    } on Object catch (error) {
+      debugPrint('Hiding mini panel failed: $error');
+    }
+  }
+
+  /// Restores the full window from mini-panel mode.
+  Future<void> _openFullWindow() async {
+    _panelVisible = false;
+    try {
+      await windowManager.setAlwaysOnTop(false);
+      final bounds = _boundsBeforePanel;
+      if (bounds != null) await windowManager.setBounds(bounds);
+    } on Object {
+      // Fall through to showing whatever size we have.
+    }
+    await _showWindow();
+  }
+
+  // --- Global hotkey ---
+
+  Future<void> _applyHotkey() async {
+    if (!_ready) return;
+    final settings = ref.read(settingsControllerProvider);
+    if (!settings.hotkeyEnabled) {
+      await _hotkeyGateway.unregister();
+      ref.read(hotkeyStatusProvider.notifier).set(HotkeyStatus.disabled);
+      return;
+    }
+    final config = HotkeyConfig.parseOrDefault(settings.quickCaptureHotkey);
+    final ok = await _hotkeyGateway.register(config);
+    if (!mounted) return;
+    ref
+        .read(hotkeyStatusProvider.notifier)
+        .set(ok ? HotkeyStatus.registered : HotkeyStatus.conflict);
+  }
+
+  Future<void> _onHotkeyPressed() async {
+    var wasHidden = true;
+    try {
+      wasHidden = !(await windowManager.isVisible()) || _panelVisible;
+    } on Object {
+      // Assume hidden; hiding again after capture is harmless.
+    }
+    if (_panelVisible) {
+      _panelVisible = false;
+      ref.read(trayPanelProvider.notifier).set(false);
+      try {
+        await windowManager.setAlwaysOnTop(false);
+        final bounds = _boundsBeforePanel;
+        if (bounds != null) await windowManager.setBounds(bounds);
+      } on Object {
+        // Show at panel size rather than not at all.
+      }
+    }
+    await _showWindow();
+    if (!mounted) return;
+    ref
+        .read(quickCaptureRequestProvider.notifier)
+        .request(wasHidden: wasHidden);
+  }
 
   @override
   void onTrayIconRightMouseDown() => unawaited(trayManager.popUpContextMenu());
@@ -276,6 +406,10 @@ class _DesktopIntegrationState extends ConsumerState<DesktopIntegration>
       return;
     }
     switch (key) {
+      case 'quick-capture':
+        unawaited(_onHotkeyPressed());
+      case 'mini-panel':
+        unawaited(_toggleMiniPanel());
       case 'focus-start-25':
         unawaited(
           ref.read(focusTimerProvider.notifier).start(plannedMinutes: 25),
@@ -288,13 +422,19 @@ class _DesktopIntegrationState extends ConsumerState<DesktopIntegration>
         unawaited(_showWindow());
         ref.read(newHabitRequestProvider.notifier).request();
       case 'open':
-        unawaited(_showWindow());
+        ref.read(trayPanelProvider.notifier).set(false);
+        unawaited(_openFullWindow());
       case 'quit':
         unawaited(_quit());
     }
   }
 
   // --- Window ---
+
+  @override
+  void onWindowBlur() {
+    if (_panelVisible) unawaited(_hideMiniPanel());
+  }
 
   @override
   void onWindowClose() {
@@ -332,7 +472,7 @@ class _DesktopIntegrationState extends ConsumerState<DesktopIntegration>
   static const _maximizedKey = 'windowMaximized';
 
   Future<void> _saveWindowBounds() async {
-    if (!_ready) return;
+    if (!_ready || _panelVisible) return;
     try {
       final database = ref.read(appDatabaseProvider);
       final maximized = await windowManager.isMaximized();
@@ -447,6 +587,23 @@ class _DesktopIntegrationState extends ConsumerState<DesktopIntegration>
         if (signature != _lastFocusSignature) {
           _lastFocusSignature = signature;
           unawaited(_refreshTrayMenu());
+        }
+      });
+      ref.listen(
+        settingsControllerProvider.select(
+          (s) => (s.hotkeyEnabled, s.quickCaptureHotkey),
+        ),
+        (previous, next) {
+          if (_ready && previous != null && previous != next) {
+            unawaited(_applyHotkey());
+            unawaited(_refreshTrayMenu());
+          }
+        },
+      );
+      ref.listen(trayPanelProvider, (previous, next) {
+        // Panel's "Open Daymark" button flips this off.
+        if (_ready && _panelVisible && !next) {
+          unawaited(_openFullWindow());
         }
       });
       ref.listen(settingsControllerProvider.select((s) => s.launchAtStartup), (

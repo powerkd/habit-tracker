@@ -1,3 +1,4 @@
+// ignore_for_file: deprecated_member_use
 import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -18,7 +19,14 @@ import 'package:habit_tracker/features/focus/presentation/focus_page.dart';
 import 'package:habit_tracker/features/habits/presentation/habits_page.dart';
 import 'package:habit_tracker/features/review/presentation/review_page.dart';
 import 'package:habit_tracker/features/settings/presentation/settings_page.dart';
+import 'package:habit_tracker/app/tray_mini_panel.dart';
+import 'package:habit_tracker/core/notifications/reminder_scheduler.dart'
+    show isWindowsPlatform;
+import 'package:habit_tracker/features/quick_capture/presentation/quick_capture_dialog.dart';
+import 'package:habit_tracker/features/settings/application/auto_backup_controller.dart';
 import 'package:habit_tracker/l10n/app_localizations.dart';
+import 'package:intl/intl.dart';
+import 'package:window_manager/legacy.dart';
 
 /// Adaptive shell: bottom floating glass tab bar (iOS 26 style)
 /// on narrow windows, left glass sidebar on wide (desktop)
@@ -181,6 +189,36 @@ class _AppShellState extends ConsumerState<AppShell>
     // Keep the focus timer ticking (and completing) even when
     // another destination is visible or the window is in the tray.
     ref.watch(focusTimerProvider);
+    // Auto backup / folder-sync checks run while alive (tray too).
+    ref.watch(autoBackupControllerProvider);
+    ref.listen(quickCaptureRequestProvider, (_, request) {
+      if (request == null) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        ref.read(quickCaptureRequestProvider.notifier).clear();
+        if (!mounted) return;
+        await showQuickCaptureDialog(context);
+        // Summoned from the tray: go back there after capture.
+        if (request.wasHidden && isWindowsPlatform && mounted) {
+          try {
+            await windowManager.hide();
+          } on Object {
+            // Leaving the window up is harmless.
+          }
+        }
+      });
+    });
+    ref.listen(
+      autoBackupControllerProvider.select((s) => s.syncCandidate?.key),
+      (_, key) {
+        if (key == null) return;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) unawaited(_promptSyncImport());
+        });
+      },
+    );
+    if (ref.watch(trayPanelProvider)) {
+      return const TrayMiniPanel();
+    }
     ref.listen(shellTabRequestProvider, (_, index) {
       if (index == null) return;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -264,6 +302,75 @@ class _AppShellState extends ConsumerState<AppShell>
         ],
       ),
     );
+  }
+
+  /// Folder-sync prompt: a newer backup exists in the chosen
+  /// folder. Importing is explicit and whole-replace; "Later"
+  /// re-prompts next launch, dismiss silences this exact file.
+  Future<void> _promptSyncImport() async {
+    final candidate = ref.read(autoBackupControllerProvider).syncCandidate;
+    if (candidate == null || !mounted) return;
+    final l10n = AppLocalizations.of(context);
+    final date = DateFormat.yMd(l10n.localeName)
+        .add_Hm()
+        .format(candidate.data.exportedAt.toLocal());
+    final choice = await showCupertinoDialog<String>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => CupertinoAlertDialog(
+        title: Text(l10n.syncPromptTitle),
+        content: Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Text(
+            l10n.syncPromptBody(
+              candidate.fileName,
+              date,
+              candidate.data.habits.length,
+            ),
+          ),
+        ),
+        actions: [
+          CupertinoDialogAction(
+            onPressed: () => Navigator.of(dialogContext).pop('dismiss'),
+            child: Text(l10n.syncPromptDismiss),
+          ),
+          CupertinoDialogAction(
+            onPressed: () => Navigator.of(dialogContext).pop('later'),
+            child: Text(l10n.syncPromptLater),
+          ),
+          CupertinoDialogAction(
+            isDefaultAction: true,
+            isDestructiveAction: true,
+            onPressed: () => Navigator.of(dialogContext).pop('import'),
+            child: Text(l10n.syncPromptImport),
+          ),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    final controller = ref.read(autoBackupControllerProvider.notifier);
+    switch (choice) {
+      case 'dismiss':
+        controller.dismissSyncCandidate();
+      case 'import':
+        final ok = await controller.importSyncCandidate();
+        if (!mounted) return;
+        await showCupertinoDialog<void>(
+          context: context,
+          builder: (dialogContext) => CupertinoAlertDialog(
+            content: Text(ok ? l10n.syncImported : l10n.syncImportFailed),
+            actions: [
+              CupertinoDialogAction(
+                isDefaultAction: true,
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: Text(l10n.done),
+              ),
+            ],
+          ),
+        );
+      default:
+        controller.postponeSyncPrompt();
+    }
   }
 
   Widget _tabNavigator(int index, Widget page) {

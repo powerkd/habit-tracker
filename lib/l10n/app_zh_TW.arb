@@ -406,5 +406,82 @@
   "exportDailyNotesMarkdown": "每日一痕（Markdown）",
   "exportFooter": "CSV 與 Markdown 是給閱讀與分析用的，無法匯入還原；還原請保留上方的 JSON 備份。",
   "exportDataFailedMessage": "匯出檔案無法建立或分享。",
-  "backupFooterV3": "匯出會把習慣、打卡、專注紀錄、待辦、倒數日、每日一痕與設定存成 JSON 檔（格式 v3）。匯入會整包取代目前資料；v1、v2 備份仍可匯入。"
+  "backupFooterV3": "匯出會把習慣、打卡、專注紀錄、待辦、倒數日、每日一痕與設定存成 JSON 檔（格式 v3）。匯入會整包取代目前資料；v1、v2 備份仍可匯入。",
+  "hotkeyLabel": "全域快速記錄快捷鍵",
+  "hotkeyFooter": "在任何程式按下快捷鍵，開啟快速記錄（待辦、每日一痕、打卡、專注）。",
+  "hotkeyRecord": "錄製快捷鍵",
+  "hotkeyRecordHint": "按下新的組合鍵（需含 Ctrl、Alt 或 Win），Esc 取消。",
+  "hotkeyConflict": "這個組合已被其他程式占用，請換一個。",
+  "hotkeyRegistered": "已啟用",
+  "hotkeyDisabledStatus": "已停用",
+  "quickCaptureTitle": "快速記錄",
+  "quickCaptureTodo": "待辦",
+  "quickCaptureMark": "每日一痕",
+  "quickCaptureCheckIn": "打卡",
+  "quickCaptureFocus": "專注",
+  "quickCaptureTodoHint": "輸入待辦，按 Enter 儲存",
+  "quickCaptureMarkHint": "今天留一句，按 Enter 儲存",
+  "quickCaptureAllDone": "今天的習慣都完成了。",
+  "quickCaptureStartFocus": "開始 {minutes} 分鐘專注",
+  "@quickCaptureStartFocus": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "trayMiniPanel": "迷你面板",
+  "trayQuickCapture": "快速記錄",
+  "miniPanelOpenApp": "開啟 Daymark",
+  "miniPanelToday": "今天",
+  "miniPanelNoTodos": "沒有待辦",
+  "autoBackupSection": "自動備份與資料夾同步",
+  "autoBackupLabel": "自動備份",
+  "autoBackupFolder": "備份資料夾",
+  "autoBackupChooseFolder": "選擇資料夾",
+  "autoBackupNoFolder": "尚未選擇",
+  "autoBackupFrequencyLabel": "頻率",
+  "autoBackupDaily": "每天",
+  "autoBackupWeekly": "每週",
+  "autoBackupRetentionLabel": "保留份數",
+  "autoBackupNow": "立即備份",
+  "autoBackupLast": "上次備份 {time}",
+  "@autoBackupLast": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "autoBackupNever": "尚未備份",
+  "autoBackupFailed": "上次備份失敗：{error}",
+  "@autoBackupFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "autoBackupFooter": "備份寫入你選的資料夾（可用 OneDrive／Google Drive 同步資料夾）。若資料夾出現其他裝置較新的備份，Daymark 只會提示，絕不自動覆蓋。",
+  "syncPromptTitle": "發現較新的備份",
+  "syncPromptBody": "資料夾中有 {file}（{date} 匯出，含 {habits} 個習慣）。匯入會整包取代目前資料，要匯入嗎？",
+  "@syncPromptBody": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "habits": {
+        "type": "int"
+      }
+    }
+  },
+  "syncPromptImport": "匯入",
+  "syncPromptLater": "稍後",
+  "syncPromptDismiss": "不要再提示這個檔案",
+  "syncImported": "已匯入資料夾備份。",
+  "syncImportFailed": "匯入失敗，目前資料未被更動。",
+  "shortcutQuickCapture": "快速記錄（全域）"
 }

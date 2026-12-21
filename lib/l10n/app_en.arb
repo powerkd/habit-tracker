@@ -427,5 +427,82 @@
   "exportDailyNotesMarkdown": "Daily marks (Markdown)",
   "exportFooter": "CSV and Markdown are for reading and analysis; they cannot be imported back. Keep the JSON backup above for restore.",
   "exportDataFailedMessage": "The export file could not be created or shared.",
-  "backupFooterV3": "Export saves habits, check-ins, focus sessions, tasks, countdowns, daily marks, and settings as a JSON file (format v3). Importing replaces all current data; v1 and v2 backups still import."
+  "backupFooterV3": "Export saves habits, check-ins, focus sessions, tasks, countdowns, daily marks, and settings as a JSON file (format v3). Importing replaces all current data; v1 and v2 backups still import.",
+  "hotkeyLabel": "Global quick-capture hotkey",
+  "hotkeyFooter": "Press the hotkey in any app to open quick capture (todo, daily mark, check-in, focus).",
+  "hotkeyRecord": "Record hotkey",
+  "hotkeyRecordHint": "Press a new combination (must include Ctrl, Alt, or Win). Esc cancels.",
+  "hotkeyConflict": "This combination is already used by another app. Pick another.",
+  "hotkeyRegistered": "Active",
+  "hotkeyDisabledStatus": "Off",
+  "quickCaptureTitle": "Quick capture",
+  "quickCaptureTodo": "Todo",
+  "quickCaptureMark": "Daily mark",
+  "quickCaptureCheckIn": "Check in",
+  "quickCaptureFocus": "Focus",
+  "quickCaptureTodoHint": "Type a todo, Enter to save",
+  "quickCaptureMarkHint": "One line for today, Enter to save",
+  "quickCaptureAllDone": "All of today's habits are done.",
+  "quickCaptureStartFocus": "Start {minutes} min focus",
+  "@quickCaptureStartFocus": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "trayMiniPanel": "Mini panel",
+  "trayQuickCapture": "Quick capture",
+  "miniPanelOpenApp": "Open Daymark",
+  "miniPanelToday": "Today",
+  "miniPanelNoTodos": "No todos",
+  "autoBackupSection": "Auto backup & folder sync",
+  "autoBackupLabel": "Auto backup",
+  "autoBackupFolder": "Backup folder",
+  "autoBackupChooseFolder": "Choose folder",
+  "autoBackupNoFolder": "Not chosen",
+  "autoBackupFrequencyLabel": "Frequency",
+  "autoBackupDaily": "Daily",
+  "autoBackupWeekly": "Weekly",
+  "autoBackupRetentionLabel": "Keep backups",
+  "autoBackupNow": "Back up now",
+  "autoBackupLast": "Last backup {time}",
+  "@autoBackupLast": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "autoBackupNever": "No backup yet",
+  "autoBackupFailed": "Last backup failed: {error}",
+  "@autoBackupFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "autoBackupFooter": "Backups go to your chosen folder (a OneDrive/Google Drive sync folder works). If a newer backup from another device appears, Daymark only prompts — it never overwrites automatically.",
+  "syncPromptTitle": "Newer backup found",
+  "syncPromptBody": "The folder contains {file} (exported {date}, {habits} habits). Importing replaces all current data. Import it?",
+  "@syncPromptBody": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "habits": {
+        "type": "int"
+      }
+    }
+  },
+  "syncPromptImport": "Import",
+  "syncPromptLater": "Later",
+  "syncPromptDismiss": "Don't prompt for this file again",
+  "syncImported": "Folder backup imported.",
+  "syncImportFailed": "Import failed; current data was not changed.",
+  "shortcutQuickCapture": "Quick capture (global)"
 }

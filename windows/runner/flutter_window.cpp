@@ -4,6 +4,11 @@
 
 #include "flutter/generated_plugin_registrant.h"
 
+namespace {
+// Arbitrary id for our single RegisterHotKey registration.
+constexpr int kDaymarkHotkeyId = 0xDA17;
+}  // namespace
+
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
     : project_(project) {}
 
@@ -25,6 +30,58 @@ bool FlutterWindow::OnCreate() {
     return false;
   }
   RegisterPlugins(flutter_controller_->engine());
+
+  // Global quick-capture hotkey: Dart registers a combination via
+  // this channel; WM_HOTKEY forwards back as "hotkeyPressed".
+  // Registration failure (combination owned by another app) is
+  // reported as false so Settings can show a conflict.
+  hotkey_channel_ =
+      std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+          flutter_controller_->engine()->messenger(), "daymark/hotkey",
+          &flutter::StandardMethodCodec::GetInstance());
+  hotkey_channel_->SetMethodCallHandler(
+      [this](const flutter::MethodCall<flutter::EncodableValue>& call,
+             std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
+                 result) {
+        if (call.method_name() == "register") {
+          const auto* args =
+              std::get_if<flutter::EncodableMap>(call.arguments());
+          int modifiers = 0;
+          int virtual_key = 0;
+          if (args != nullptr) {
+            auto mod_it = args->find(flutter::EncodableValue("modifiers"));
+            if (mod_it != args->end()) {
+              if (const auto* v = std::get_if<int>(&mod_it->second)) {
+                modifiers = *v;
+              }
+            }
+            auto key_it = args->find(flutter::EncodableValue("virtualKey"));
+            if (key_it != args->end()) {
+              if (const auto* v = std::get_if<int>(&key_it->second)) {
+                virtual_key = *v;
+              }
+            }
+          }
+          if (hotkey_registered_) {
+            ::UnregisterHotKey(GetHandle(), kDaymarkHotkeyId);
+            hotkey_registered_ = false;
+          }
+          // MOD_NOREPEAT (0x4000): one event per press, no repeats.
+          BOOL ok = ::RegisterHotKey(GetHandle(), kDaymarkHotkeyId,
+                                     static_cast<UINT>(modifiers) | 0x4000,
+                                     static_cast<UINT>(virtual_key));
+          hotkey_registered_ = ok != FALSE;
+          result->Success(flutter::EncodableValue(hotkey_registered_));
+        } else if (call.method_name() == "unregister") {
+          if (hotkey_registered_) {
+            ::UnregisterHotKey(GetHandle(), kDaymarkHotkeyId);
+            hotkey_registered_ = false;
+          }
+          result->Success();
+        } else {
+          result->NotImplemented();
+        }
+      });
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
@@ -40,6 +97,11 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  if (hotkey_registered_) {
+    ::UnregisterHotKey(GetHandle(), kDaymarkHotkeyId);
+    hotkey_registered_ = false;
+  }
+  hotkey_channel_ = nullptr;
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
   }
@@ -62,6 +124,12 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
   }
 
   switch (message) {
+    case WM_HOTKEY:
+      if (wparam == kDaymarkHotkeyId && hotkey_channel_) {
+        hotkey_channel_->InvokeMethod("hotkeyPressed", nullptr);
+        return 0;
+      }
+      break;
     case WM_FONTCHANGE:
       flutter_controller_->engine()->ReloadSystemFonts();
       break;
