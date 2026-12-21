@@ -110,6 +110,27 @@ void main() {
     expect(container.read(backupControllerProvider).isWorking, isFalse);
   });
 
+  test('successful export records last-export time and file name', () async {
+    await seedOldHabit();
+
+    final result = await controller.exportBackup();
+
+    expect(result, ExportResult.shared);
+    final settings = container.read(settingsControllerProvider);
+    expect(
+      settings.lastExportAt,
+      DateTime(2026, 12, 14, 15, 30).millisecondsSinceEpoch,
+    );
+    expect(
+      container.read(backupControllerProvider).lastExportFileName,
+      'habit-tracker-backup-20261214-1530.json',
+    );
+    // Persisted, not just in memory (save is fire-and-forget).
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    final stored = await DriftSettingsRepository(database).load();
+    expect(stored.lastExportAt, settings.lastExportAt);
+  });
+
   test('export of empty data still shares', () async {
     final result = await controller.exportBackup();
 

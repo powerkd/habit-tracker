@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:habit_tracker/design_system/text_styles.dart';
 import 'package:habit_tracker/design_system/motion.dart';
 import 'package:habit_tracker/features/habits/domain/habit_trend.dart';
 import 'package:habit_tracker/features/habits/presentation/schedule_summary.dart';
@@ -96,7 +97,12 @@ class _TrendRow extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: TextStyle(fontSize: 13, color: secondary)),
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppTextStyles.secondary.copyWith(color: secondary),
+        ),
         const SizedBox(height: 6),
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
@@ -156,8 +162,9 @@ class _TrendRow extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       bar.letter,
-                      style: TextStyle(
-                        fontSize: 11,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.caption.copyWith(
                         fontWeight: bar.emphasized
                             ? FontWeight.w700
                             : FontWeight.w400,

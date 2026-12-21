@@ -4,6 +4,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/design_system/glass.dart';
 import 'package:habit_tracker/design_system/habit_colors.dart';
+import 'package:habit_tracker/design_system/text_styles.dart';
 import 'package:habit_tracker/features/habits/application/habit_providers.dart';
 import 'package:habit_tracker/features/habits/domain/habit.dart';
 import 'package:habit_tracker/features/habits/domain/weekday_schedule.dart';
@@ -13,6 +14,8 @@ import 'package:habit_tracker/features/habits/presentation/widgets/target_steppe
 import 'package:habit_tracker/features/habits/presentation/widgets/text_field_row.dart';
 import 'package:habit_tracker/features/habits/presentation/widgets/weekday_selector.dart';
 import 'package:habit_tracker/l10n/app_localizations.dart';
+
+part 'habit_form_actions.dart';
 
 /// Create/edit habit form, presented as a modal page.
 ///
@@ -42,6 +45,20 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
   late int? _reminderMinutes;
   bool _saving = false;
 
+  /// Note field starts collapsed for a new habit (and when editing
+  /// a habit without a note) to keep the form short.
+  late bool _noteExpanded;
+
+  /// Show the "enter a name" hint: set when Save is tapped with an
+  /// empty name or the name field loses focus while empty.
+  bool _showNameHint = false;
+
+  /// Until the user picks a color, a new habit's default rotates
+  /// to the next unused palette color (audit M7).
+  bool _colorTouched = false;
+  final _nameFocusNode = FocusNode();
+  final _noteFocusNode = FocusNode();
+
   @override
   void initState() {
     super.initState();
@@ -54,107 +71,55 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
     _targetCount = habit?.targetCount ?? 1;
     _schedule = habit?.schedule ?? WeekdaySchedule.everyDay;
     _reminderMinutes = habit?.reminderMinutes;
+    _noteExpanded = habit?.note != null && habit!.note!.isNotEmpty;
+    _nameFocusNode.addListener(() {
+      if (!_nameFocusNode.hasFocus &&
+          _nameController.text.trim().isEmpty &&
+          mounted) {
+        setState(() => _showNameHint = true);
+      }
+    });
   }
 
   @override
   void dispose() {
     _nameController.dispose();
     _noteController.dispose();
+    _nameFocusNode.dispose();
+    _noteFocusNode.dispose();
     super.dispose();
+  }
+
+  void _markSaving() => setState(() => _saving = true);
+
+  /// Save tapped while invalid: explain instead of silently
+  /// doing nothing — show the name hint and focus the field.
+  void _onSaveTapped() {
+    if (_saving) return;
+    if (!_isValid) {
+      setState(() => _showNameHint = _nameController.text.trim().isEmpty);
+      if (_nameController.text.trim().isEmpty) {
+        _nameFocusNode.requestFocus();
+      }
+      return;
+    }
+    unawaited(_save());
   }
 
   bool get _isValid =>
       _nameController.text.trim().isNotEmpty && !_schedule.isEmpty;
 
-  Future<void> _save() async {
-    if (!_isValid || _saving) return;
-    setState(() => _saving = true);
-    final actions = ref.read(habitActionsProvider);
-    final name = _nameController.text.trim();
-    final note = _noteController.text.trim();
-    final existing = widget.habit;
-    if (existing == null) {
-      await actions.create(
-        name: name,
-        note: note.isEmpty ? null : note,
-        colorValue: _colorValue,
-        targetCount: _targetCount,
-        schedule: _schedule,
-        reminderMinutes: _reminderMinutes,
-      );
-    } else {
-      await actions.update(
-        existing.copyWith(
-          name: name,
-          note: note.isEmpty ? null : note,
-          clearNote: note.isEmpty,
-          colorValue: _colorValue,
-          targetCount: _targetCount,
-          schedule: _schedule,
-          reminderMinutes: _reminderMinutes,
-          clearReminder: _reminderMinutes == null,
-        ),
-      );
-    }
-    // Permission is requested only when a reminder is enabled. The
-    // habit is saved either way; if permission is denied, explain
-    // that reminders will not appear until it is allowed.
-    var permissionDenied = false;
-    if (_reminderMinutes != null) {
-      final granted = await ref
-          .read(reminderCoordinatorProvider)
-          .requestPermission();
-      permissionDenied = !granted;
-      ref.invalidate(notificationPermissionProvider);
-    }
-    if (!mounted) return;
-    if (permissionDenied) {
-      final l10n = AppLocalizations.of(context);
-      await showCupertinoDialog<void>(
-        context: context,
-        builder: (dialogContext) => CupertinoAlertDialog(
-          title: Text(l10n.notificationPermissionDeniedTitle),
-          content: Text(l10n.notificationPermissionDeniedMessage),
-          actions: [
-            CupertinoDialogAction(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(l10n.ok),
-            ),
-          ],
-        ),
-      );
-    }
-    if (mounted) Navigator.of(context).pop();
-  }
-
-  Future<void> _confirmDelete() async {
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await showCupertinoDialog<bool>(
-      context: context,
-      builder: (dialogContext) => CupertinoAlertDialog(
-        title: Text(l10n.deleteHabitConfirmTitle),
-        content: Text(l10n.deleteHabitConfirmMessage),
-        actions: [
-          CupertinoDialogAction(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          CupertinoDialogAction(
-            isDestructiveAction: true,
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.delete),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-    await ref.read(habitActionsProvider).delete(widget.habit!.id);
-    if (mounted) Navigator.of(context).pop();
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    if (!widget.isEditing && !_colorTouched) {
+      final existing = ref.watch(habitsProvider).asData?.value;
+      if (existing != null) {
+        _colorValue = HabitColors.nextUnusedColor(
+          existing.map((habit) => habit.colorValue),
+        ).toARGB32();
+      }
+    }
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(
         backgroundColor: glassNavBarBackground(context),
@@ -170,49 +135,105 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
           key: const ValueKey('habit-save'),
           label: l10n.save,
           prominent: true,
-          onPressed: _isValid && !_saving ? () => unawaited(_save()) : null,
+          // Dimmed while invalid but still tappable, so tapping
+          // explains what is missing (audit Q7).
+          dimmed: !_isValid,
+          onPressed: _saving ? null : _onSaveTapped,
         ),
       ),
       child: SafeArea(
         child: ListView(
           children: [
             CupertinoListSection.insetGrouped(
+              margin: const EdgeInsets.fromLTRB(20, 16, 20, 0),
               children: [
                 TextFieldRow(
                   label: l10n.habitNameLabel,
                   fieldKey: const ValueKey('habit-name-field'),
                   controller: _nameController,
                   placeholder: l10n.habitNamePlaceholder,
-                  onChanged: (_) => setState(() {}),
+                  autofocus: true,
+                  focusNode: _nameFocusNode,
+                  onChanged: (_) => setState(() {
+                    if (_nameController.text.trim().isNotEmpty) {
+                      _showNameHint = false;
+                    }
+                  }),
                 ),
-                TextFieldRow(
-                  label: l10n.habitNoteLabel,
-                  fieldKey: const ValueKey('habit-note-field'),
-                  controller: _noteController,
-                  placeholder: l10n.habitNotePlaceholder,
-                ),
+                if (_showNameHint && _nameController.text.trim().isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        l10n.habitNameRequiredHint,
+                        key: const ValueKey('habit-name-hint'),
+                        style: AppTextStyles.secondary.copyWith(
+                          color: CupertinoColors.destructiveRed.resolveFrom(
+                            context,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                if (_noteExpanded)
+                  TextFieldRow(
+                    label: l10n.habitNoteLabel,
+                    fieldKey: const ValueKey('habit-note-field'),
+                    controller: _noteController,
+                    placeholder: l10n.habitNotePlaceholder,
+                    focusNode: _noteFocusNode,
+                  )
+                else
+                  CupertinoListTile(
+                    key: const ValueKey('habit-add-note'),
+                    title: Text(
+                      l10n.addNoteLabel,
+                      style: TextStyle(
+                        color: CupertinoColors.secondaryLabel.resolveFrom(
+                          context,
+                        ),
+                      ),
+                    ),
+                    trailing: Icon(
+                      CupertinoIcons.add_circled,
+                      size: 20,
+                      color: CupertinoColors.secondaryLabel.resolveFrom(
+                        context,
+                      ),
+                    ),
+                    onTap: () {
+                      setState(() => _noteExpanded = true);
+                      WidgetsBinding.instance.addPostFrameCallback(
+                        (_) => _noteFocusNode.requestFocus(),
+                      );
+                    },
+                  ),
               ],
             ),
             CupertinoListSection.insetGrouped(
               header: Text(l10n.colorLabel),
+              margin: const EdgeInsets.fromLTRB(20, 10, 20, 0),
               children: [
                 ColorPickerRow(
                   selectedValue: _colorValue,
-                  onChanged: (value) => setState(() => _colorValue = value),
+                  onChanged: (value) => setState(() {
+                    _colorValue = value;
+                    _colorTouched = true;
+                  }),
                 ),
               ],
             ),
+            // Target + schedule share one group: fewer section
+            // gaps, the whole form fits a desktop dialog better.
             CupertinoListSection.insetGrouped(
+              header: Text(l10n.scheduleLabel),
+              margin: const EdgeInsets.fromLTRB(20, 10, 20, 0),
               children: [
                 TargetStepperRow(
                   targetCount: _targetCount,
                   onChanged: (value) => setState(() => _targetCount = value),
                 ),
-              ],
-            ),
-            CupertinoListSection.insetGrouped(
-              header: Text(l10n.scheduleLabel),
-              children: [
                 WeekdaySelector(
                   schedule: _schedule,
                   onChanged: (value) => setState(() => _schedule = value),
@@ -220,6 +241,7 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
               ],
             ),
             CupertinoListSection.insetGrouped(
+              margin: const EdgeInsets.fromLTRB(20, 10, 20, 0),
               children: [
                 ReminderRow(
                   reminderMinutes: _reminderMinutes,
@@ -230,6 +252,7 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
             ),
             if (widget.isEditing)
               CupertinoListSection.insetGrouped(
+                margin: const EdgeInsets.fromLTRB(20, 10, 20, 0),
                 children: [
                   CupertinoListTile(
                     title: Center(

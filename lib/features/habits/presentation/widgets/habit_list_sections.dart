@@ -1,5 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/design_system/motion.dart';
+import 'package:habit_tracker/features/habits/application/habit_providers.dart';
 import 'package:habit_tracker/features/habits/application/habit_list_state.dart';
 import 'package:habit_tracker/features/habits/domain/habit.dart';
 import 'package:habit_tracker/features/habits/presentation/widgets/all_habit_tile.dart';
@@ -10,7 +12,7 @@ import 'package:habit_tracker/features/habits/presentation/widgets/today_habit_t
 /// The All list: an inset grouped section normally, or the
 /// drag-to-reorder variant while [editing]. Switching between
 /// them crossfades so drag handles do not pop in.
-class AllHabitsSection extends StatelessWidget {
+class AllHabitsSection extends ConsumerWidget {
   const AllHabitsSection({
     super.key,
     required this.habits,
@@ -19,6 +21,9 @@ class AllHabitsSection extends StatelessWidget {
     required this.onReorder,
     this.selectedHabitId,
     this.focusHabitId,
+    this.onEditHabit,
+    this.onDeleteHabit,
+    this.onMoveHabitToTop,
   });
 
   final List<Habit> habits;
@@ -32,8 +37,14 @@ class AllHabitsSection extends StatelessWidget {
   final void Function(Habit habit) onTapHabit;
   final void Function(int oldIndex, int newIndex) onReorder;
 
+  /// Context-menu actions (right-click / long-press on a row).
+  final void Function(Habit habit)? onEditHabit;
+  final void Function(Habit habit)? onDeleteHabit;
+  final void Function(Habit habit)? onMoveHabitToTop;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final rates = ref.watch(last30DayRatesProvider);
     return CrossfadeSlide(
       child: editing
           ? ReorderableAllHabits(
@@ -49,7 +60,15 @@ class AllHabitsSection extends StatelessWidget {
                 habit: habit,
                 selected: habit.id == selectedHabitId,
                 focusRing: habit.id == focusHabitId,
+                last30DayRate: rates[habit.id],
                 onTap: () => onTapHabit(habit),
+                onEdit: onEditHabit == null ? null : () => onEditHabit!(habit),
+                onDelete: onDeleteHabit == null
+                    ? null
+                    : () => onDeleteHabit!(habit),
+                onMoveToTop: onMoveHabitToTop == null
+                    ? null
+                    : () => onMoveHabitToTop!(habit),
               ),
             ),
     );

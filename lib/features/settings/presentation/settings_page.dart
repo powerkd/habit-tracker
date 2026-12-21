@@ -10,6 +10,7 @@ import 'package:habit_tracker/core/app_version.dart';
 import 'package:habit_tracker/design_system/glass.dart';
 import 'package:habit_tracker/design_system/hover_highlight.dart';
 import 'package:habit_tracker/design_system/motion.dart';
+import 'package:habit_tracker/design_system/text_styles.dart';
 import 'package:habit_tracker/core/notifications/reminder_scheduler.dart';
 import 'package:habit_tracker/features/habits/application/habit_providers.dart';
 import 'package:habit_tracker/features/settings/application/settings_controller.dart';
@@ -54,20 +55,33 @@ class SettingsPage extends ConsumerWidget {
                       if (mode != null) controller.setThemeMode(mode);
                     },
                     children: {
-                      AppThemeMode.system: Text(l10n.themeSystem),
-                      AppThemeMode.light: Text(l10n.themeLight),
-                      AppThemeMode.dark: Text(l10n.themeDark),
+                      AppThemeMode.system: Text(
+                        l10n.themeSystem,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      AppThemeMode.light: Text(
+                        l10n.themeLight,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      AppThemeMode.dark: Text(
+                        l10n.themeDark,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     },
                   ),
                 ),
                 CupertinoListTile(
                   title: Text(
                     l10n.accentColorLabel,
-                    style: TextStyle(
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.secondary.copyWith(
                       color: CupertinoColors.secondaryLabel.resolveFrom(
                         context,
                       ),
-                      fontSize: 13,
                     ),
                   ),
                 ),
@@ -107,7 +121,7 @@ class SettingsPage extends ConsumerWidget {
                               ),
                               child: Icon(
                                 CupertinoIcons.check_mark,
-                                color: CupertinoTheme.of(context).primaryColor,
+                                color: AppTheme.accentTextColor(context),
                               ),
                             ),
                           ),
@@ -119,11 +133,12 @@ class SettingsPage extends ConsumerWidget {
                 CupertinoListTile(
                   title: Text(
                     l10n.languageLabel,
-                    style: TextStyle(
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.secondary.copyWith(
                       color: CupertinoColors.secondaryLabel.resolveFrom(
                         context,
                       ),
-                      fontSize: 13,
                     ),
                   ),
                 ),
@@ -155,7 +170,7 @@ class SettingsPage extends ConsumerWidget {
                               ),
                               child: Icon(
                                 CupertinoIcons.check_mark,
-                                color: CupertinoTheme.of(context).primaryColor,
+                                color: AppTheme.accentTextColor(context),
                               ),
                             ),
                           ),
@@ -191,6 +206,8 @@ class SettingsPage extends ConsumerWidget {
                                 loading: () => '…',
                                 error: (_, _) => l10n.notificationsDisabled,
                               ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   trailing: remindersSupportedOnThisPlatform
                       ? const CupertinoListTileChevron()
@@ -272,7 +289,11 @@ class SettingsPage extends ConsumerWidget {
               children: [
                 CupertinoListTile(
                   title: Text(l10n.appTitle),
-                  additionalInfo: Text('${l10n.versionLabel} $appVersion'),
+                  additionalInfo: Text(
+                    '${l10n.versionLabel} $appVersion',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ),

@@ -228,7 +228,20 @@ class _HabitDetailPageState extends ConsumerState<HabitDetailPage> {
       HabitDayStatus.beforeCreation => l10n.dayStatusBeforeCreation,
     };
     final checkIn = state.checkInOn(date);
-    if (checkIn == null) return '$dateLabel · $statusLabel';
+    if (checkIn == null) {
+      // No record that day: still show what the target was (the
+      // habit's current target; snapshots only exist with a
+      // check-in), for scheduled days where it means something.
+      final scheduled =
+          status == HabitDayStatus.missed ||
+          status == HabitDayStatus.todayPending;
+      final target = state.habit?.targetCount;
+      if (scheduled && target != null) {
+        return '$dateLabel · $statusLabel · '
+            '${l10n.dayDetailTarget(target)}';
+      }
+      return '$dateLabel · $statusLabel';
+    }
     return '$dateLabel · $statusLabel · '
         '${checkIn.count} / ${checkIn.targetSnapshot}';
   }

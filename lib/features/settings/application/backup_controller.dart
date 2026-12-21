@@ -80,14 +80,21 @@ class ImportPickFailed extends ImportPickResult {
 }
 
 class BackupState {
-  const BackupState({this.isWorking = false});
+  const BackupState({this.isWorking = false, this.lastExportFileName});
 
   /// True while exporting, picking, or importing; rows disable and
   /// repeat taps are ignored.
   final bool isWorking;
 
-  BackupState copyWith({bool? isWorking}) =>
-      BackupState(isWorking: isWorking ?? this.isWorking);
+  /// File name of the most recent successful export this session,
+  /// for the desktop "exported to …" confirmation.
+  final String? lastExportFileName;
+
+  BackupState copyWith({bool? isWorking, String? lastExportFileName}) =>
+      BackupState(
+        isWorking: isWorking ?? this.isWorking,
+        lastExportFileName: lastExportFileName ?? this.lastExportFileName,
+      );
 }
 
 /// Orchestrates backup export/import for the settings page.
@@ -105,13 +112,23 @@ class BackupController extends Notifier<BackupState> {
     state = state.copyWith(isWorking: true);
     try {
       final json = await ref.read(backupServiceProvider).exportBackup();
+      final now = ref.read(backupClockProvider)();
+      final fileName = backupFileName(now);
       final shared = await ref
           .read(backupFileGatewayProvider)
           .shareBackupFile(
-            fileName: backupFileName(ref.read(backupClockProvider)()),
+            fileName: fileName,
             contents: json,
             sharePositionOrigin: sharePositionOrigin,
           );
+      if (shared) {
+        // Persist freshness for Settings → Backup ("last export")
+        // and remember the name for the success confirmation.
+        state = state.copyWith(lastExportFileName: fileName);
+        ref
+            .read(settingsControllerProvider.notifier)
+            .recordExport(now.millisecondsSinceEpoch);
+      }
       return shared ? ExportResult.shared : ExportResult.dismissed;
     } on Object {
       return ExportResult.failed;

@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:habit_tracker/design_system/text_styles.dart';
 import 'package:habit_tracker/l10n/app_localizations.dart';
 
 /// Desktop keyboard shortcut reference, shared by the sidebar
@@ -38,13 +39,12 @@ Future<void> showKeyboardShortcutsDialog(
                       child: Text(
                         description,
                         textAlign: TextAlign.left,
-                        style: const TextStyle(fontSize: 14),
+                        style: AppTextStyles.footnote,
                       ),
                     ),
                     Text(
                       keys,
-                      style: TextStyle(
-                        fontSize: 13,
+                      style: AppTextStyles.secondary.copyWith(
                         color: secondary,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),

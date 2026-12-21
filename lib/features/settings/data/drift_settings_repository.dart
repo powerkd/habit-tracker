@@ -27,6 +27,9 @@ class DriftSettingsRepository implements SettingsRepository {
   static const String lastAutoBackupErrorKey = 'lastAutoBackupError';
   static const String syncDismissedKeyKey = 'syncDismissedKey';
   static const String lastImportedBackupAtKey = 'lastImportedBackupAt';
+  static const String lastExportAtKey = 'lastExportAt';
+  static const String onboardingSeenKey = 'onboardingSeen';
+  static const String listPaneWidthKey = 'listPaneWidth';
 
   @override
   Future<AppSettings> load() async {
@@ -65,6 +68,11 @@ class DriftSettingsRepository implements SettingsRepository {
       lastAutoBackupError: values[lastAutoBackupErrorKey],
       syncDismissedKey: values[syncDismissedKeyKey],
       lastImportedBackupAt: int.tryParse(values[lastImportedBackupAtKey] ?? ''),
+      lastExportAt: int.tryParse(values[lastExportAtKey] ?? ''),
+      onboardingSeen: values[onboardingSeenKey] == 'true',
+      listPaneWidth: (double.tryParse(values[listPaneWidthKey] ?? '') ?? 340)
+          .clamp(280, 520)
+          .toDouble(),
     );
   }
 
@@ -95,6 +103,9 @@ class DriftSettingsRepository implements SettingsRepository {
         lastImportedBackupAtKey,
         settings.lastImportedBackupAt?.toString(),
       );
+      await _putOrDelete(lastExportAtKey, settings.lastExportAt?.toString());
+      await _put(onboardingSeenKey, settings.onboardingSeen.toString());
+      await _put(listPaneWidthKey, settings.listPaneWidth.toString());
     });
   }
 

@@ -24,6 +24,9 @@ const Set<String> deviceLocalSettingKeys = {
   'lastImportedBackupAt',
   'windowBounds',
   'windowMaximized',
+  'lastExportAt',
+  'onboardingSeen',
+  'listPaneWidth',
 };
 
 /// Immutable appearance settings, persisted through the settings
@@ -45,6 +48,9 @@ class AppSettings {
     this.lastAutoBackupError,
     this.syncDismissedKey,
     this.lastImportedBackupAt,
+    this.lastExportAt,
+    this.onboardingSeen = false,
+    this.listPaneWidth = 340,
   });
 
   final AppThemeMode themeMode;
@@ -89,6 +95,19 @@ class AppSettings {
   /// sync folder; only strictly newer files prompt (device-local).
   final int? lastImportedBackupAt;
 
+  /// Epoch ms of the last successful manual backup export on this
+  /// device (device-local), shown in Settings → Backup.
+  final int? lastExportAt;
+
+  /// Whether the first-launch welcome has been seen/skipped on
+  /// this device. Existing users with habits are marked seen at
+  /// startup so the welcome never appears for them.
+  final bool onboardingSeen;
+
+  /// Width of the habits list pane in the two-pane desktop layout,
+  /// adjusted by dragging the divider (device-local).
+  final double listPaneWidth;
+
   AppSettings copyWith({
     AppThemeMode? themeMode,
     AccentColor? accentColor,
@@ -107,6 +126,9 @@ class AppSettings {
     bool clearLastAutoBackupError = false,
     String? syncDismissedKey,
     int? lastImportedBackupAt,
+    int? lastExportAt,
+    bool? onboardingSeen,
+    double? listPaneWidth,
   }) {
     return AppSettings(
       themeMode: themeMode ?? this.themeMode,
@@ -128,6 +150,9 @@ class AppSettings {
           : lastAutoBackupError ?? this.lastAutoBackupError,
       syncDismissedKey: syncDismissedKey ?? this.syncDismissedKey,
       lastImportedBackupAt: lastImportedBackupAt ?? this.lastImportedBackupAt,
+      lastExportAt: lastExportAt ?? this.lastExportAt,
+      onboardingSeen: onboardingSeen ?? this.onboardingSeen,
+      listPaneWidth: listPaneWidth ?? this.listPaneWidth,
     );
   }
 
@@ -148,7 +173,10 @@ class AppSettings {
       other.lastAutoBackupAt == lastAutoBackupAt &&
       other.lastAutoBackupError == lastAutoBackupError &&
       other.syncDismissedKey == syncDismissedKey &&
-      other.lastImportedBackupAt == lastImportedBackupAt;
+      other.lastImportedBackupAt == lastImportedBackupAt &&
+      other.lastExportAt == lastExportAt &&
+      other.onboardingSeen == onboardingSeen &&
+      other.listPaneWidth == listPaneWidth;
 
   @override
   int get hashCode => Object.hashAll([
@@ -167,5 +195,8 @@ class AppSettings {
     lastAutoBackupError,
     syncDismissedKey,
     lastImportedBackupAt,
+    lastExportAt,
+    onboardingSeen,
+    listPaneWidth,
   ]);
 }

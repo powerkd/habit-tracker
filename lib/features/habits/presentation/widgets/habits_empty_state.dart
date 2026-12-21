@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:habit_tracker/design_system/glass.dart';
 import 'package:habit_tracker/design_system/motion.dart';
+import 'package:habit_tracker/design_system/text_styles.dart';
 
 /// Centered icon + title + message used for the no-habits and
 /// rest-day states, with an optional primary action and example
@@ -14,6 +15,8 @@ class HabitsEmptyState extends StatelessWidget {
     this.actionLabel,
     this.onAction,
     this.examples = const [],
+    this.skipLabel,
+    this.onSkip,
   });
 
   final IconData icon;
@@ -26,6 +29,10 @@ class HabitsEmptyState extends StatelessWidget {
 
   /// Example habit names; tapping one opens the form prefilled.
   final List<(String, VoidCallback)> examples;
+
+  /// Quiet skip affordance (first-launch welcome only).
+  final String? skipLabel;
+  final VoidCallback? onSkip;
 
   @override
   Widget build(BuildContext context) {
@@ -45,8 +52,8 @@ class HabitsEmptyState extends StatelessWidget {
               const SizedBox(height: 16),
               Text(
                 title,
-                style: theme.textTheme.navLargeTitleTextStyle.copyWith(
-                  fontSize: 22,
+                style: AppTextStyles.title.copyWith(
+                  color: CupertinoColors.label.resolveFrom(context),
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -65,6 +72,25 @@ class HabitsEmptyState extends StatelessWidget {
                   label: actionLabel!,
                   prominent: true,
                   onPressed: onAction,
+                ),
+              ],
+              if (skipLabel != null && onSkip != null) ...[
+                const SizedBox(height: 8),
+                CupertinoButton(
+                  key: const ValueKey('empty-state-skip'),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  onPressed: onSkip,
+                  child: Text(
+                    skipLabel!,
+                    style: AppTextStyles.footnote.copyWith(
+                      color: CupertinoColors.secondaryLabel.resolveFrom(
+                        context,
+                      ),
+                    ),
+                  ),
                 ),
               ],
               if (examples.isNotEmpty) ...[
@@ -119,7 +145,9 @@ class _ExampleChip extends StatelessWidget {
               ),
               child: Text(
                 label,
-                style: TextStyle(fontSize: 14, color: secondary),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.footnote.copyWith(color: secondary),
               ),
             ),
           ),

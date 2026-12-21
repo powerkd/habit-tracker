@@ -63,6 +63,44 @@ extension _HabitsPageSections on _HabitsPageState {
     return false;
   }
 
+  /// Context-menu delete: same confirmation as the edit form.
+  Future<void> _confirmDeleteHabit(Habit habit, HabitActions actions) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showCupertinoDialog<bool>(
+      context: context,
+      builder: (dialogContext) => CupertinoAlertDialog(
+        title: Text(l10n.deleteHabitConfirmTitle),
+        content: Text(l10n.deleteHabitConfirmMessage),
+        actions: [
+          CupertinoDialogAction(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          CupertinoDialogAction(
+            isDestructiveAction: true,
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.delete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    if (_selectedHabitId == habit.id) _selectHabit(null);
+    await actions.delete(habit.id);
+  }
+
+  /// Context-menu "move to top": a reorder to index 0 through
+  /// the same optimistic path as drag-reorder.
+  Future<void> _moveHabitToTop(
+    List<Habit> ordered,
+    Habit habit,
+    HabitActions actions,
+  ) async {
+    final index = ordered.indexWhere((candidate) => candidate.id == habit.id);
+    if (index <= 0) return;
+    await _onReorder(ordered, index, 0, actions);
+  }
+
   List<Widget> _bodySlivers(
     BuildContext context,
     AppLocalizations l10n,
@@ -76,20 +114,47 @@ extension _HabitsPageSections on _HabitsPageState {
       error: (_, _) => [_messageSliver(l10n.loadErrorMessage)],
       data: (allHabits) {
         if (allHabits.isEmpty) {
+          // First launch with no habits: a quiet welcome instead
+          // of the plain empty state. Skippable; creating a habit
+          // or skipping persists the seen flag. Existing users
+          // with habits never reach this (see onboarding.dart).
+          final showWelcome = shouldShowOnboarding(
+            onboardingSeen: ref
+                .watch(settingsControllerProvider)
+                .onboardingSeen,
+            hasHabits: false,
+            sawHabitsThisSession: _sawHabitsThisSession,
+          );
+          void markSeen() => ref
+              .read(settingsControllerProvider.notifier)
+              .markOnboardingSeen();
           return [
             _messageSliver(
-              l10n.habitsEmptyTitle,
+              showWelcome ? l10n.onboardingWelcomeTitle : l10n.habitsEmptyTitle,
               icon: CupertinoIcons.check_mark_circled,
-              message: l10n.habitsEmptyMessage,
+              message: showWelcome
+                  ? l10n.onboardingWelcomeMessage
+                  : l10n.habitsEmptyMessage,
               actionLabel: l10n.addFirstHabit,
-              onAction: () => unawaited(_openForm()),
+              onAction: () {
+                if (showWelcome) markSeen();
+                unawaited(_openForm());
+              },
+              skipLabel: showWelcome ? l10n.onboardingSkip : null,
+              onSkip: showWelcome ? markSeen : null,
               examples: [
                 for (final name in [
                   l10n.exampleHabitWater,
                   l10n.exampleHabitExercise,
                   l10n.exampleHabitReading,
                 ])
-                  (name, () => unawaited(_openForm(null, name))),
+                  (
+                    name,
+                    () {
+                      if (showWelcome) markSeen();
+                      unawaited(_openForm(null, name));
+                    },
+                  ),
               ],
             ),
           ];
@@ -109,6 +174,11 @@ extension _HabitsPageSections on _HabitsPageState {
                       ? _selectedHabitId
                       : null,
                   onTapHabit: _openDetail,
+                  onEditHabit: (habit) => unawaited(_openForm(habit)),
+                  onDeleteHabit: (habit) =>
+                      unawaited(_confirmDeleteHabit(habit, actions)),
+                  onMoveHabitToTop: (habit) =>
+                      unawaited(_moveHabitToTop(ordered, habit, actions)),
                   onReorder: (oldIndex, newIndex) => unawaited(
                     _onReorder(ordered, oldIndex, newIndex, actions),
                   ),
@@ -169,6 +239,8 @@ Widget _messageSliver(
   String? actionLabel,
   VoidCallback? onAction,
   List<(String, VoidCallback)> examples = const [],
+  String? skipLabel,
+  VoidCallback? onSkip,
 }) {
   return SliverFillRemaining(
     hasScrollBody: false,
@@ -179,6 +251,8 @@ Widget _messageSliver(
       actionLabel: actionLabel,
       onAction: onAction,
       examples: examples,
+      skipLabel: skipLabel,
+      onSkip: onSkip,
     ),
   );
 }

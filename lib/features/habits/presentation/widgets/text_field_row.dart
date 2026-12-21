@@ -10,6 +10,8 @@ class TextFieldRow extends StatelessWidget {
     required this.placeholder,
     this.onChanged,
     this.fieldKey,
+    this.autofocus = false,
+    this.focusNode,
   });
 
   final String label;
@@ -17,6 +19,8 @@ class TextFieldRow extends StatelessWidget {
   final String placeholder;
   final ValueChanged<String>? onChanged;
   final Key? fieldKey;
+  final bool autofocus;
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +28,9 @@ class TextFieldRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: Row(
         children: [
-          Text(label),
+          Flexible(
+            child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ),
           const SizedBox(width: 16),
           Expanded(
             child: CupertinoTextField(
@@ -33,6 +39,8 @@ class TextFieldRow extends StatelessWidget {
               placeholder: placeholder,
               textAlign: TextAlign.end,
               decoration: null,
+              autofocus: autofocus,
+              focusNode: focusNode,
               onChanged: onChanged,
             ),
           ),

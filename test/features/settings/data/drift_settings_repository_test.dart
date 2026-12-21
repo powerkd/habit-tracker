@@ -37,6 +37,16 @@ void main() {
     expect(loaded.accentColor, AccentColor.blue);
   });
 
+  test('round-trips export/onboarding/pane-width settings', () async {
+    const settings = AppSettings(
+      lastExportAt: 1765684800000,
+      onboardingSeen: true,
+      listPaneWidth: 410,
+    );
+    await repository.save(settings);
+    expect(await repository.load(), settings);
+  });
+
   test('unknown stored values fall back to defaults', () async {
     await database
         .into(database.settings)

@@ -1,18 +1,23 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:habit_tracker/design_system/motion.dart';
+import 'package:habit_tracker/design_system/text_styles.dart';
 import 'package:habit_tracker/features/habits/domain/calendar_month.dart';
 import 'package:habit_tracker/features/habits/domain/habit_stats.dart';
 import 'package:habit_tracker/features/habits/domain/local_date.dart';
 import 'package:habit_tracker/features/habits/presentation/schedule_summary.dart';
+import 'package:habit_tracker/features/habits/presentation/widgets/calendar_day_cell.dart';
+import 'package:habit_tracker/features/habits/presentation/widgets/calendar_legend.dart';
 import 'package:habit_tracker/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
 /// Month calendar for one habit, Monday-first, with calm day states:
 ///
-/// - completed: filled with the habit color, white day number
+/// - completed: filled with the habit color, readable day number
 /// - partial: habit-color tint with a habit-color outline
-/// - missed scheduled day: muted text
-/// - rest day / future / before creation: very muted text
+/// - missed scheduled day: muted text plus a small dot under the
+///   number (shape channel, so it never relies on color alone)
+/// - rest day / future / before creation: muted text, no dot
+/// A legend under the grid names the four states.
 /// - today: an outline ring; the selected day gets a stronger ring
 ///
 /// Tapping a day only selects it for the read-only detail line —
@@ -101,11 +106,9 @@ class _HabitCalendarState extends State<HabitCalendar> {
                           monthTitle,
                           key: const ValueKey('calendar-month-title'),
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: -0.2,
-                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.headline,
                         ),
                       ),
                     ),
@@ -128,7 +131,11 @@ class _HabitCalendarState extends State<HabitCalendar> {
                       child: Text(
                         weekdayShortLabel(l10n, weekday),
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: secondary, fontSize: 13),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.secondary.copyWith(
+                          color: secondary,
+                        ),
                       ),
                     ),
                 ],
@@ -146,7 +153,7 @@ class _HabitCalendarState extends State<HabitCalendar> {
                             Expanded(
                               child: date == null
                                   ? const SizedBox(height: 44)
-                                  : _CalendarDayCell(
+                                  : CalendarDayCell(
                                       date: date,
                                       status: statusOf(date),
                                       habitColor: habitColor,
@@ -161,96 +168,12 @@ class _HabitCalendarState extends State<HabitCalendar> {
                 ),
               ),
               const SizedBox(height: 8),
+              CalendarLegend(habitColor: habitColor),
+              const SizedBox(height: 4),
             ],
           ),
         ),
       ],
-    );
-  }
-}
-
-class _CalendarDayCell extends StatelessWidget {
-  const _CalendarDayCell({
-    required this.date,
-    required this.status,
-    required this.habitColor,
-    required this.isToday,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  final LocalDate date;
-  final HabitDayStatus status;
-  final Color habitColor;
-  final bool isToday;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final label = CupertinoColors.label.resolveFrom(context);
-    final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
-    final tertiary = CupertinoColors.tertiaryLabel.resolveFrom(context);
-
-    final (Color? fill, Color textColor, Color? outline) = switch (status) {
-      HabitDayStatus.completed => (habitColor, CupertinoColors.white, null),
-      HabitDayStatus.partial => (
-        habitColor.withValues(alpha: 0.18),
-        label,
-        habitColor,
-      ),
-      HabitDayStatus.missed => (null, secondary, null),
-      HabitDayStatus.todayPending => (null, label, null),
-      HabitDayStatus.rest ||
-      HabitDayStatus.future ||
-      HabitDayStatus.beforeCreation => (null, tertiary, null),
-    };
-
-    // Selected day: strong habit-color ring. Today (unselected): a
-    // quiet grey ring. Completed/partial fills stay visible either way.
-    final ringColor = isSelected ? habitColor : (isToday ? secondary : outline);
-    final ringWidth = isSelected ? 2.0 : 1.0;
-
-    return GestureDetector(
-      key: ValueKey('calendar-day-$date'),
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: SizedBox(
-        height: 44,
-        child: Center(
-          child: AnimatedScale(
-            scale: isSelected ? 1.1 : 1,
-            duration: AppMotion.duration(context, AppMotion.standard),
-            curve: AppMotion.spring,
-            child: AnimatedContainer(
-              duration: AppMotion.duration(context, AppMotion.standard),
-              curve: AppMotion.standardCurve,
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: fill,
-                border: Border.all(
-                  color: ringColor ?? CupertinoColors.transparent,
-                  width: ringWidth,
-                ),
-              ),
-              alignment: Alignment.center,
-              child: AnimatedDefaultTextStyle(
-                duration: AppMotion.duration(context, AppMotion.standard),
-                curve: AppMotion.standardCurve,
-                style: TextStyle(
-                  color: textColor,
-                  fontSize: 15,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                  fontWeight: isToday ? FontWeight.w700 : FontWeight.w400,
-                ),
-                child: Text('${date.day}'),
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

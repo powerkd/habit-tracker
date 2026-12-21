@@ -102,6 +102,24 @@ class SettingsController extends Notifier<AppSettings> {
     _persist();
   }
 
+  void recordExport(int epochMs) {
+    state = state.copyWith(lastExportAt: epochMs);
+    _persist();
+  }
+
+  void markOnboardingSeen() {
+    if (state.onboardingSeen) return;
+    state = state.copyWith(onboardingSeen: true);
+    _persist();
+  }
+
+  void setListPaneWidth(double width) {
+    final clamped = width.clamp(280, 520).toDouble();
+    if (clamped == state.listPaneWidth) return;
+    state = state.copyWith(listPaneWidth: clamped);
+    _persist();
+  }
+
   /// Re-reads persisted settings into state, e.g. after a backup
   /// restore replaced the settings table. Does not persist — storage
   /// is already the source of truth here.

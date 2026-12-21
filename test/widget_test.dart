@@ -26,7 +26,7 @@ void main() {
 
     // Default test locale is en.
     expect(find.text('Habits'), findsWidgets);
-    expect(find.text('No habits yet'), findsOneWidget);
+    expect(find.text('Welcome to Daymark'), findsOneWidget);
     expect(find.text('Settings'), findsWidgets);
   });
 }

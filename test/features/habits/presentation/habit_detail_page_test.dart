@@ -48,6 +48,9 @@ Future<void> _pumpApp(
   WidgetTester tester,
   FakeHabitRepository repository,
 ) async {
+  tester.view.physicalSize = const Size(600, 900);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -176,7 +179,13 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('calendar-day-2026-12-11')));
     await tester.pumpAndSettle();
     await _scrollToDayDetail(tester);
-    expect(find.textContaining('Missed'), findsOneWidget);
+    // Scoped to the day-detail line: the calendar legend also
+    // contains a "Missed" label.
+    final dayDetail = tester.widget<Text>(
+      find.byKey(const ValueKey('calendar-day-detail')),
+    );
+    expect(dayDetail.data, contains('Missed'));
+    expect(dayDetail.data, contains('Target that day: 2'));
 
     await tester.ensureVisible(
       find.byKey(const ValueKey('calendar-previous-month')),

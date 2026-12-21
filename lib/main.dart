@@ -15,7 +15,17 @@ Future<void> main() async {
   final database = AppDatabase();
   var initialSettings = const AppSettings();
   try {
-    initialSettings = await DriftSettingsRepository(database).load();
+    final repository = DriftSettingsRepository(database);
+    initialSettings = await repository.load();
+    // Existing users with habits never see the first-launch
+    // welcome: mark it seen once, here at startup.
+    if (!initialSettings.onboardingSeen) {
+      final existingHabits = await database.select(database.habits).get();
+      if (existingHabits.isNotEmpty) {
+        initialSettings = initialSettings.copyWith(onboardingSeen: true);
+        await repository.save(initialSettings);
+      }
+    }
   } on Object {
     // Keep defaults; settings can still be changed in-session.
   }

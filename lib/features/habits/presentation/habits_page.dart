@@ -17,10 +17,13 @@ import 'package:habit_tracker/features/daily_notes/presentation/widgets/daily_no
 import 'package:habit_tracker/features/habits/domain/habit.dart';
 import 'package:habit_tracker/features/habits/presentation/habit_detail_page.dart';
 import 'package:habit_tracker/features/habits/presentation/habit_form_presentation.dart';
+import 'package:habit_tracker/features/habits/presentation/onboarding.dart';
+import 'package:habit_tracker/features/settings/application/settings_controller.dart';
 import 'package:habit_tracker/features/habits/presentation/widgets/habit_detail_pane.dart';
 import 'package:habit_tracker/features/habits/presentation/widgets/habit_list_sections.dart';
 import 'package:habit_tracker/features/habits/presentation/widgets/habits_empty_state.dart';
 import 'package:habit_tracker/features/habits/presentation/widgets/today_summary.dart';
+import 'package:habit_tracker/features/habits/presentation/widgets/two_pane_divider.dart';
 import 'package:habit_tracker/l10n/app_localizations.dart';
 
 part 'habits_page_sections.dart';
@@ -74,10 +77,21 @@ class _HabitsPageState extends ConsumerState<HabitsPage>
 
   bool _formOpen = false;
 
-  /// List pane width in the two-pane layout; the detail pane
-  /// takes the rest. Two-pane needs room for both.
-  static const double _listPaneWidth = 380;
-  static const double _twoPaneMinWidth = 760;
+  /// Two-pane needs room for both panes: list (default 340,
+  /// draggable 280–520, persisted) + a usable detail pane.
+  /// Content width 680 lets a half-screen window stay two-pane.
+  static const double _twoPaneMinWidth = 680;
+  static const double _minListPaneWidth = 280;
+  static const double _maxListPaneWidth = 520;
+  static const double _minDetailPaneWidth = 340;
+
+  /// Live list-pane width while dragging the divider; persisted
+  /// to settings on drag end.
+  double? _dragListPaneWidth;
+
+  /// Habits existed at some point this session, so the
+  /// first-launch welcome must not appear after a delete-all.
+  bool _sawHabitsThisSession = false;
 
   @override
   void initState() {
@@ -224,6 +238,9 @@ class _HabitsPageState extends ConsumerState<HabitsPage>
     final todayHabits = ref.watch(todayHabitsProvider);
     final actions = ref.read(habitActionsProvider);
 
+    if ((habits.asData?.value.isNotEmpty) ?? false) {
+      _sawHabitsThisSession = true;
+    }
     // Reordering needs at least two habits and only exists in All.
     final habitCount = habits.asData?.value.length ?? 0;
     final canReorder = _segment == _HabitsSegment.all && habitCount >= 2;
@@ -316,11 +333,19 @@ class _HabitsPageState extends ConsumerState<HabitsPage>
                   children: {
                     _HabitsSegment.today: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 6),
-                      child: Text(l10n.todaySegment),
+                      child: Text(
+                        l10n.todaySegment,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                     _HabitsSegment.all: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 6),
-                      child: Text(l10n.allSegment),
+                      child: Text(
+                        l10n.allSegment,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   },
                 ),
@@ -344,16 +369,41 @@ class _HabitsPageState extends ConsumerState<HabitsPage>
       ),
     );
 
+    final persistedWidth = ref.watch(
+      settingsControllerProvider.select((s) => s.listPaneWidth),
+    );
     return LayoutBuilder(
       builder: (context, constraints) {
         _twoPane = constraints.maxWidth >= _twoPaneMinWidth;
         if (!_twoPane) return listScaffold;
-        final separator = CupertinoColors.separator.resolveFrom(context);
+        final maxListWidth = (constraints.maxWidth - _minDetailPaneWidth)
+            .clamp(_minListPaneWidth, _maxListPaneWidth)
+            .toDouble();
+        final listWidth = (_dragListPaneWidth ?? persistedWidth)
+            .clamp(_minListPaneWidth, maxListWidth)
+            .toDouble();
         return Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SizedBox(width: _listPaneWidth, child: listScaffold),
-            Container(width: 0.5, color: separator),
+            SizedBox(width: listWidth, child: listScaffold),
+            TwoPaneDivider(
+              onDragDelta: (delta) {
+                setState(() {
+                  _dragListPaneWidth = (listWidth + delta)
+                      .clamp(_minListPaneWidth, maxListWidth)
+                      .toDouble();
+                });
+              },
+              onDragEnd: () {
+                final width = _dragListPaneWidth;
+                setState(() => _dragListPaneWidth = null);
+                if (width != null) {
+                  ref
+                      .read(settingsControllerProvider.notifier)
+                      .setListPaneWidth(width);
+                }
+              },
+            ),
             Expanded(
               child: HabitDetailPane(
                 habitId: selectedId,

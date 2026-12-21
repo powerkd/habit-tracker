@@ -119,25 +119,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadErrorMessage => 'Something went wrong loading your habits.';
 
   @override
-  String get weekdayShort1 => 'Mon';
+  String get weekdayShort1 => 'M';
 
   @override
-  String get weekdayShort2 => 'Tue';
+  String get weekdayShort2 => 'T';
 
   @override
-  String get weekdayShort3 => 'Wed';
+  String get weekdayShort3 => 'W';
 
   @override
-  String get weekdayShort4 => 'Thu';
+  String get weekdayShort4 => 'T';
 
   @override
-  String get weekdayShort5 => 'Fri';
+  String get weekdayShort5 => 'F';
 
   @override
-  String get weekdayShort6 => 'Sat';
+  String get weekdayShort6 => 'S';
 
   @override
-  String get weekdayShort7 => 'Sun';
+  String get weekdayShort7 => 'S';
 
   @override
   String weekdaySummaryItem(String day) {
@@ -960,4 +960,158 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shortcutQuickCapture => 'Quick capture (global)';
+
+  @override
+  String checkInSemanticLabel(String name, int count, int target) {
+    return '$name, check in, currently $count of $target';
+  }
+
+  @override
+  String decrementSemanticLabel(String name) {
+    return '$name, remove one check-in';
+  }
+
+  @override
+  String get colorNameBlue => 'Blue';
+
+  @override
+  String get colorNameGreen => 'Green';
+
+  @override
+  String get colorNameTeal => 'Teal';
+
+  @override
+  String get colorNameOrange => 'Orange';
+
+  @override
+  String get colorNamePink => 'Pink';
+
+  @override
+  String get colorNamePurple => 'Purple';
+
+  @override
+  String get colorNameIndigo => 'Indigo';
+
+  @override
+  String get colorNameBrown => 'Brown';
+
+  @override
+  String get weekdayFull1 => 'Monday';
+
+  @override
+  String get weekdayFull2 => 'Tuesday';
+
+  @override
+  String get weekdayFull3 => 'Wednesday';
+
+  @override
+  String get weekdayFull4 => 'Thursday';
+
+  @override
+  String get weekdayFull5 => 'Friday';
+
+  @override
+  String get weekdayFull6 => 'Saturday';
+
+  @override
+  String get weekdayFull7 => 'Sunday';
+
+  @override
+  String get weekdayMedium1 => 'Mon';
+
+  @override
+  String get weekdayMedium2 => 'Tue';
+
+  @override
+  String get weekdayMedium3 => 'Wed';
+
+  @override
+  String get weekdayMedium4 => 'Thu';
+
+  @override
+  String get weekdayMedium5 => 'Fri';
+
+  @override
+  String get weekdayMedium6 => 'Sat';
+
+  @override
+  String get weekdayMedium7 => 'Sun';
+
+  @override
+  String get stepperDecreaseLabel => 'Decrease daily target';
+
+  @override
+  String get stepperIncreaseLabel => 'Increase daily target';
+
+  @override
+  String dailyTargetSemanticLabel(int count) {
+    return 'Daily target, $count';
+  }
+
+  @override
+  String calendarDaySemanticLabel(String date, String status) {
+    return '$date, $status';
+  }
+
+  @override
+  String get habitNameRequiredHint => 'Enter a habit name.';
+
+  @override
+  String reminderExplanation(String time) {
+    return 'You\'ll be reminded every day at $time.';
+  }
+
+  @override
+  String get addNoteLabel => 'Add a note';
+
+  @override
+  String get exportSuccessTitle => 'Export complete';
+
+  @override
+  String exportSuccessMessage(String fileName) {
+    return 'Exported to $fileName.';
+  }
+
+  @override
+  String lastExportLabel(String date) {
+    return 'Last export $date';
+  }
+
+  @override
+  String get lastExportNever => 'Not exported yet';
+
+  @override
+  String get moveToTopLabel => 'Move to top';
+
+  @override
+  String allHabitRate30(int percent) {
+    return '$percent% · 30 days';
+  }
+
+  @override
+  String dayDetailTarget(int target) {
+    return 'Target that day: $target';
+  }
+
+  @override
+  String get onboardingWelcomeTitle => 'Welcome to Daymark';
+
+  @override
+  String get onboardingWelcomeMessage =>
+      'One quiet mark a day, gathered slowly. Create your first habit to begin.';
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get calendarLegendCompleted => 'Completed';
+
+  @override
+  String get calendarLegendPartial => 'Partial';
+
+  @override
+  String get calendarLegendMissed => 'Missed';
+
+  @override
+  String get calendarLegendRest => 'Rest';
 }

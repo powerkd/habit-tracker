@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:habit_tracker/design_system/app_theme.dart';
 import 'package:habit_tracker/design_system/motion.dart';
 
 /// The round check-in control in the Today list.
@@ -163,15 +164,25 @@ class _CheckInPainter extends CustomPainter {
         ..lineTo(center.dx - 2, center.dy + 5)
         ..lineTo(center.dx + 7, center.dy - 5.5);
       final metric = path.computeMetrics().first;
-      canvas.drawPath(
-        metric.extractPath(0, metric.length * drawT),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.4
-          ..strokeCap = StrokeCap.round
-          ..strokeJoin = StrokeJoin.round
-          ..color = CupertinoColors.white.withValues(alpha: drawT),
-      );
+      final drawn = metric.extractPath(0, metric.length * drawT);
+      // Bright habit colors (orange/teal/pink) get a dark check;
+      // deep colors keep white. A soft offset shadow under the
+      // stroke keeps either readable on the fill.
+      final checkColor = AppTheme.onFillColor(color);
+      final shadowColor = checkColor == CupertinoColors.white
+          ? CupertinoColors.black.withValues(alpha: 0.28 * drawT)
+          : CupertinoColors.white.withValues(alpha: 0.35 * drawT);
+      Paint stroke(Color strokeColor) => Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.4
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..color = strokeColor;
+      canvas.save();
+      canvas.translate(0, 1);
+      canvas.drawPath(drawn, stroke(shadowColor));
+      canvas.restore();
+      canvas.drawPath(drawn, stroke(checkColor.withValues(alpha: drawT)));
     }
   }
 

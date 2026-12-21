@@ -309,43 +309,43 @@ abstract class AppLocalizations {
   /// No description provided for @weekdayShort1.
   ///
   /// In en, this message translates to:
-  /// **'Mon'**
+  /// **'M'**
   String get weekdayShort1;
 
   /// No description provided for @weekdayShort2.
   ///
   /// In en, this message translates to:
-  /// **'Tue'**
+  /// **'T'**
   String get weekdayShort2;
 
   /// No description provided for @weekdayShort3.
   ///
   /// In en, this message translates to:
-  /// **'Wed'**
+  /// **'W'**
   String get weekdayShort3;
 
   /// No description provided for @weekdayShort4.
   ///
   /// In en, this message translates to:
-  /// **'Thu'**
+  /// **'T'**
   String get weekdayShort4;
 
   /// No description provided for @weekdayShort5.
   ///
   /// In en, this message translates to:
-  /// **'Fri'**
+  /// **'F'**
   String get weekdayShort5;
 
   /// No description provided for @weekdayShort6.
   ///
   /// In en, this message translates to:
-  /// **'Sat'**
+  /// **'S'**
   String get weekdayShort6;
 
   /// No description provided for @weekdayShort7.
   ///
   /// In en, this message translates to:
-  /// **'Sun'**
+  /// **'S'**
   String get weekdayShort7;
 
   /// No description provided for @weekdaySummaryItem.
@@ -1842,6 +1842,276 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quick capture (global)'**
   String get shortcutQuickCapture;
+
+  /// No description provided for @checkInSemanticLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, check in, currently {count} of {target}'**
+  String checkInSemanticLabel(String name, int count, int target);
+
+  /// No description provided for @decrementSemanticLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, remove one check-in'**
+  String decrementSemanticLabel(String name);
+
+  /// No description provided for @colorNameBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get colorNameBlue;
+
+  /// No description provided for @colorNameGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get colorNameGreen;
+
+  /// No description provided for @colorNameTeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Teal'**
+  String get colorNameTeal;
+
+  /// No description provided for @colorNameOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange'**
+  String get colorNameOrange;
+
+  /// No description provided for @colorNamePink.
+  ///
+  /// In en, this message translates to:
+  /// **'Pink'**
+  String get colorNamePink;
+
+  /// No description provided for @colorNamePurple.
+  ///
+  /// In en, this message translates to:
+  /// **'Purple'**
+  String get colorNamePurple;
+
+  /// No description provided for @colorNameIndigo.
+  ///
+  /// In en, this message translates to:
+  /// **'Indigo'**
+  String get colorNameIndigo;
+
+  /// No description provided for @colorNameBrown.
+  ///
+  /// In en, this message translates to:
+  /// **'Brown'**
+  String get colorNameBrown;
+
+  /// No description provided for @weekdayFull1.
+  ///
+  /// In en, this message translates to:
+  /// **'Monday'**
+  String get weekdayFull1;
+
+  /// No description provided for @weekdayFull2.
+  ///
+  /// In en, this message translates to:
+  /// **'Tuesday'**
+  String get weekdayFull2;
+
+  /// No description provided for @weekdayFull3.
+  ///
+  /// In en, this message translates to:
+  /// **'Wednesday'**
+  String get weekdayFull3;
+
+  /// No description provided for @weekdayFull4.
+  ///
+  /// In en, this message translates to:
+  /// **'Thursday'**
+  String get weekdayFull4;
+
+  /// No description provided for @weekdayFull5.
+  ///
+  /// In en, this message translates to:
+  /// **'Friday'**
+  String get weekdayFull5;
+
+  /// No description provided for @weekdayFull6.
+  ///
+  /// In en, this message translates to:
+  /// **'Saturday'**
+  String get weekdayFull6;
+
+  /// No description provided for @weekdayFull7.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunday'**
+  String get weekdayFull7;
+
+  /// No description provided for @weekdayMedium1.
+  ///
+  /// In en, this message translates to:
+  /// **'Mon'**
+  String get weekdayMedium1;
+
+  /// No description provided for @weekdayMedium2.
+  ///
+  /// In en, this message translates to:
+  /// **'Tue'**
+  String get weekdayMedium2;
+
+  /// No description provided for @weekdayMedium3.
+  ///
+  /// In en, this message translates to:
+  /// **'Wed'**
+  String get weekdayMedium3;
+
+  /// No description provided for @weekdayMedium4.
+  ///
+  /// In en, this message translates to:
+  /// **'Thu'**
+  String get weekdayMedium4;
+
+  /// No description provided for @weekdayMedium5.
+  ///
+  /// In en, this message translates to:
+  /// **'Fri'**
+  String get weekdayMedium5;
+
+  /// No description provided for @weekdayMedium6.
+  ///
+  /// In en, this message translates to:
+  /// **'Sat'**
+  String get weekdayMedium6;
+
+  /// No description provided for @weekdayMedium7.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun'**
+  String get weekdayMedium7;
+
+  /// No description provided for @stepperDecreaseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease daily target'**
+  String get stepperDecreaseLabel;
+
+  /// No description provided for @stepperIncreaseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase daily target'**
+  String get stepperIncreaseLabel;
+
+  /// No description provided for @dailyTargetSemanticLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily target, {count}'**
+  String dailyTargetSemanticLabel(int count);
+
+  /// No description provided for @calendarDaySemanticLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}, {status}'**
+  String calendarDaySemanticLabel(String date, String status);
+
+  /// No description provided for @habitNameRequiredHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a habit name.'**
+  String get habitNameRequiredHint;
+
+  /// No description provided for @reminderExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll be reminded every day at {time}.'**
+  String reminderExplanation(String time);
+
+  /// No description provided for @addNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a note'**
+  String get addNoteLabel;
+
+  /// No description provided for @exportSuccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export complete'**
+  String get exportSuccessTitle;
+
+  /// No description provided for @exportSuccessMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported to {fileName}.'**
+  String exportSuccessMessage(String fileName);
+
+  /// No description provided for @lastExportLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Last export {date}'**
+  String lastExportLabel(String date);
+
+  /// No description provided for @lastExportNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Not exported yet'**
+  String get lastExportNever;
+
+  /// No description provided for @moveToTopLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to top'**
+  String get moveToTopLabel;
+
+  /// No description provided for @allHabitRate30.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% · 30 days'**
+  String allHabitRate30(int percent);
+
+  /// No description provided for @dayDetailTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target that day: {target}'**
+  String dayDetailTarget(int target);
+
+  /// No description provided for @onboardingWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Daymark'**
+  String get onboardingWelcomeTitle;
+
+  /// No description provided for @onboardingWelcomeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'One quiet mark a day, gathered slowly. Create your first habit to begin.'**
+  String get onboardingWelcomeMessage;
+
+  /// No description provided for @onboardingSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get onboardingSkip;
+
+  /// No description provided for @calendarLegendCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get calendarLegendCompleted;
+
+  /// No description provided for @calendarLegendPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partial'**
+  String get calendarLegendPartial;
+
+  /// No description provided for @calendarLegendMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get calendarLegendMissed;
+
+  /// No description provided for @calendarLegendRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest'**
+  String get calendarLegendRest;
 }
 
 class _AppLocalizationsDelegate

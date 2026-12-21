@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:habit_tracker/design_system/text_styles.dart';
 import 'package:habit_tracker/design_system/glass.dart';
 import 'package:habit_tracker/design_system/motion.dart';
 
@@ -127,14 +128,17 @@ class GlassTabBar extends StatelessWidget {
                             AppMotion.standard,
                           ),
                           curve: AppMotion.standardCurve,
-                          style: TextStyle(
+                          style: AppTextStyles.caption.copyWith(
                             color: color,
-                            fontSize: 11,
                             fontWeight: selected
                                 ? FontWeight.w600
                                 : FontWeight.w400,
                           ),
-                          child: Text(item.label, maxLines: 1),
+                          child: Text(
+                            item.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       ),
               ),

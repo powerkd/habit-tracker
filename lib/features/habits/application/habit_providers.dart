@@ -10,6 +10,7 @@ import 'package:habit_tracker/features/habits/data/drift_habit_repository.dart';
 import 'package:habit_tracker/features/habits/domain/check_in.dart';
 import 'package:habit_tracker/features/habits/domain/habit.dart';
 import 'package:habit_tracker/features/habits/domain/habit_repository.dart';
+import 'package:habit_tracker/features/habits/domain/habit_stats.dart';
 import 'package:habit_tracker/features/habits/domain/local_date.dart';
 import 'package:habit_tracker/features/habits/domain/weekday_schedule.dart';
 import 'package:habit_tracker/l10n/app_localizations.dart';
@@ -101,6 +102,38 @@ final todayHabitsProvider = Provider<AsyncValue<List<HabitDayProgress>>>((ref) {
     error: AsyncValue.error,
     loading: AsyncValue.loading,
   );
+});
+
+/// Check-ins in the last 30 days (today included), for the All
+/// list's per-habit completion rate.
+final recentCheckInsProvider = StreamProvider<List<CheckIn>>((ref) {
+  final today = ref.watch(todayProvider);
+  return ref
+      .watch(habitRepositoryProvider)
+      .watchCheckInsInRange(today.addDays(-29), today);
+});
+
+/// Last-30-days completion rate per habit id (0..1), or null for
+/// a habit with no countable scheduled days yet. Shown quietly in
+/// the All list so habits can be scanned without opening each one.
+final last30DayRatesProvider = Provider<Map<String, double?>>((ref) {
+  final today = ref.watch(todayProvider);
+  final habits = ref.watch(habitsProvider).asData?.value ?? const <Habit>[];
+  final checkIns =
+      ref.watch(recentCheckInsProvider).asData?.value ?? const <CheckIn>[];
+  final byHabit = <String, List<CheckIn>>{};
+  for (final checkIn in checkIns) {
+    byHabit.putIfAbsent(checkIn.habitId, () => []).add(checkIn);
+  }
+  return {
+    for (final habit in habits)
+      habit.id: computeHabitStats(
+        habit: habit,
+        checkIns: byHabit[habit.id] ?? const [],
+        today: today,
+        windowStart: today.addDays(-29),
+      ).completionRate,
+  };
 });
 
 /// Write actions for the habits feature. Widgets call these instead of

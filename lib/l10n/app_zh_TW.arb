@@ -483,5 +483,122 @@
   "syncPromptDismiss": "不要再提示這個檔案",
   "syncImported": "已匯入資料夾備份。",
   "syncImportFailed": "匯入失敗，目前資料未被更動。",
-  "shortcutQuickCapture": "快速記錄（全域）"
+  "shortcutQuickCapture": "快速記錄（全域）",
+  "checkInSemanticLabel": "{name}，打卡，目前 {count}/{target}",
+  "@checkInSemanticLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "decrementSemanticLabel": "{name}，減少一次打卡",
+  "@decrementSemanticLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "colorNameBlue": "藍色",
+  "colorNameGreen": "綠色",
+  "colorNameTeal": "青色",
+  "colorNameOrange": "橘色",
+  "colorNamePink": "粉紅色",
+  "colorNamePurple": "紫色",
+  "colorNameIndigo": "靛色",
+  "colorNameBrown": "棕色",
+  "weekdayFull1": "星期一",
+  "weekdayFull2": "星期二",
+  "weekdayFull3": "星期三",
+  "weekdayFull4": "星期四",
+  "weekdayFull5": "星期五",
+  "weekdayFull6": "星期六",
+  "weekdayFull7": "星期日",
+  "weekdayMedium1": "一",
+  "weekdayMedium2": "二",
+  "weekdayMedium3": "三",
+  "weekdayMedium4": "四",
+  "weekdayMedium5": "五",
+  "weekdayMedium6": "六",
+  "weekdayMedium7": "日",
+  "stepperDecreaseLabel": "減少每日目標",
+  "stepperIncreaseLabel": "增加每日目標",
+  "dailyTargetSemanticLabel": "每日目標，{count}",
+  "@dailyTargetSemanticLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarDaySemanticLabel": "{date}，{status}",
+  "@calendarDaySemanticLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "habitNameRequiredHint": "請輸入習慣名稱。",
+  "reminderExplanation": "開啟後每天 {time} 提醒你。",
+  "@reminderExplanation": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "addNoteLabel": "加入備註",
+  "exportSuccessTitle": "匯出完成",
+  "exportSuccessMessage": "已匯出到 {fileName}。",
+  "@exportSuccessMessage": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "lastExportLabel": "上次匯出 {date}",
+  "@lastExportLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "lastExportNever": "尚未匯出過",
+  "moveToTopLabel": "移到最上",
+  "allHabitRate30": "近 30 天 {percent}%",
+  "@allHabitRate30": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "dayDetailTarget": "當天目標 {target} 次",
+  "@dayDetailTarget": {
+    "placeholders": {
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingWelcomeTitle": "歡迎使用日痕",
+  "onboardingWelcomeMessage": "一天一痕，慢慢累積。先建立你的第一個習慣。",
+  "onboardingSkip": "略過",
+  "calendarLegendCompleted": "完成",
+  "calendarLegendPartial": "部分完成",
+  "calendarLegendMissed": "未完成",
+  "calendarLegendRest": "休息"
 }

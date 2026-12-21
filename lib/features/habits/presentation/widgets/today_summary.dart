@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:habit_tracker/design_system/text_styles.dart';
 import 'package:habit_tracker/design_system/motion.dart';
 import 'package:habit_tracker/features/habits/domain/local_date.dart';
 import 'package:habit_tracker/l10n/app_localizations.dart';
@@ -38,8 +39,9 @@ class TodaySummary extends StatelessWidget {
               Expanded(
                 child: Text(
                   dateLabel,
-                  style: TextStyle(
-                    fontSize: 15,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.bodySmall.copyWith(
                     fontWeight: FontWeight.w600,
                     letterSpacing: -0.2,
                     color: CupertinoColors.label.resolveFrom(context),
@@ -53,7 +55,9 @@ class TodaySummary extends StatelessWidget {
                       ? l10n.todayAllDoneSummary
                       : l10n.todayCompletedSummary(completed, total),
                   key: ValueKey(allDone),
-                  style: TextStyle(fontSize: 13, color: secondary),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.secondary.copyWith(color: secondary),
                 ),
               ),
             ],

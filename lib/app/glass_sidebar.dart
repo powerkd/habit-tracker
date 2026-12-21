@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:habit_tracker/design_system/text_styles.dart';
 import 'package:habit_tracker/app/glass_tab_bar.dart';
 import 'package:habit_tracker/app/keyboard_shortcuts_dialog.dart';
 import 'package:habit_tracker/design_system/glass.dart';
@@ -53,11 +54,9 @@ class GlassSidebar extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(10, 0, 10, 18),
                   child: Text(
                     l10n.appTitle,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.3,
-                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.sidebarTitle,
                   ),
                 ),
                 Stack(
@@ -98,8 +97,7 @@ class GlassSidebar extends StatelessWidget {
                       Expanded(
                         child: Text(
                           'Ctrl+N · Ctrl+1/2/3/4\n↑↓ · Enter · -',
-                          style: TextStyle(
-                            fontSize: 11,
+                          style: AppTextStyles.caption.copyWith(
                             height: 1.5,
                             color: secondary,
                           ),
@@ -174,12 +172,15 @@ class GlassSidebar extends StatelessWidget {
                 AnimatedDefaultTextStyle(
                   duration: AppMotion.duration(context, AppMotion.standard),
                   curve: AppMotion.standardCurve,
-                  style: TextStyle(
+                  style: AppTextStyles.bodySmall.copyWith(
                     color: color,
-                    fontSize: 15,
                     fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                   ),
-                  child: Text(item.label),
+                  child: Text(
+                    item.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ),

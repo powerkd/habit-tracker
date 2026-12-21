@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/backup/backup_codec.dart';
 import 'package:habit_tracker/features/settings/application/backup_controller.dart';
+import 'package:habit_tracker/features/settings/application/settings_controller.dart';
 import 'package:habit_tracker/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
@@ -18,6 +20,9 @@ class BackupSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final working = ref.watch(backupControllerProvider).isWorking;
+    final lastExportAt = ref.watch(
+      settingsControllerProvider.select((settings) => settings.lastExportAt),
+    );
 
     return CupertinoListSection.insetGrouped(
       header: Text(l10n.backupSection),
@@ -30,6 +35,20 @@ class BackupSection extends ConsumerWidget {
               ? const CupertinoActivityIndicator()
               : const CupertinoListTileChevron(),
           onTap: working ? null : () => unawaited(_export(context, ref)),
+        ),
+        CupertinoListTile(
+          leading: const Icon(CupertinoIcons.clock),
+          title: Text(
+            lastExportAt == null
+                ? l10n.lastExportNever
+                : l10n.lastExportLabel(
+                    DateFormat(
+                      'yyyy-MM-dd HH:mm',
+                    ).format(DateTime.fromMillisecondsSinceEpoch(lastExportAt)),
+                  ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
         CupertinoListTile(
           leading: const Icon(CupertinoIcons.folder),
@@ -58,9 +77,24 @@ class BackupSection extends ConsumerWidget {
         title: l10n.backupFailedTitle,
         message: l10n.exportFailedMessage,
       );
+    } else if (result == ExportResult.shared && _isDesktop) {
+      // Desktop export is a save dialog: once it closes there is
+      // no other feedback, so confirm explicitly (audit Q9).
+      // Mobile's share sheet is its own feedback.
+      final fileName =
+          ref.read(backupControllerProvider).lastExportFileName ?? '';
+      await _showMessage(
+        context,
+        title: l10n.exportSuccessTitle,
+        message: l10n.exportSuccessMessage(fileName),
+      );
     }
-    // Shared or dismissed: the share sheet itself is the feedback.
   }
+
+  bool get _isDesktop =>
+      defaultTargetPlatform == TargetPlatform.windows ||
+      defaultTargetPlatform == TargetPlatform.macOS ||
+      defaultTargetPlatform == TargetPlatform.linux;
 
   Future<void> _import(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);

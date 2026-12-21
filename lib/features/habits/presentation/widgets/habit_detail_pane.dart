@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:habit_tracker/design_system/text_styles.dart';
 import 'package:habit_tracker/design_system/motion.dart';
 import 'package:habit_tracker/features/habits/presentation/habit_detail_page.dart';
 import 'package:habit_tracker/l10n/app_localizations.dart';
@@ -51,10 +52,7 @@ class HabitDetailPane extends StatelessWidget {
                 Text(
                   l10n.selectHabitTitle,
                   key: const ValueKey('detail-pane-placeholder'),
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: AppTextStyles.headline,
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 6),

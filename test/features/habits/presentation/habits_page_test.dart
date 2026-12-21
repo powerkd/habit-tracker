@@ -12,6 +12,9 @@ import 'package:habit_tracker/features/habits/domain/weekday_schedule.dart';
 import 'package:habit_tracker/features/habits/presentation/habit_form_page.dart';
 import 'package:habit_tracker/features/habits/presentation/habits_page.dart';
 import 'package:habit_tracker/features/habits/presentation/widgets/check_in_button.dart';
+import 'package:habit_tracker/features/settings/application/settings_controller.dart';
+import 'package:habit_tracker/features/settings/domain/app_settings.dart';
+import 'package:habit_tracker/features/settings/domain/settings_repository.dart';
 
 import '../../../core/notifications/fake_reminder_scheduler.dart';
 import '../../../helpers/planning_overrides.dart';
@@ -41,14 +44,28 @@ Habit _habit({
   );
 }
 
+class _FakeSettingsRepository implements SettingsRepository {
+  AppSettings stored = const AppSettings();
+
+  @override
+  Future<AppSettings> load() async => stored;
+
+  @override
+  Future<void> save(AppSettings settings) async => stored = settings;
+}
+
 Future<void> _pumpApp(
   WidgetTester tester,
   FakeHabitRepository repository,
 ) async {
+  tester.view.physicalSize = const Size(600, 900);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         habitRepositoryProvider.overrideWithValue(repository),
+        settingsRepositoryProvider.overrideWithValue(_FakeSettingsRepository()),
         ...planningOverrides,
         reminderSchedulerProvider.overrideWithValue(FakeReminderScheduler()),
         todayProvider.overrideWith(() => _FixedToday()),
@@ -68,7 +85,8 @@ void main() {
   testWidgets('empty state prompts to add the first habit', (tester) async {
     await _pumpApp(tester, FakeHabitRepository());
 
-    expect(find.text('No habits yet'), findsOneWidget);
+    // First launch: lightweight welcome (audit M10).
+    expect(find.text('Welcome to Daymark'), findsOneWidget);
     expect(find.byKey(const ValueKey('add-habit-button')), findsOneWidget);
     // CTA + example chips instead of a dead end.
     expect(find.byKey(const ValueKey('empty-state-action')), findsOneWidget);
@@ -247,11 +265,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('New Habit'), findsOneWidget);
 
-    // Save is disabled until a name is entered.
+    // Save is dimmed until a name is entered, but still tappable
+    // so tapping explains what is missing (audit Q7).
     final saveButton = tester.widget<GlassPillButton>(
       find.byKey(const ValueKey('habit-save')),
     );
-    expect(saveButton.onPressed, isNull);
+    expect(saveButton.dimmed, isTrue);
+    expect(saveButton.onPressed, isNotNull);
 
     await tester.enterText(
       find.byKey(const ValueKey('habit-name-field')),

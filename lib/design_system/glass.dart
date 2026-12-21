@@ -1,7 +1,9 @@
 import 'dart:ui' as ui;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:habit_tracker/design_system/app_theme.dart';
 import 'package:habit_tracker/design_system/motion.dart';
+import 'package:habit_tracker/design_system/text_styles.dart';
 
 /// Restrained iOS 26-style glass, applied only to chrome: the tab
 /// bar, navigation-bar actions, and primary buttons. Content areas
@@ -88,11 +90,16 @@ class _GlassPressable extends StatefulWidget {
     required this.onPressed,
     required this.child,
     this.semanticLabel,
+    this.dimmed = false,
   });
 
   final VoidCallback? onPressed;
   final Widget child;
   final String? semanticLabel;
+
+  /// Visually dimmed like a disabled button but still tappable,
+  /// so tapping can explain why the action is not ready yet.
+  final bool dimmed;
 
   @override
   State<_GlassPressable> createState() => _GlassPressableState();
@@ -127,7 +134,7 @@ class _GlassPressableState extends State<_GlassPressable> {
             ),
             curve: _pressed ? AppMotion.enter : AppMotion.spring,
             child: AnimatedOpacity(
-              opacity: enabled ? 1 : 0.45,
+              opacity: enabled && !widget.dimmed ? 1 : 0.45,
               duration: AppMotion.duration(context, AppMotion.fast),
               child: Stack(
                 clipBehavior: Clip.none,
@@ -179,7 +186,7 @@ class GlassIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = CupertinoTheme.of(context).primaryColor;
+    final accent = AppTheme.accentTextColor(context);
     return _GlassPressable(
       onPressed: onPressed,
       semanticLabel: semanticLabel,
@@ -208,17 +215,22 @@ class GlassPillButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.prominent = false,
+    this.dimmed = false,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final bool prominent;
 
+  /// Dimmed but tappable (see _GlassPressable.dimmed).
+  final bool dimmed;
+
   @override
   Widget build(BuildContext context) {
     final accent = CupertinoTheme.of(context).primaryColor;
     return _GlassPressable(
       onPressed: onPressed,
+      dimmed: dimmed,
       child: GlassSurface(
         tint: prominent ? accent : null,
         tintStrength: 0.32,
@@ -230,9 +242,10 @@ class GlassPillButton extends StatelessWidget {
               widthFactor: 1,
               child: Text(
                 label,
-                style: TextStyle(
-                  color: accent,
-                  fontSize: 16,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.button.copyWith(
+                  color: AppTheme.accentTextColor(context),
                   fontWeight: prominent ? FontWeight.w600 : FontWeight.w400,
                 ),
               ),
@@ -247,11 +260,14 @@ class GlassPillButton extends StatelessWidget {
 /// Translucent background for Cupertino navigation bars so content
 /// scrolls under them with a frosted tint. (The sliver nav bar has
 /// no backdrop-blur hook; the glass buttons carry the effect.)
+/// Opacity is high (0.8 light / 0.75 dark) so sharp text scrolling
+/// under the bar does not fight the large title — the tint reads
+/// as the same glass family as the blurred chrome (audit M3b).
 Color glassNavBarBackground(BuildContext context) {
   final dark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
   return CupertinoColors.systemBackground
       .resolveFrom(context)
-      .withValues(alpha: dark ? 0.55 : 0.65);
+      .withValues(alpha: dark ? 0.75 : 0.8);
 }
 
 /// Soft scroll edge: a gradient of the page background fading to

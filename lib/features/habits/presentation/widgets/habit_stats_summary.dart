@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:habit_tracker/design_system/text_styles.dart';
 import 'package:habit_tracker/design_system/motion.dart';
 import 'package:habit_tracker/features/habits/domain/habit_stats.dart';
 import 'package:habit_tracker/features/habits/domain/habit_trend.dart';
@@ -68,7 +69,7 @@ class HabitStatsSummary extends StatelessWidget {
                         '${deltaPoints >= 0 ? '↑' : '↓'}'
                         '${deltaPoints.abs().round()}%',
                       ),
-                      style: TextStyle(fontSize: 11, color: secondary),
+                      style: AppTextStyles.caption.copyWith(color: secondary),
                     ),
                 ],
               ),

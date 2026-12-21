@@ -42,13 +42,13 @@
   "checkInAction": "Check in",
   "decrementAction": "Remove one check-in",
   "loadErrorMessage": "Something went wrong loading your habits.",
-  "weekdayShort1": "Mon",
-  "weekdayShort2": "Tue",
-  "weekdayShort3": "Wed",
-  "weekdayShort4": "Thu",
-  "weekdayShort5": "Fri",
-  "weekdayShort6": "Sat",
-  "weekdayShort7": "Sun",
+  "weekdayShort1": "M",
+  "weekdayShort2": "T",
+  "weekdayShort3": "W",
+  "weekdayShort4": "T",
+  "weekdayShort5": "F",
+  "weekdayShort6": "S",
+  "weekdayShort7": "S",
   "weekdaySummaryItem": "{day}",
   "@weekdaySummaryItem": {
     "placeholders": {
@@ -504,5 +504,122 @@
   "syncPromptDismiss": "Don't prompt for this file again",
   "syncImported": "Folder backup imported.",
   "syncImportFailed": "Import failed; current data was not changed.",
-  "shortcutQuickCapture": "Quick capture (global)"
+  "shortcutQuickCapture": "Quick capture (global)",
+  "checkInSemanticLabel": "{name}, check in, currently {count} of {target}",
+  "@checkInSemanticLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "decrementSemanticLabel": "{name}, remove one check-in",
+  "@decrementSemanticLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "colorNameBlue": "Blue",
+  "colorNameGreen": "Green",
+  "colorNameTeal": "Teal",
+  "colorNameOrange": "Orange",
+  "colorNamePink": "Pink",
+  "colorNamePurple": "Purple",
+  "colorNameIndigo": "Indigo",
+  "colorNameBrown": "Brown",
+  "weekdayFull1": "Monday",
+  "weekdayFull2": "Tuesday",
+  "weekdayFull3": "Wednesday",
+  "weekdayFull4": "Thursday",
+  "weekdayFull5": "Friday",
+  "weekdayFull6": "Saturday",
+  "weekdayFull7": "Sunday",
+  "weekdayMedium1": "Mon",
+  "weekdayMedium2": "Tue",
+  "weekdayMedium3": "Wed",
+  "weekdayMedium4": "Thu",
+  "weekdayMedium5": "Fri",
+  "weekdayMedium6": "Sat",
+  "weekdayMedium7": "Sun",
+  "stepperDecreaseLabel": "Decrease daily target",
+  "stepperIncreaseLabel": "Increase daily target",
+  "dailyTargetSemanticLabel": "Daily target, {count}",
+  "@dailyTargetSemanticLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarDaySemanticLabel": "{date}, {status}",
+  "@calendarDaySemanticLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "habitNameRequiredHint": "Enter a habit name.",
+  "reminderExplanation": "You'll be reminded every day at {time}.",
+  "@reminderExplanation": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "addNoteLabel": "Add a note",
+  "exportSuccessTitle": "Export complete",
+  "exportSuccessMessage": "Exported to {fileName}.",
+  "@exportSuccessMessage": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "lastExportLabel": "Last export {date}",
+  "@lastExportLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "lastExportNever": "Not exported yet",
+  "moveToTopLabel": "Move to top",
+  "allHabitRate30": "{percent}% · 30 days",
+  "@allHabitRate30": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "dayDetailTarget": "Target that day: {target}",
+  "@dayDetailTarget": {
+    "placeholders": {
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingWelcomeTitle": "Welcome to Daymark",
+  "onboardingWelcomeMessage": "One quiet mark a day, gathered slowly. Create your first habit to begin.",
+  "onboardingSkip": "Skip",
+  "calendarLegendCompleted": "Completed",
+  "calendarLegendPartial": "Partial",
+  "calendarLegendMissed": "Missed",
+  "calendarLegendRest": "Rest"
 }

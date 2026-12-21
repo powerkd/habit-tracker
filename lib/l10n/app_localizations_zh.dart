@@ -943,6 +943,159 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get shortcutQuickCapture => '快速記錄（全域）';
+
+  @override
+  String checkInSemanticLabel(String name, int count, int target) {
+    return '$name，打卡，目前 $count/$target';
+  }
+
+  @override
+  String decrementSemanticLabel(String name) {
+    return '$name，減少一次打卡';
+  }
+
+  @override
+  String get colorNameBlue => '藍色';
+
+  @override
+  String get colorNameGreen => '綠色';
+
+  @override
+  String get colorNameTeal => '青色';
+
+  @override
+  String get colorNameOrange => '橘色';
+
+  @override
+  String get colorNamePink => '粉紅色';
+
+  @override
+  String get colorNamePurple => '紫色';
+
+  @override
+  String get colorNameIndigo => '靛色';
+
+  @override
+  String get colorNameBrown => '棕色';
+
+  @override
+  String get weekdayFull1 => '星期一';
+
+  @override
+  String get weekdayFull2 => '星期二';
+
+  @override
+  String get weekdayFull3 => '星期三';
+
+  @override
+  String get weekdayFull4 => '星期四';
+
+  @override
+  String get weekdayFull5 => '星期五';
+
+  @override
+  String get weekdayFull6 => '星期六';
+
+  @override
+  String get weekdayFull7 => '星期日';
+
+  @override
+  String get weekdayMedium1 => '一';
+
+  @override
+  String get weekdayMedium2 => '二';
+
+  @override
+  String get weekdayMedium3 => '三';
+
+  @override
+  String get weekdayMedium4 => '四';
+
+  @override
+  String get weekdayMedium5 => '五';
+
+  @override
+  String get weekdayMedium6 => '六';
+
+  @override
+  String get weekdayMedium7 => '日';
+
+  @override
+  String get stepperDecreaseLabel => '減少每日目標';
+
+  @override
+  String get stepperIncreaseLabel => '增加每日目標';
+
+  @override
+  String dailyTargetSemanticLabel(int count) {
+    return '每日目標，$count';
+  }
+
+  @override
+  String calendarDaySemanticLabel(String date, String status) {
+    return '$date，$status';
+  }
+
+  @override
+  String get habitNameRequiredHint => '請輸入習慣名稱。';
+
+  @override
+  String reminderExplanation(String time) {
+    return '開啟後每天 $time 提醒你。';
+  }
+
+  @override
+  String get addNoteLabel => '加入備註';
+
+  @override
+  String get exportSuccessTitle => '匯出完成';
+
+  @override
+  String exportSuccessMessage(String fileName) {
+    return '已匯出到 $fileName。';
+  }
+
+  @override
+  String lastExportLabel(String date) {
+    return '上次匯出 $date';
+  }
+
+  @override
+  String get lastExportNever => '尚未匯出過';
+
+  @override
+  String get moveToTopLabel => '移到最上';
+
+  @override
+  String allHabitRate30(int percent) {
+    return '近 30 天 $percent%';
+  }
+
+  @override
+  String dayDetailTarget(int target) {
+    return '當天目標 $target 次';
+  }
+
+  @override
+  String get onboardingWelcomeTitle => '歡迎使用日痕';
+
+  @override
+  String get onboardingWelcomeMessage => '一天一痕，慢慢累積。先建立你的第一個習慣。';
+
+  @override
+  String get onboardingSkip => '略過';
+
+  @override
+  String get calendarLegendCompleted => '完成';
+
+  @override
+  String get calendarLegendPartial => '部分完成';
+
+  @override
+  String get calendarLegendMissed => '未完成';
+
+  @override
+  String get calendarLegendRest => '休息';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -1883,4 +2036,157 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get shortcutQuickCapture => '快速記錄（全域）';
+
+  @override
+  String checkInSemanticLabel(String name, int count, int target) {
+    return '$name，打卡，目前 $count/$target';
+  }
+
+  @override
+  String decrementSemanticLabel(String name) {
+    return '$name，減少一次打卡';
+  }
+
+  @override
+  String get colorNameBlue => '藍色';
+
+  @override
+  String get colorNameGreen => '綠色';
+
+  @override
+  String get colorNameTeal => '青色';
+
+  @override
+  String get colorNameOrange => '橘色';
+
+  @override
+  String get colorNamePink => '粉紅色';
+
+  @override
+  String get colorNamePurple => '紫色';
+
+  @override
+  String get colorNameIndigo => '靛色';
+
+  @override
+  String get colorNameBrown => '棕色';
+
+  @override
+  String get weekdayFull1 => '星期一';
+
+  @override
+  String get weekdayFull2 => '星期二';
+
+  @override
+  String get weekdayFull3 => '星期三';
+
+  @override
+  String get weekdayFull4 => '星期四';
+
+  @override
+  String get weekdayFull5 => '星期五';
+
+  @override
+  String get weekdayFull6 => '星期六';
+
+  @override
+  String get weekdayFull7 => '星期日';
+
+  @override
+  String get weekdayMedium1 => '一';
+
+  @override
+  String get weekdayMedium2 => '二';
+
+  @override
+  String get weekdayMedium3 => '三';
+
+  @override
+  String get weekdayMedium4 => '四';
+
+  @override
+  String get weekdayMedium5 => '五';
+
+  @override
+  String get weekdayMedium6 => '六';
+
+  @override
+  String get weekdayMedium7 => '日';
+
+  @override
+  String get stepperDecreaseLabel => '減少每日目標';
+
+  @override
+  String get stepperIncreaseLabel => '增加每日目標';
+
+  @override
+  String dailyTargetSemanticLabel(int count) {
+    return '每日目標，$count';
+  }
+
+  @override
+  String calendarDaySemanticLabel(String date, String status) {
+    return '$date，$status';
+  }
+
+  @override
+  String get habitNameRequiredHint => '請輸入習慣名稱。';
+
+  @override
+  String reminderExplanation(String time) {
+    return '開啟後每天 $time 提醒你。';
+  }
+
+  @override
+  String get addNoteLabel => '加入備註';
+
+  @override
+  String get exportSuccessTitle => '匯出完成';
+
+  @override
+  String exportSuccessMessage(String fileName) {
+    return '已匯出到 $fileName。';
+  }
+
+  @override
+  String lastExportLabel(String date) {
+    return '上次匯出 $date';
+  }
+
+  @override
+  String get lastExportNever => '尚未匯出過';
+
+  @override
+  String get moveToTopLabel => '移到最上';
+
+  @override
+  String allHabitRate30(int percent) {
+    return '近 30 天 $percent%';
+  }
+
+  @override
+  String dayDetailTarget(int target) {
+    return '當天目標 $target 次';
+  }
+
+  @override
+  String get onboardingWelcomeTitle => '歡迎使用日痕';
+
+  @override
+  String get onboardingWelcomeMessage => '一天一痕，慢慢累積。先建立你的第一個習慣。';
+
+  @override
+  String get onboardingSkip => '略過';
+
+  @override
+  String get calendarLegendCompleted => '完成';
+
+  @override
+  String get calendarLegendPartial => '部分完成';
+
+  @override
+  String get calendarLegendMissed => '未完成';
+
+  @override
+  String get calendarLegendRest => '休息';
 }

@@ -1,6 +1,8 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:habit_tracker/design_system/hover_highlight.dart';
 import 'package:habit_tracker/design_system/motion.dart';
+import 'package:habit_tracker/design_system/text_styles.dart';
 import 'package:habit_tracker/features/habits/application/habit_list_state.dart';
 import 'package:habit_tracker/features/habits/presentation/widgets/check_in_button.dart';
 import 'package:habit_tracker/l10n/app_localizations.dart';
@@ -71,10 +73,13 @@ class TodayHabitTile extends StatelessWidget {
           title: AnimatedDefaultTextStyle(
             duration: AppMotion.duration(context, AppMotion.standard),
             curve: AppMotion.standardCurve,
-            style: TextStyle(
-              color: progress.isComplete ? secondary : label,
-              fontSize: 17,
-              letterSpacing: -0.2,
+            // Completed titles fade, but not as far as
+            // secondaryLabel: on the habit-color tint that fell
+            // below readable contrast (audit M8).
+            style: AppTextStyles.body.copyWith(
+              color: progress.isComplete
+                  ? label.withValues(alpha: 0.72)
+                  : label,
             ),
             child: Text(
               habit.name,
@@ -100,7 +105,7 @@ class TodayHabitTile extends StatelessWidget {
                     duration: AppMotion.duration(context, AppMotion.fast),
                     child: Semantics(
                       button: true,
-                      label: l10n.decrementAction,
+                      label: l10n.decrementSemanticLabel(habit.name),
                       child: MouseRegion(
                         cursor: SystemMouseCursors.click,
                         child: GestureDetector(
@@ -135,12 +140,25 @@ class TodayHabitTile extends StatelessWidget {
               RollingNumber(
                 value: progress.count,
                 suffix: ' / ${progress.target}',
-                style: TextStyle(color: secondary, fontSize: 15),
+                style: AppTextStyles.bodySmall.copyWith(color: secondary),
               ),
               const SizedBox(width: 12),
               Semantics(
                 button: true,
-                label: l10n.checkInAction,
+                label: l10n.checkInSemanticLabel(
+                  habit.name,
+                  progress.count,
+                  progress.target,
+                ),
+                onTap: onIncrement,
+                // Screen-reader users get the -1 action here too;
+                // swipe/long-press/hover are not available to them.
+                customSemanticsActions: progress.count > 0
+                    ? {
+                        CustomSemanticsAction(label: l10n.decrementAction):
+                            onDecrement,
+                      }
+                    : null,
                 child: CheckInButton(
                   key: ValueKey('check-in-${habit.id}'),
                   color: color,
