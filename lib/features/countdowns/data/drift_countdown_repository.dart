@@ -13,6 +13,8 @@ extension CountdownRowMapper on CountdownRow {
     repeat: CountdownRepeat.values.byName(repeatRule),
     colorValue: colorValue,
     note: note,
+    reminderDaysBefore: reminderDaysBefore,
+    reminderMinutes: reminderMinutes,
     archivedAt: archivedAt == null
         ? null
         : DateTime.fromMillisecondsSinceEpoch(archivedAt!, isUtc: true),
@@ -31,6 +33,8 @@ extension CountdownMapper on Countdown {
     repeatRule: Value(repeat.name),
     colorValue: colorValue,
     note: Value(note),
+    reminderDaysBefore: Value(reminderDaysBefore),
+    reminderMinutes: Value(reminderMinutes),
     archivedAt: Value(archivedAt?.toUtc().millisecondsSinceEpoch),
     sortOrder: sortOrder,
     createdAt: createdAt.toUtc().millisecondsSinceEpoch,
@@ -51,6 +55,11 @@ class DriftCountdownRepository {
   final String Function() _idGenerator;
   final DateTime Function() _clock;
 
+  Future<List<Countdown>> getCountdowns() async {
+    final rows = await _database.select(_database.countdowns).get();
+    return rows.map((row) => row.toDomain()).toList();
+  }
+
   Stream<List<Countdown>> watchCountdowns() {
     final query = _database.select(_database.countdowns)
       ..orderBy([
@@ -69,6 +78,8 @@ class DriftCountdownRepository {
     CountdownRepeat repeat = CountdownRepeat.none,
     required int colorValue,
     String? note,
+    int? reminderDaysBefore,
+    int? reminderMinutes,
   }) async {
     final now = _clock().toUtc();
     final countdown = Countdown(
@@ -79,6 +90,8 @@ class DriftCountdownRepository {
       repeat: repeat,
       colorValue: colorValue,
       note: note,
+      reminderDaysBefore: reminderDaysBefore,
+      reminderMinutes: reminderMinutes,
       sortOrder: await _nextSortOrder(),
       createdAt: now,
       updatedAt: now,

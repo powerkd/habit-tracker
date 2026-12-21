@@ -12,6 +12,7 @@ extension TodoRowMapper on TodoRow {
     note: note,
     dueDate: LocalDate.parse(dueDate),
     dueMinutes: dueMinutes,
+    reminderMinutes: reminderMinutes,
     priority: TodoPriority.values[priority.clamp(0, 2)],
     completedAt: completedAt == null
         ? null
@@ -29,6 +30,7 @@ extension TodoMapper on Todo {
     note: Value(note),
     dueDate: dueDate.toString(),
     dueMinutes: Value(dueMinutes),
+    reminderMinutes: Value(reminderMinutes),
     priority: Value(priority.index),
     completedAt: Value(completedAt?.toUtc().millisecondsSinceEpoch),
     sortOrder: sortOrder,
@@ -50,6 +52,11 @@ class DriftTodoRepository {
   final String Function() _idGenerator;
   final DateTime Function() _clock;
 
+  Future<List<Todo>> getTodos() async {
+    final rows = await _database.select(_database.todos).get();
+    return rows.map((row) => row.toDomain()).toList();
+  }
+
   Stream<List<Todo>> watchTodos() {
     final query = _database.select(_database.todos)
       ..orderBy([
@@ -66,6 +73,7 @@ class DriftTodoRepository {
     String? note,
     required LocalDate dueDate,
     int? dueMinutes,
+    int? reminderMinutes,
     TodoPriority priority = TodoPriority.normal,
   }) async {
     final now = _clock().toUtc();
@@ -75,6 +83,7 @@ class DriftTodoRepository {
       note: note,
       dueDate: dueDate,
       dueMinutes: dueMinutes,
+      reminderMinutes: reminderMinutes,
       priority: priority,
       sortOrder: await _nextSortOrder(),
       createdAt: now,

@@ -18,11 +18,20 @@ class ReminderRow extends StatefulWidget {
     super.key,
     required this.reminderMinutes,
     required this.onChanged,
+    this.explanation,
+    this.keyPrefix = 'reminder',
   });
 
   /// Minutes after local midnight, or null when the reminder is off.
   final int? reminderMinutes;
   final ValueChanged<int?> onChanged;
+
+  /// Overrides the default "every day" explanation line (todos
+  /// and countdowns remind on their own schedule).
+  final String Function(String time)? explanation;
+
+  /// Prefix for widget keys, so several rows can coexist.
+  final String keyPrefix;
 
   static const int defaultMinutes = 9 * 60; // 09:00
 
@@ -96,7 +105,7 @@ class _ReminderRowState extends State<ReminderRow> {
             overflow: TextOverflow.ellipsis,
           ),
           trailing: CupertinoSwitch(
-            key: const ValueKey('reminder-switch'),
+            key: ValueKey('${widget.keyPrefix}-switch'),
             value: minutes != null,
             onChanged: (on) =>
                 widget.onChanged(on ? ReminderRow.defaultMinutes : null),
@@ -109,7 +118,7 @@ class _ReminderRowState extends State<ReminderRow> {
                 ? SizedBox(
                     width: 76,
                     child: CupertinoTextField(
-                      key: const ValueKey('reminder-time-field'),
+                      key: ValueKey('${widget.keyPrefix}-time-field'),
                       controller: _timeController,
                       placeholder: '09:00',
                       textAlign: TextAlign.end,
@@ -143,6 +152,7 @@ class _ReminderRowState extends State<ReminderRow> {
                   _TimeChip(
                     minutes: preset,
                     selected: preset == minutes,
+                    keyPrefix: widget.keyPrefix,
                     onTap: () => widget.onChanged(preset),
                   ),
               ],
@@ -151,7 +161,8 @@ class _ReminderRowState extends State<ReminderRow> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
             child: Text(
-              l10n.reminderExplanation(formatReminderMinutes(minutes)),
+              widget.explanation?.call(formatReminderMinutes(minutes)) ??
+                  l10n.reminderExplanation(formatReminderMinutes(minutes)),
               style: AppTextStyles.secondary.copyWith(color: secondary),
             ),
           ),
@@ -198,11 +209,13 @@ class _TimeChip extends StatelessWidget {
   const _TimeChip({
     required this.minutes,
     required this.selected,
+    required this.keyPrefix,
     required this.onTap,
   });
 
   final int minutes;
   final bool selected;
+  final String keyPrefix;
   final VoidCallback onTap;
 
   @override
@@ -217,7 +230,7 @@ class _TimeChip extends StatelessWidget {
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
         child: GestureDetector(
-          key: ValueKey('reminder-chip-$minutes'),
+          key: ValueKey('$keyPrefix-chip-$minutes'),
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
           child: ConstrainedBox(

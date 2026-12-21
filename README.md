@@ -42,10 +42,12 @@ the same codebase and feature set.
   running session survives minimizing to tray or restarting the app
 - **Today's to-dos** — one-off tasks kept separate from habits;
   quick add, priority, drag to reorder, unfinished items carry over
-  to the next day marked overdue
+  to the next day marked overdue; optional reminder time (an open
+  carried-over task reminds again the next day at the same time)
 - **Countdown days** — one-off or yearly dates (exams, trips,
   birthdays) with days remaining, surfaced in the Today summary;
-  archive when done
+  optional advance reminder (on the day / 1 / 3 / 7 days before,
+  default 09:00); archive when done
 - **Daily mark** — one sentence plus a calm mood scale (and
   optional energy) at the foot of Today; history stays browsable
   in Review, tap any day to edit its mark
@@ -57,8 +59,8 @@ the same codebase and feature set.
 - **Data export** — CSV (check-ins, focus, tasks, daily marks)
   and Markdown (weekly review, daily-mark journal) for reading
   and analysis; these cannot be imported back
-- **Backup & restore** — versioned JSON export/import (format v3,
-  v1/v2 backups still import); import validates first, shows what
+- **Backup & restore** — versioned JSON export/import (format v4,
+  v1–v3 backups still import); import validates first, shows what
   the file contains, then replaces all data (no merge)
 - **Appearance** — dark mode, accent color, manual language
   switching （跟隨系統 / 繁體中文 / English), restrained iOS 26-style

@@ -8,7 +8,9 @@ import 'package:habit_tracker/features/countdowns/application/countdown_provider
 import 'package:habit_tracker/features/countdowns/domain/countdown.dart';
 import 'package:habit_tracker/features/habits/application/habit_providers.dart';
 import 'package:habit_tracker/features/habits/domain/local_date.dart';
+import 'package:habit_tracker/features/habits/presentation/schedule_summary.dart';
 import 'package:habit_tracker/features/habits/presentation/widgets/color_picker_row.dart';
+import 'package:habit_tracker/features/habits/presentation/widgets/reminder_row.dart';
 import 'package:habit_tracker/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
@@ -134,11 +136,24 @@ class CountdownSection extends ConsumerWidget {
                       .format(countdown.targetAt.toLocal()),
                 if (countdown.repeat == CountdownRepeat.yearly)
                   l10n.countdownRepeatYearly,
+                if (countdown.hasReminder && !countdown.isArchived)
+                  '${countdown.reminderDaysBefore == 0 ? l10n.countdownReminderSameDay : l10n.countdownReminderDaysBefore(countdown.reminderDaysBefore!)} '
+                      '${formatReminderMinutes(countdown.effectiveReminderMinutes)}',
               ].join(' · '),
             ),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
+                if (countdown.hasReminder && !countdown.isArchived)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 4),
+                    child: Icon(
+                      CupertinoIcons.bell,
+                      key: ValueKey('countdown-reminder-bell-${countdown.id}'),
+                      size: 16,
+                      color: secondary,
+                    ),
+                  ),
                 Text(
                   countdownDaysLabel(l10n, countdown.daysUntil(today)),
                   style: TextStyle(color: secondary, fontSize: 13),
@@ -250,6 +265,10 @@ Future<void> showCountdownForm(
             existing.targetAt.toLocal().minute;
   var yearly = existing?.repeat == CountdownRepeat.yearly;
   var colorValue = existing?.colorValue ?? HabitColors.defaultColor.toARGB32();
+  var reminderDaysBefore = existing?.reminderDaysBefore ?? 0;
+  int? reminderMinutes = existing?.hasReminder ?? false
+      ? existing!.effectiveReminderMinutes
+      : null;
 
   final saved = await showCupertinoDialog<bool>(
     context: context,
@@ -319,6 +338,45 @@ Future<void> showCountdownForm(
                 selectedValue: colorValue,
                 onChanged: (value) => setDialogState(() => colorValue = value),
               ),
+              ReminderRow(
+                keyPrefix: 'countdown-reminder',
+                reminderMinutes: reminderMinutes,
+                explanation: l10n.countdownReminderExplanation,
+                onChanged: (value) {
+                  // Permission only when enabling a reminder.
+                  if (value != null && reminderMinutes == null) {
+                    unawaited(
+                      ref.read(reminderCoordinatorProvider).requestPermission(),
+                    );
+                  }
+                  setDialogState(() => reminderMinutes = value);
+                },
+              ),
+              if (reminderMinutes != null) ...[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+                  child: Text(l10n.countdownReminderAdvanceLabel),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final days in Countdown.allowedReminderDaysBefore)
+                        _AdvanceChip(
+                          days: days,
+                          label: days == 0
+                              ? l10n.countdownReminderSameDay
+                              : l10n.countdownReminderDaysBefore(days),
+                          selected: reminderDaysBefore == days,
+                          onTap: () =>
+                              setDialogState(() => reminderDaysBefore = days),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
             ],
           ),
         ),
@@ -354,6 +412,8 @@ Future<void> showCountdownForm(
       allDay: allDay,
       repeat: yearly ? CountdownRepeat.yearly : CountdownRepeat.none,
       colorValue: colorValue,
+      reminderDaysBefore: reminderMinutes == null ? null : reminderDaysBefore,
+      reminderMinutes: reminderMinutes,
     );
   } else {
     await actions.update(
@@ -363,6 +423,69 @@ Future<void> showCountdownForm(
         allDay: allDay,
         repeat: yearly ? CountdownRepeat.yearly : CountdownRepeat.none,
         colorValue: colorValue,
+        reminderDaysBefore: reminderMinutes == null ? null : reminderDaysBefore,
+        reminderMinutes: reminderMinutes,
+        clearReminder: reminderMinutes == null,
+      ),
+    );
+  }
+}
+
+/// Quiet outlined chip for one advance-reminder offset.
+class _AdvanceChip extends StatelessWidget {
+  const _AdvanceChip({
+    required this.days,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final int days;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
+    final accent = CupertinoTheme.of(context).primaryColor;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      onTap: onTap,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          key: ValueKey('countdown-reminder-days-$days'),
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44, minWidth: 56),
+            child: Container(
+              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(999),
+                color: selected ? accent : CupertinoColors.transparent,
+                border: Border.all(
+                  color: selected
+                      ? CupertinoColors.transparent
+                      : CupertinoColors.separator.resolveFrom(context),
+                ),
+              ),
+              child: Text(
+                label,
+                maxLines: 1,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: selected ? CupertinoColors.white : secondary,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

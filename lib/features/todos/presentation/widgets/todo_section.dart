@@ -4,6 +4,8 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/design_system/glass.dart';
 import 'package:habit_tracker/features/habits/application/habit_providers.dart';
+import 'package:habit_tracker/features/habits/presentation/schedule_summary.dart';
+import 'package:habit_tracker/features/habits/presentation/widgets/reminder_row.dart';
 import 'package:habit_tracker/features/todos/application/todo_providers.dart';
 import 'package:habit_tracker/features/todos/domain/todo.dart';
 import 'package:habit_tracker/l10n/app_localizations.dart';
@@ -116,6 +118,7 @@ class _TodoSectionState extends ConsumerState<TodoSection> {
     final controller = TextEditingController(text: todo.title);
     var priority = todo.priority;
     var dueTomorrow = false;
+    var reminderMinutes = todo.reminderMinutes;
     final today = ref.read(todayProvider);
     final saved = await showCupertinoDialog<bool>(
       context: context,
@@ -154,6 +157,20 @@ class _TodoSectionState extends ConsumerState<TodoSection> {
                   ),
                 ],
               ),
+              ReminderRow(
+                keyPrefix: 'todo-reminder',
+                reminderMinutes: reminderMinutes,
+                explanation: l10n.todoReminderExplanation,
+                onChanged: (value) {
+                  // Permission only when enabling a reminder.
+                  if (value != null && reminderMinutes == null) {
+                    unawaited(
+                      ref.read(reminderCoordinatorProvider).requestPermission(),
+                    );
+                  }
+                  setDialogState(() => reminderMinutes = value);
+                },
+              ),
             ],
           ),
           actions: [
@@ -180,6 +197,8 @@ class _TodoSectionState extends ConsumerState<TodoSection> {
             title: title,
             priority: priority,
             dueDate: dueTomorrow ? today.addDays(1) : todo.dueDate,
+            reminderMinutes: reminderMinutes,
+            clearReminder: reminderMinutes == null,
           ),
         );
   }
@@ -239,6 +258,8 @@ class _TodoTile extends StatelessWidget {
     final subtitle = [
       if (overdue) l10n.todoOverdue,
       if (todo.priority == TodoPriority.high) l10n.todoPriorityHigh,
+      if (todo.reminderMinutes != null && !todo.isCompleted)
+        l10n.reminderAt(formatReminderMinutes(todo.reminderMinutes!)),
       if (todo.note != null && todo.note!.isNotEmpty) todo.note!,
     ].join(' · ');
     return CupertinoListTile(
@@ -283,6 +304,13 @@ class _TodoTile extends StatelessWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (todo.reminderMinutes != null && !todo.isCompleted)
+            Icon(
+              CupertinoIcons.bell,
+              key: ValueKey('todo-reminder-bell-${todo.id}'),
+              size: 16,
+              color: secondary,
+            ),
           GlassIconButton(
             icon: CupertinoIcons.pencil,
             semanticLabel: l10n.edit,

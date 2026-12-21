@@ -12,7 +12,9 @@ import 'package:habit_tracker/features/habits/domain/habit.dart';
 import 'package:habit_tracker/features/habits/domain/habit_repository.dart';
 import 'package:habit_tracker/features/habits/domain/habit_stats.dart';
 import 'package:habit_tracker/features/habits/domain/local_date.dart';
+import 'package:habit_tracker/features/countdowns/data/drift_countdown_repository.dart';
 import 'package:habit_tracker/features/habits/domain/weekday_schedule.dart';
+import 'package:habit_tracker/features/todos/data/drift_todo_repository.dart';
 import 'package:habit_tracker/l10n/app_localizations.dart';
 
 final habitRepositoryProvider = Provider<HabitRepository>((ref) {
@@ -37,11 +39,20 @@ final reminderCoordinatorProvider = Provider<ReminderCoordinator>((ref) {
   return ReminderCoordinator(
     repository: ref.watch(habitRepositoryProvider),
     scheduler: ref.watch(reminderSchedulerProvider),
+    todoRepository: DriftTodoRepository(ref.watch(appDatabaseProvider)),
+    countdownRepository: DriftCountdownRepository(
+      ref.watch(appDatabaseProvider),
+    ),
     strings: ReminderStrings(
       channelName: l10n.reminderChannelName,
       checkInActionLabel: l10n.checkInAction,
       progressBody: (remaining, count, target) =>
           l10n.reminderProgressBody(remaining, count, target),
+      planningChannelName: l10n.planningReminderChannelName,
+      todoBody: l10n.todoReminderBody,
+      countdownBody: (days) => days <= 0
+          ? l10n.countdownReminderBodyToday
+          : l10n.countdownReminderBodyDays(days),
     ),
   );
 });

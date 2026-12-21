@@ -89,9 +89,16 @@ class _AppShellState extends ConsumerState<AppShell>
     // Tapping a reminder switches to the habits tab and opens that
     // habit's detail page (payload is the habit id).
     await coordinator.initialize(
-      onTap: (habitId) {
-        setState(() => _index = 0);
-        ref.read(pendingHabitDetailProvider.notifier).open(habitId);
+      onTap: (payload) {
+        // Payloads: habit id, `todo:<id>`, `countdown:<id>`.
+        if (payload.startsWith('todo:')) {
+          _selectTab(0);
+        } else if (payload.startsWith('countdown:')) {
+          _selectTab(1);
+        } else {
+          setState(() => _index = 0);
+          ref.read(pendingHabitDetailProvider.notifier).open(payload);
+        }
       },
       // The notification's check-in button records the check-in
       // directly (and reschedules the reminder) without opening

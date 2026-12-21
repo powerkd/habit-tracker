@@ -86,10 +86,10 @@ void main() {
           ),
         );
     expect(await database.select(database.todos).get(), hasLength(1));
-    expect(database.schemaVersion, 3);
+    expect(database.schemaVersion, 4);
   });
 
-  test('fresh install creates the full v3 schema', () async {
+  test('fresh install creates the full v4 schema', () async {
     final database = AppDatabase(NativeDatabase.memory());
     addTearDown(database.close);
     expect(await database.select(database.habits).get(), isEmpty);
@@ -100,7 +100,7 @@ void main() {
     expect(await database.select(database.weeklyReflections).get(), isEmpty);
   });
 
-  test('v2 -> v3 migration preserves focus, todos, countdowns', () async {
+  test('v2 -> v4 migration preserves focus, todos, countdowns', () async {
     final raw = sqlite.sqlite3.openInMemory();
     _createV1Schema(raw);
     // v2 additions, exactly as Daymark 1.1 shipped them.
@@ -194,6 +194,84 @@ void main() {
           ),
         );
     expect(await database.select(database.dailyNotes).get(), hasLength(1));
-    expect(database.schemaVersion, 3);
+    expect(database.schemaVersion, 4);
+  });
+
+  test('v3 -> v4 adds nullable reminder columns, rows preserved', () async {
+    final raw = sqlite.sqlite3.openInMemory();
+    _createV1Schema(raw);
+    raw.execute('''
+      CREATE TABLE focus_sessions (
+        id TEXT NOT NULL PRIMARY KEY,
+        habit_id TEXT REFERENCES habits (id) ON DELETE SET NULL,
+        started_at INTEGER NOT NULL, ended_at INTEGER,
+        planned_minutes INTEGER NOT NULL,
+        actual_seconds INTEGER NOT NULL DEFAULT 0,
+        accumulated_seconds INTEGER NOT NULL DEFAULT 0,
+        last_resumed_at INTEGER, status TEXT NOT NULL, note TEXT,
+        created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
+      );
+      CREATE TABLE todos (
+        id TEXT NOT NULL PRIMARY KEY, title TEXT NOT NULL, note TEXT,
+        due_date TEXT NOT NULL, due_minutes INTEGER,
+        priority INTEGER NOT NULL DEFAULT 1, completed_at INTEGER,
+        sort_order INTEGER NOT NULL,
+        created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
+      );
+      CREATE TABLE countdowns (
+        id TEXT NOT NULL PRIMARY KEY, title TEXT NOT NULL,
+        target_at INTEGER NOT NULL, all_day INTEGER NOT NULL DEFAULT 1,
+        repeat_rule TEXT NOT NULL DEFAULT 'none',
+        color_value INTEGER NOT NULL, note TEXT, archived_at INTEGER,
+        sort_order INTEGER NOT NULL,
+        created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
+      );
+      CREATE TABLE daily_notes (
+        date TEXT NOT NULL PRIMARY KEY, note_text TEXT, mood TEXT,
+        energy INTEGER, created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      );
+      CREATE TABLE weekly_reflections (
+        week_start TEXT NOT NULL PRIMARY KEY, reflection_text TEXT NOT NULL,
+        created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
+      );
+      PRAGMA user_version = 3;
+    ''');
+    raw.execute(
+      "INSERT INTO todos VALUES ('t1', 'Homework', NULL, '2026-12-21', "
+      'NULL, 1, NULL, 0, 1765000000000, 1765000000000)',
+    );
+    raw.execute(
+      "INSERT INTO countdowns VALUES ('c1', 'Exam', 1790000000000, 1, "
+      "'none', 4280391411, NULL, NULL, 0, 1765000000000, 1765000000000)",
+    );
+
+    final database = AppDatabase(NativeDatabase.opened(raw));
+    addTearDown(database.close);
+
+    final todos = await database.select(database.todos).get();
+    expect(todos.single.title, 'Homework');
+    expect(todos.single.reminderMinutes, isNull);
+    final countdowns = await database.select(database.countdowns).get();
+    expect(countdowns.single.title, 'Exam');
+    expect(countdowns.single.reminderDaysBefore, isNull);
+    expect(countdowns.single.reminderMinutes, isNull);
+
+    // New columns are writable.
+    await (database.update(database.todos)..where((row) => row.id.equals('t1')))
+        .write(const TodosCompanion(reminderMinutes: Value(540)));
+    await (database.update(
+      database.countdowns,
+    )..where((row) => row.id.equals('c1'))).write(
+      const CountdownsCompanion(
+        reminderDaysBefore: Value(1),
+        reminderMinutes: Value(540),
+      ),
+    );
+    expect(
+      (await database.select(database.todos).get()).single.reminderMinutes,
+      540,
+    );
+    expect(database.schemaVersion, 4);
   });
 }

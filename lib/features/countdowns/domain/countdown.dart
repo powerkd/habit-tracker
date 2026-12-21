@@ -14,6 +14,8 @@ class Countdown {
     this.repeat = CountdownRepeat.none,
     required this.colorValue,
     this.note,
+    this.reminderDaysBefore,
+    this.reminderMinutes,
     this.archivedAt,
     required this.sortOrder,
     required this.createdAt,
@@ -21,6 +23,18 @@ class Countdown {
   }) {
     if (title.trim().isEmpty) {
       throw ArgumentError.value(title, 'title', 'must not be empty');
+    }
+    final days = reminderDaysBefore;
+    if (days != null && !allowedReminderDaysBefore.contains(days)) {
+      throw ArgumentError.value(
+        days,
+        'reminderDaysBefore',
+        'must be one of 0, 1, 3, 7',
+      );
+    }
+    final minutes = reminderMinutes;
+    if (minutes != null && (minutes < 0 || minutes > 1439)) {
+      throw ArgumentError.value(minutes, 'reminderMinutes', 'must be 0..1439');
     }
   }
 
@@ -34,12 +48,58 @@ class Countdown {
   final CountdownRepeat repeat;
   final int colorValue;
   final String? note;
+
+  /// Advance reminder offset in days (0 = on the day), or null
+  /// when the reminder is off. Only 0/1/3/7 are offered.
+  final int? reminderDaysBefore;
+
+  /// Reminder time of day, minutes after local midnight.
+  /// Defaults to 09:00 when a reminder is enabled without one.
+  final int? reminderMinutes;
   final DateTime? archivedAt;
   final int sortOrder;
   final DateTime createdAt;
   final DateTime updatedAt;
 
   bool get isArchived => archivedAt != null;
+
+  static const List<int> allowedReminderDaysBefore = [0, 1, 3, 7];
+
+  bool get hasReminder => reminderDaysBefore != null;
+
+  /// Effective reminder time (09:00 default when enabled).
+  int get effectiveReminderMinutes => reminderMinutes ?? 9 * 60;
+
+  /// Next reminder moment strictly after [now], or null when the
+  /// reminder is off, the countdown is archived, or (one-off) the
+  /// reminder moment has already passed — a missed advance
+  /// reminder is skipped, never fired late. Yearly repeats roll
+  /// to next year's occurrence once this year's moment passes.
+  DateTime? nextReminder(DateTime now) {
+    final days = reminderDaysBefore;
+    if (days == null || isArchived) return null;
+    final minutes = effectiveReminderMinutes;
+    final today = LocalDate.fromDateTime(now);
+    var occurrence = nextOccurrence(today);
+    for (var attempt = 0; attempt < 2; attempt++) {
+      final day = occurrence.addDays(-days);
+      final candidate = DateTime(
+        day.year,
+        day.month,
+        day.day,
+        minutes ~/ 60,
+        minutes % 60,
+      );
+      if (candidate.isAfter(now)) return candidate;
+      if (repeat != CountdownRepeat.yearly) return null;
+      occurrence = _clampedDate(
+        occurrence.year + 1,
+        occurrence.month,
+        occurrence.day,
+      );
+    }
+    return null;
+  }
 
   /// The occurrence relevant on [today]: for yearly repeats, this
   /// year's date if it is today or later, otherwise next year's.
@@ -74,6 +134,9 @@ class Countdown {
     int? colorValue,
     String? note,
     bool clearNote = false,
+    int? reminderDaysBefore,
+    int? reminderMinutes,
+    bool clearReminder = false,
     DateTime? archivedAt,
     bool clearArchivedAt = false,
     int? sortOrder,
@@ -87,6 +150,12 @@ class Countdown {
       repeat: repeat ?? this.repeat,
       colorValue: colorValue ?? this.colorValue,
       note: clearNote ? null : (note ?? this.note),
+      reminderDaysBefore: clearReminder
+          ? null
+          : (reminderDaysBefore ?? this.reminderDaysBefore),
+      reminderMinutes: clearReminder
+          ? null
+          : (reminderMinutes ?? this.reminderMinutes),
       archivedAt: clearArchivedAt ? null : (archivedAt ?? this.archivedAt),
       sortOrder: sortOrder ?? this.sortOrder,
       createdAt: createdAt,
@@ -104,6 +173,8 @@ class Countdown {
       other.repeat == repeat &&
       other.colorValue == colorValue &&
       other.note == note &&
+      other.reminderDaysBefore == reminderDaysBefore &&
+      other.reminderMinutes == reminderMinutes &&
       other.archivedAt == archivedAt &&
       other.sortOrder == sortOrder &&
       other.createdAt == createdAt &&
@@ -118,6 +189,8 @@ class Countdown {
     repeat,
     colorValue,
     note,
+    reminderDaysBefore,
+    reminderMinutes,
     archivedAt,
     sortOrder,
     createdAt,

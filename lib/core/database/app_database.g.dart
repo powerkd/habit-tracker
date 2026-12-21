@@ -1938,6 +1938,17 @@ class $TodosTable extends Todos with TableInfo<$TodosTable, TodoRow> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _reminderMinutesMeta = const VerificationMeta(
+    'reminderMinutes',
+  );
+  @override
+  late final GeneratedColumn<int> reminderMinutes = GeneratedColumn<int>(
+    'reminder_minutes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _priorityMeta = const VerificationMeta(
     'priority',
   );
@@ -2001,6 +2012,7 @@ class $TodosTable extends Todos with TableInfo<$TodosTable, TodoRow> {
     note,
     dueDate,
     dueMinutes,
+    reminderMinutes,
     priority,
     completedAt,
     sortOrder,
@@ -2050,6 +2062,15 @@ class $TodosTable extends Todos with TableInfo<$TodosTable, TodoRow> {
       context.handle(
         _dueMinutesMeta,
         dueMinutes.isAcceptableOrUnknown(data['due_minutes']!, _dueMinutesMeta),
+      );
+    }
+    if (data.containsKey('reminder_minutes')) {
+      context.handle(
+        _reminderMinutesMeta,
+        reminderMinutes.isAcceptableOrUnknown(
+          data['reminder_minutes']!,
+          _reminderMinutesMeta,
+        ),
       );
     }
     if (data.containsKey('priority')) {
@@ -2120,6 +2141,10 @@ class $TodosTable extends Todos with TableInfo<$TodosTable, TodoRow> {
         DriftSqlType.int,
         data['${effectivePrefix}due_minutes'],
       ),
+      reminderMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reminder_minutes'],
+      ),
       priority: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}priority'],
@@ -2157,6 +2182,7 @@ class TodoRow extends DataClass implements Insertable<TodoRow> {
   /// Local date string, `YYYY-MM-DD`.
   final String dueDate;
   final int? dueMinutes;
+  final int? reminderMinutes;
 
   /// TodoPriority index.
   final int priority;
@@ -2170,6 +2196,7 @@ class TodoRow extends DataClass implements Insertable<TodoRow> {
     this.note,
     required this.dueDate,
     this.dueMinutes,
+    this.reminderMinutes,
     required this.priority,
     this.completedAt,
     required this.sortOrder,
@@ -2187,6 +2214,9 @@ class TodoRow extends DataClass implements Insertable<TodoRow> {
     map['due_date'] = Variable<String>(dueDate);
     if (!nullToAbsent || dueMinutes != null) {
       map['due_minutes'] = Variable<int>(dueMinutes);
+    }
+    if (!nullToAbsent || reminderMinutes != null) {
+      map['reminder_minutes'] = Variable<int>(reminderMinutes);
     }
     map['priority'] = Variable<int>(priority);
     if (!nullToAbsent || completedAt != null) {
@@ -2207,6 +2237,9 @@ class TodoRow extends DataClass implements Insertable<TodoRow> {
       dueMinutes: dueMinutes == null && nullToAbsent
           ? const Value.absent()
           : Value(dueMinutes),
+      reminderMinutes: reminderMinutes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reminderMinutes),
       priority: Value(priority),
       completedAt: completedAt == null && nullToAbsent
           ? const Value.absent()
@@ -2228,6 +2261,7 @@ class TodoRow extends DataClass implements Insertable<TodoRow> {
       note: serializer.fromJson<String?>(json['note']),
       dueDate: serializer.fromJson<String>(json['dueDate']),
       dueMinutes: serializer.fromJson<int?>(json['dueMinutes']),
+      reminderMinutes: serializer.fromJson<int?>(json['reminderMinutes']),
       priority: serializer.fromJson<int>(json['priority']),
       completedAt: serializer.fromJson<int?>(json['completedAt']),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
@@ -2244,6 +2278,7 @@ class TodoRow extends DataClass implements Insertable<TodoRow> {
       'note': serializer.toJson<String?>(note),
       'dueDate': serializer.toJson<String>(dueDate),
       'dueMinutes': serializer.toJson<int?>(dueMinutes),
+      'reminderMinutes': serializer.toJson<int?>(reminderMinutes),
       'priority': serializer.toJson<int>(priority),
       'completedAt': serializer.toJson<int?>(completedAt),
       'sortOrder': serializer.toJson<int>(sortOrder),
@@ -2258,6 +2293,7 @@ class TodoRow extends DataClass implements Insertable<TodoRow> {
     Value<String?> note = const Value.absent(),
     String? dueDate,
     Value<int?> dueMinutes = const Value.absent(),
+    Value<int?> reminderMinutes = const Value.absent(),
     int? priority,
     Value<int?> completedAt = const Value.absent(),
     int? sortOrder,
@@ -2269,6 +2305,9 @@ class TodoRow extends DataClass implements Insertable<TodoRow> {
     note: note.present ? note.value : this.note,
     dueDate: dueDate ?? this.dueDate,
     dueMinutes: dueMinutes.present ? dueMinutes.value : this.dueMinutes,
+    reminderMinutes: reminderMinutes.present
+        ? reminderMinutes.value
+        : this.reminderMinutes,
     priority: priority ?? this.priority,
     completedAt: completedAt.present ? completedAt.value : this.completedAt,
     sortOrder: sortOrder ?? this.sortOrder,
@@ -2284,6 +2323,9 @@ class TodoRow extends DataClass implements Insertable<TodoRow> {
       dueMinutes: data.dueMinutes.present
           ? data.dueMinutes.value
           : this.dueMinutes,
+      reminderMinutes: data.reminderMinutes.present
+          ? data.reminderMinutes.value
+          : this.reminderMinutes,
       priority: data.priority.present ? data.priority.value : this.priority,
       completedAt: data.completedAt.present
           ? data.completedAt.value
@@ -2302,6 +2344,7 @@ class TodoRow extends DataClass implements Insertable<TodoRow> {
           ..write('note: $note, ')
           ..write('dueDate: $dueDate, ')
           ..write('dueMinutes: $dueMinutes, ')
+          ..write('reminderMinutes: $reminderMinutes, ')
           ..write('priority: $priority, ')
           ..write('completedAt: $completedAt, ')
           ..write('sortOrder: $sortOrder, ')
@@ -2318,6 +2361,7 @@ class TodoRow extends DataClass implements Insertable<TodoRow> {
     note,
     dueDate,
     dueMinutes,
+    reminderMinutes,
     priority,
     completedAt,
     sortOrder,
@@ -2333,6 +2377,7 @@ class TodoRow extends DataClass implements Insertable<TodoRow> {
           other.note == this.note &&
           other.dueDate == this.dueDate &&
           other.dueMinutes == this.dueMinutes &&
+          other.reminderMinutes == this.reminderMinutes &&
           other.priority == this.priority &&
           other.completedAt == this.completedAt &&
           other.sortOrder == this.sortOrder &&
@@ -2346,6 +2391,7 @@ class TodosCompanion extends UpdateCompanion<TodoRow> {
   final Value<String?> note;
   final Value<String> dueDate;
   final Value<int?> dueMinutes;
+  final Value<int?> reminderMinutes;
   final Value<int> priority;
   final Value<int?> completedAt;
   final Value<int> sortOrder;
@@ -2358,6 +2404,7 @@ class TodosCompanion extends UpdateCompanion<TodoRow> {
     this.note = const Value.absent(),
     this.dueDate = const Value.absent(),
     this.dueMinutes = const Value.absent(),
+    this.reminderMinutes = const Value.absent(),
     this.priority = const Value.absent(),
     this.completedAt = const Value.absent(),
     this.sortOrder = const Value.absent(),
@@ -2371,6 +2418,7 @@ class TodosCompanion extends UpdateCompanion<TodoRow> {
     this.note = const Value.absent(),
     required String dueDate,
     this.dueMinutes = const Value.absent(),
+    this.reminderMinutes = const Value.absent(),
     this.priority = const Value.absent(),
     this.completedAt = const Value.absent(),
     required int sortOrder,
@@ -2389,6 +2437,7 @@ class TodosCompanion extends UpdateCompanion<TodoRow> {
     Expression<String>? note,
     Expression<String>? dueDate,
     Expression<int>? dueMinutes,
+    Expression<int>? reminderMinutes,
     Expression<int>? priority,
     Expression<int>? completedAt,
     Expression<int>? sortOrder,
@@ -2402,6 +2451,7 @@ class TodosCompanion extends UpdateCompanion<TodoRow> {
       if (note != null) 'note': note,
       if (dueDate != null) 'due_date': dueDate,
       if (dueMinutes != null) 'due_minutes': dueMinutes,
+      if (reminderMinutes != null) 'reminder_minutes': reminderMinutes,
       if (priority != null) 'priority': priority,
       if (completedAt != null) 'completed_at': completedAt,
       if (sortOrder != null) 'sort_order': sortOrder,
@@ -2417,6 +2467,7 @@ class TodosCompanion extends UpdateCompanion<TodoRow> {
     Value<String?>? note,
     Value<String>? dueDate,
     Value<int?>? dueMinutes,
+    Value<int?>? reminderMinutes,
     Value<int>? priority,
     Value<int?>? completedAt,
     Value<int>? sortOrder,
@@ -2430,6 +2481,7 @@ class TodosCompanion extends UpdateCompanion<TodoRow> {
       note: note ?? this.note,
       dueDate: dueDate ?? this.dueDate,
       dueMinutes: dueMinutes ?? this.dueMinutes,
+      reminderMinutes: reminderMinutes ?? this.reminderMinutes,
       priority: priority ?? this.priority,
       completedAt: completedAt ?? this.completedAt,
       sortOrder: sortOrder ?? this.sortOrder,
@@ -2456,6 +2508,9 @@ class TodosCompanion extends UpdateCompanion<TodoRow> {
     }
     if (dueMinutes.present) {
       map['due_minutes'] = Variable<int>(dueMinutes.value);
+    }
+    if (reminderMinutes.present) {
+      map['reminder_minutes'] = Variable<int>(reminderMinutes.value);
     }
     if (priority.present) {
       map['priority'] = Variable<int>(priority.value);
@@ -2486,6 +2541,7 @@ class TodosCompanion extends UpdateCompanion<TodoRow> {
           ..write('note: $note, ')
           ..write('dueDate: $dueDate, ')
           ..write('dueMinutes: $dueMinutes, ')
+          ..write('reminderMinutes: $reminderMinutes, ')
           ..write('priority: $priority, ')
           ..write('completedAt: $completedAt, ')
           ..write('sortOrder: $sortOrder, ')
@@ -2577,6 +2633,27 @@ class $CountdownsTable extends Countdowns
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _reminderDaysBeforeMeta =
+      const VerificationMeta('reminderDaysBefore');
+  @override
+  late final GeneratedColumn<int> reminderDaysBefore = GeneratedColumn<int>(
+    'reminder_days_before',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reminderMinutesMeta = const VerificationMeta(
+    'reminderMinutes',
+  );
+  @override
+  late final GeneratedColumn<int> reminderMinutes = GeneratedColumn<int>(
+    'reminder_minutes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _archivedAtMeta = const VerificationMeta(
     'archivedAt',
   );
@@ -2630,6 +2707,8 @@ class $CountdownsTable extends Countdowns
     repeatRule,
     colorValue,
     note,
+    reminderDaysBefore,
+    reminderMinutes,
     archivedAt,
     sortOrder,
     createdAt,
@@ -2692,6 +2771,24 @@ class $CountdownsTable extends Countdowns
       context.handle(
         _noteMeta,
         note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('reminder_days_before')) {
+      context.handle(
+        _reminderDaysBeforeMeta,
+        reminderDaysBefore.isAcceptableOrUnknown(
+          data['reminder_days_before']!,
+          _reminderDaysBeforeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('reminder_minutes')) {
+      context.handle(
+        _reminderMinutesMeta,
+        reminderMinutes.isAcceptableOrUnknown(
+          data['reminder_minutes']!,
+          _reminderMinutesMeta,
+        ),
       );
     }
     if (data.containsKey('archived_at')) {
@@ -2761,6 +2858,14 @@ class $CountdownsTable extends Countdowns
         DriftSqlType.string,
         data['${effectivePrefix}note'],
       ),
+      reminderDaysBefore: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reminder_days_before'],
+      ),
+      reminderMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reminder_minutes'],
+      ),
       archivedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}archived_at'],
@@ -2798,6 +2903,8 @@ class CountdownRow extends DataClass implements Insertable<CountdownRow> {
   final String repeatRule;
   final int colorValue;
   final String? note;
+  final int? reminderDaysBefore;
+  final int? reminderMinutes;
   final int? archivedAt;
   final int sortOrder;
   final int createdAt;
@@ -2810,6 +2917,8 @@ class CountdownRow extends DataClass implements Insertable<CountdownRow> {
     required this.repeatRule,
     required this.colorValue,
     this.note,
+    this.reminderDaysBefore,
+    this.reminderMinutes,
     this.archivedAt,
     required this.sortOrder,
     required this.createdAt,
@@ -2826,6 +2935,12 @@ class CountdownRow extends DataClass implements Insertable<CountdownRow> {
     map['color_value'] = Variable<int>(colorValue);
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
+    }
+    if (!nullToAbsent || reminderDaysBefore != null) {
+      map['reminder_days_before'] = Variable<int>(reminderDaysBefore);
+    }
+    if (!nullToAbsent || reminderMinutes != null) {
+      map['reminder_minutes'] = Variable<int>(reminderMinutes);
     }
     if (!nullToAbsent || archivedAt != null) {
       map['archived_at'] = Variable<int>(archivedAt);
@@ -2845,6 +2960,12 @@ class CountdownRow extends DataClass implements Insertable<CountdownRow> {
       repeatRule: Value(repeatRule),
       colorValue: Value(colorValue),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      reminderDaysBefore: reminderDaysBefore == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reminderDaysBefore),
+      reminderMinutes: reminderMinutes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reminderMinutes),
       archivedAt: archivedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(archivedAt),
@@ -2867,6 +2988,8 @@ class CountdownRow extends DataClass implements Insertable<CountdownRow> {
       repeatRule: serializer.fromJson<String>(json['repeatRule']),
       colorValue: serializer.fromJson<int>(json['colorValue']),
       note: serializer.fromJson<String?>(json['note']),
+      reminderDaysBefore: serializer.fromJson<int?>(json['reminderDaysBefore']),
+      reminderMinutes: serializer.fromJson<int?>(json['reminderMinutes']),
       archivedAt: serializer.fromJson<int?>(json['archivedAt']),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
@@ -2884,6 +3007,8 @@ class CountdownRow extends DataClass implements Insertable<CountdownRow> {
       'repeatRule': serializer.toJson<String>(repeatRule),
       'colorValue': serializer.toJson<int>(colorValue),
       'note': serializer.toJson<String?>(note),
+      'reminderDaysBefore': serializer.toJson<int?>(reminderDaysBefore),
+      'reminderMinutes': serializer.toJson<int?>(reminderMinutes),
       'archivedAt': serializer.toJson<int?>(archivedAt),
       'sortOrder': serializer.toJson<int>(sortOrder),
       'createdAt': serializer.toJson<int>(createdAt),
@@ -2899,6 +3024,8 @@ class CountdownRow extends DataClass implements Insertable<CountdownRow> {
     String? repeatRule,
     int? colorValue,
     Value<String?> note = const Value.absent(),
+    Value<int?> reminderDaysBefore = const Value.absent(),
+    Value<int?> reminderMinutes = const Value.absent(),
     Value<int?> archivedAt = const Value.absent(),
     int? sortOrder,
     int? createdAt,
@@ -2911,6 +3038,12 @@ class CountdownRow extends DataClass implements Insertable<CountdownRow> {
     repeatRule: repeatRule ?? this.repeatRule,
     colorValue: colorValue ?? this.colorValue,
     note: note.present ? note.value : this.note,
+    reminderDaysBefore: reminderDaysBefore.present
+        ? reminderDaysBefore.value
+        : this.reminderDaysBefore,
+    reminderMinutes: reminderMinutes.present
+        ? reminderMinutes.value
+        : this.reminderMinutes,
     archivedAt: archivedAt.present ? archivedAt.value : this.archivedAt,
     sortOrder: sortOrder ?? this.sortOrder,
     createdAt: createdAt ?? this.createdAt,
@@ -2929,6 +3062,12 @@ class CountdownRow extends DataClass implements Insertable<CountdownRow> {
           ? data.colorValue.value
           : this.colorValue,
       note: data.note.present ? data.note.value : this.note,
+      reminderDaysBefore: data.reminderDaysBefore.present
+          ? data.reminderDaysBefore.value
+          : this.reminderDaysBefore,
+      reminderMinutes: data.reminderMinutes.present
+          ? data.reminderMinutes.value
+          : this.reminderMinutes,
       archivedAt: data.archivedAt.present
           ? data.archivedAt.value
           : this.archivedAt,
@@ -2948,6 +3087,8 @@ class CountdownRow extends DataClass implements Insertable<CountdownRow> {
           ..write('repeatRule: $repeatRule, ')
           ..write('colorValue: $colorValue, ')
           ..write('note: $note, ')
+          ..write('reminderDaysBefore: $reminderDaysBefore, ')
+          ..write('reminderMinutes: $reminderMinutes, ')
           ..write('archivedAt: $archivedAt, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('createdAt: $createdAt, ')
@@ -2965,6 +3106,8 @@ class CountdownRow extends DataClass implements Insertable<CountdownRow> {
     repeatRule,
     colorValue,
     note,
+    reminderDaysBefore,
+    reminderMinutes,
     archivedAt,
     sortOrder,
     createdAt,
@@ -2981,6 +3124,8 @@ class CountdownRow extends DataClass implements Insertable<CountdownRow> {
           other.repeatRule == this.repeatRule &&
           other.colorValue == this.colorValue &&
           other.note == this.note &&
+          other.reminderDaysBefore == this.reminderDaysBefore &&
+          other.reminderMinutes == this.reminderMinutes &&
           other.archivedAt == this.archivedAt &&
           other.sortOrder == this.sortOrder &&
           other.createdAt == this.createdAt &&
@@ -2995,6 +3140,8 @@ class CountdownsCompanion extends UpdateCompanion<CountdownRow> {
   final Value<String> repeatRule;
   final Value<int> colorValue;
   final Value<String?> note;
+  final Value<int?> reminderDaysBefore;
+  final Value<int?> reminderMinutes;
   final Value<int?> archivedAt;
   final Value<int> sortOrder;
   final Value<int> createdAt;
@@ -3008,6 +3155,8 @@ class CountdownsCompanion extends UpdateCompanion<CountdownRow> {
     this.repeatRule = const Value.absent(),
     this.colorValue = const Value.absent(),
     this.note = const Value.absent(),
+    this.reminderDaysBefore = const Value.absent(),
+    this.reminderMinutes = const Value.absent(),
     this.archivedAt = const Value.absent(),
     this.sortOrder = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -3022,6 +3171,8 @@ class CountdownsCompanion extends UpdateCompanion<CountdownRow> {
     this.repeatRule = const Value.absent(),
     required int colorValue,
     this.note = const Value.absent(),
+    this.reminderDaysBefore = const Value.absent(),
+    this.reminderMinutes = const Value.absent(),
     this.archivedAt = const Value.absent(),
     required int sortOrder,
     required int createdAt,
@@ -3042,6 +3193,8 @@ class CountdownsCompanion extends UpdateCompanion<CountdownRow> {
     Expression<String>? repeatRule,
     Expression<int>? colorValue,
     Expression<String>? note,
+    Expression<int>? reminderDaysBefore,
+    Expression<int>? reminderMinutes,
     Expression<int>? archivedAt,
     Expression<int>? sortOrder,
     Expression<int>? createdAt,
@@ -3056,6 +3209,9 @@ class CountdownsCompanion extends UpdateCompanion<CountdownRow> {
       if (repeatRule != null) 'repeat_rule': repeatRule,
       if (colorValue != null) 'color_value': colorValue,
       if (note != null) 'note': note,
+      if (reminderDaysBefore != null)
+        'reminder_days_before': reminderDaysBefore,
+      if (reminderMinutes != null) 'reminder_minutes': reminderMinutes,
       if (archivedAt != null) 'archived_at': archivedAt,
       if (sortOrder != null) 'sort_order': sortOrder,
       if (createdAt != null) 'created_at': createdAt,
@@ -3072,6 +3228,8 @@ class CountdownsCompanion extends UpdateCompanion<CountdownRow> {
     Value<String>? repeatRule,
     Value<int>? colorValue,
     Value<String?>? note,
+    Value<int?>? reminderDaysBefore,
+    Value<int?>? reminderMinutes,
     Value<int?>? archivedAt,
     Value<int>? sortOrder,
     Value<int>? createdAt,
@@ -3086,6 +3244,8 @@ class CountdownsCompanion extends UpdateCompanion<CountdownRow> {
       repeatRule: repeatRule ?? this.repeatRule,
       colorValue: colorValue ?? this.colorValue,
       note: note ?? this.note,
+      reminderDaysBefore: reminderDaysBefore ?? this.reminderDaysBefore,
+      reminderMinutes: reminderMinutes ?? this.reminderMinutes,
       archivedAt: archivedAt ?? this.archivedAt,
       sortOrder: sortOrder ?? this.sortOrder,
       createdAt: createdAt ?? this.createdAt,
@@ -3118,6 +3278,12 @@ class CountdownsCompanion extends UpdateCompanion<CountdownRow> {
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
+    if (reminderDaysBefore.present) {
+      map['reminder_days_before'] = Variable<int>(reminderDaysBefore.value);
+    }
+    if (reminderMinutes.present) {
+      map['reminder_minutes'] = Variable<int>(reminderMinutes.value);
+    }
     if (archivedAt.present) {
       map['archived_at'] = Variable<int>(archivedAt.value);
     }
@@ -3146,6 +3312,8 @@ class CountdownsCompanion extends UpdateCompanion<CountdownRow> {
           ..write('repeatRule: $repeatRule, ')
           ..write('colorValue: $colorValue, ')
           ..write('note: $note, ')
+          ..write('reminderDaysBefore: $reminderDaysBefore, ')
+          ..write('reminderMinutes: $reminderMinutes, ')
           ..write('archivedAt: $archivedAt, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('createdAt: $createdAt, ')
@@ -5342,6 +5510,7 @@ typedef $$TodosTableCreateCompanionBuilder = TodosCompanion Function({
   Value<String?> note,
   required String dueDate,
   Value<int?> dueMinutes,
+  Value<int?> reminderMinutes,
   Value<int> priority,
   Value<int?> completedAt,
   required int sortOrder,
@@ -5355,6 +5524,7 @@ typedef $$TodosTableUpdateCompanionBuilder = TodosCompanion Function({
   Value<String?> note,
   Value<String> dueDate,
   Value<int?> dueMinutes,
+  Value<int?> reminderMinutes,
   Value<int> priority,
   Value<int?> completedAt,
   Value<int> sortOrder,
@@ -5393,6 +5563,11 @@ class $$TodosTableFilterComposer extends Composer<_$AppDatabase, $TodosTable> {
 
   ColumnFilters<int> get dueMinutes => $composableBuilder(
     column: $table.dueMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get reminderMinutes => $composableBuilder(
+    column: $table.reminderMinutes,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5456,6 +5631,11 @@ class $$TodosTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get reminderMinutes => $composableBuilder(
+    column: $table.reminderMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get priority => $composableBuilder(
     column: $table.priority,
     builder: (column) => ColumnOrderings(column),
@@ -5505,6 +5685,11 @@ class $$TodosTableAnnotationComposer
 
   GeneratedColumn<int> get dueMinutes => $composableBuilder(
     column: $table.dueMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get reminderMinutes => $composableBuilder(
+    column: $table.reminderMinutes,
     builder: (column) => column,
   );
 
@@ -5559,6 +5744,7 @@ class $$TodosTableTableManager
                 Value<String?> note = const Value.absent(),
                 Value<String> dueDate = const Value.absent(),
                 Value<int?> dueMinutes = const Value.absent(),
+                Value<int?> reminderMinutes = const Value.absent(),
                 Value<int> priority = const Value.absent(),
                 Value<int?> completedAt = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
@@ -5571,6 +5757,7 @@ class $$TodosTableTableManager
                 note: note,
                 dueDate: dueDate,
                 dueMinutes: dueMinutes,
+                reminderMinutes: reminderMinutes,
                 priority: priority,
                 completedAt: completedAt,
                 sortOrder: sortOrder,
@@ -5585,6 +5772,7 @@ class $$TodosTableTableManager
                 Value<String?> note = const Value.absent(),
                 required String dueDate,
                 Value<int?> dueMinutes = const Value.absent(),
+                Value<int?> reminderMinutes = const Value.absent(),
                 Value<int> priority = const Value.absent(),
                 Value<int?> completedAt = const Value.absent(),
                 required int sortOrder,
@@ -5597,6 +5785,7 @@ class $$TodosTableTableManager
                 note: note,
                 dueDate: dueDate,
                 dueMinutes: dueMinutes,
+                reminderMinutes: reminderMinutes,
                 priority: priority,
                 completedAt: completedAt,
                 sortOrder: sortOrder,
@@ -5643,6 +5832,8 @@ typedef $$CountdownsTableCreateCompanionBuilder = CountdownsCompanion Function({
   Value<String> repeatRule,
   required int colorValue,
   Value<String?> note,
+  Value<int?> reminderDaysBefore,
+  Value<int?> reminderMinutes,
   Value<int?> archivedAt,
   required int sortOrder,
   required int createdAt,
@@ -5657,6 +5848,8 @@ typedef $$CountdownsTableUpdateCompanionBuilder = CountdownsCompanion Function({
   Value<String> repeatRule,
   Value<int> colorValue,
   Value<String?> note,
+  Value<int?> reminderDaysBefore,
+  Value<int?> reminderMinutes,
   Value<int?> archivedAt,
   Value<int> sortOrder,
   Value<int> createdAt,
@@ -5705,6 +5898,16 @@ class $$CountdownsTableFilterComposer
 
   ColumnFilters<String> get note => $composableBuilder(
     column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get reminderDaysBefore => $composableBuilder(
+    column: $table.reminderDaysBefore,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get reminderMinutes => $composableBuilder(
+    column: $table.reminderMinutes,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5773,6 +5976,16 @@ class $$CountdownsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get reminderDaysBefore => $composableBuilder(
+    column: $table.reminderDaysBefore,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get reminderMinutes => $composableBuilder(
+    column: $table.reminderMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get archivedAt => $composableBuilder(
     column: $table.archivedAt,
     builder: (column) => ColumnOrderings(column),
@@ -5828,6 +6041,16 @@ class $$CountdownsTableAnnotationComposer
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
 
+  GeneratedColumn<int> get reminderDaysBefore => $composableBuilder(
+    column: $table.reminderDaysBefore,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get reminderMinutes => $composableBuilder(
+    column: $table.reminderMinutes,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<int> get archivedAt => $composableBuilder(
     column: $table.archivedAt,
     builder: (column) => column,
@@ -5881,6 +6104,8 @@ class $$CountdownsTableTableManager
                 Value<String> repeatRule = const Value.absent(),
                 Value<int> colorValue = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<int?> reminderDaysBefore = const Value.absent(),
+                Value<int?> reminderMinutes = const Value.absent(),
                 Value<int?> archivedAt = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
@@ -5894,6 +6119,8 @@ class $$CountdownsTableTableManager
                 repeatRule: repeatRule,
                 colorValue: colorValue,
                 note: note,
+                reminderDaysBefore: reminderDaysBefore,
+                reminderMinutes: reminderMinutes,
                 archivedAt: archivedAt,
                 sortOrder: sortOrder,
                 createdAt: createdAt,
@@ -5909,6 +6136,8 @@ class $$CountdownsTableTableManager
                 Value<String> repeatRule = const Value.absent(),
                 required int colorValue,
                 Value<String?> note = const Value.absent(),
+                Value<int?> reminderDaysBefore = const Value.absent(),
+                Value<int?> reminderMinutes = const Value.absent(),
                 Value<int?> archivedAt = const Value.absent(),
                 required int sortOrder,
                 required int createdAt,
@@ -5922,6 +6151,8 @@ class $$CountdownsTableTableManager
                 repeatRule: repeatRule,
                 colorValue: colorValue,
                 note: note,
+                reminderDaysBefore: reminderDaysBefore,
+                reminderMinutes: reminderMinutes,
                 archivedAt: archivedAt,
                 sortOrder: sortOrder,
                 createdAt: createdAt,

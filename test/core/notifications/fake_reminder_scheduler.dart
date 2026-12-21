@@ -8,6 +8,7 @@ class ScheduledCall {
     required this.when,
     required this.payload,
     required this.checkInActionLabel,
+    this.showCheckInAction = true,
   });
 
   final int id;
@@ -16,6 +17,7 @@ class ScheduledCall {
   final DateTime when;
   final String payload;
   final String checkInActionLabel;
+  final bool showCheckInAction;
 }
 
 /// In-memory [ReminderScheduler] recording every call.
@@ -62,6 +64,7 @@ class FakeReminderScheduler implements ReminderScheduler {
     required DateTime when,
     required String payload,
     required String checkInActionLabel,
+    bool showCheckInAction = true,
   }) async {
     scheduled.removeWhere((call) => call.id == id);
     scheduled.add(
@@ -72,6 +75,7 @@ class FakeReminderScheduler implements ReminderScheduler {
         when: when,
         payload: payload,
         checkInActionLabel: checkInActionLabel,
+        showCheckInAction: showCheckInAction,
       ),
     );
   }

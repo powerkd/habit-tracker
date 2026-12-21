@@ -43,9 +43,20 @@ DateTime? nextReminderOccurrence(
 /// folded into a positive 31-bit integer (the range both Android and
 /// iOS notification ids accept). Stable across launches so refreshes
 /// replace rather than duplicate pending notifications.
-int reminderNotificationId(String habitId) {
+int reminderNotificationId(String habitId) => notificationIdFor(habitId);
+
+/// Namespaced notification id for todos (`todo:<id>`), so todo,
+/// countdown, and habit ids can never collide.
+int todoReminderNotificationId(String todoId) =>
+    notificationIdFor('todo:$todoId');
+
+/// Namespaced notification id for countdowns.
+int countdownReminderNotificationId(String countdownId) =>
+    notificationIdFor('countdown:$countdownId');
+
+int notificationIdFor(String key) {
   var hash = 0x811c9dc5;
-  for (final unit in habitId.codeUnits) {
+  for (final unit in key.codeUnits) {
     hash ^= unit;
     hash = (hash * 0x01000193) & 0xFFFFFFFF;
   }

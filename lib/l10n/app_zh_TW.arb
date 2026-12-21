@@ -279,6 +279,51 @@
   "countdownArchive": "封存",
   "countdownUnarchive": "取消封存",
   "countdownDeleteConfirmTitle": "刪除這個倒數日？",
+  "planningReminderChannelName": "待辦與倒數日提醒",
+  "todoReminderBody": "待辦提醒",
+  "todoReminderExplanation": "{time} 提醒你；還沒完成的話，明天同一時間再提醒。",
+  "@todoReminderExplanation": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderAt": "{time} 提醒",
+  "@reminderAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "countdownReminderAdvanceLabel": "提醒時機",
+  "countdownReminderSameDay": "當天",
+  "countdownReminderDaysBefore": "提前 {days} 天",
+  "@countdownReminderDaysBefore": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "countdownReminderExplanation": "在選定的日子 {time} 提醒你。",
+  "@countdownReminderExplanation": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "countdownReminderBodyToday": "就是今天。",
+  "countdownReminderBodyDays": "還有 {days} 天。",
+  "@countdownReminderBodyDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "shortcutNewTodo": "新增待辦（專注頁）",
   "shortcutStartFocus": "前往專注頁",
   "trayFocusRemaining": "專注中：剩 {time}",
@@ -406,7 +451,7 @@
   "exportDailyNotesMarkdown": "每日一痕（Markdown）",
   "exportFooter": "CSV 與 Markdown 是給閱讀與分析用的，無法匯入還原；還原請保留上方的 JSON 備份。",
   "exportDataFailedMessage": "匯出檔案無法建立或分享。",
-  "backupFooterV3": "匯出會把習慣、打卡、專注紀錄、待辦、倒數日、每日一痕與設定存成 JSON 檔（格式 v3）。匯入會整包取代目前資料；v1、v2 備份仍可匯入。",
+  "backupFooterV4": "匯出會把習慣、打卡、專注紀錄、待辦、倒數日、每日一痕與設定存成 JSON 檔（格式 v4）。匯入會整包取代目前資料；v1–v3 備份仍可匯入。",
   "hotkeyLabel": "全域快速記錄快捷鍵",
   "hotkeyFooter": "在任何程式按下快捷鍵，開啟快速記錄（待辦、每日一痕、打卡、專注）。",
   "hotkeyRecord": "錄製快捷鍵",

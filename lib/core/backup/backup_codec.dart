@@ -66,12 +66,12 @@ class BackupData {
   final Map<String, String> settings;
 }
 
-/// JSON backup format, version 3 (v1/v2 backups still import;
-/// their missing newer arrays read as empty):
+/// JSON backup format, version 4 (v1–v3 backups still import;
+/// their missing newer arrays/fields read as empty/off):
 ///
 /// ```json
 /// {
-///   "version": 3,
+///   "version": 4,
 ///   "exportedAt": "2026-12-14T01:00:00.000Z",
 ///   "habits": [{ "id": "...", "name": "...", "note": null,
 ///     "colorValue": 0, "targetCount": 1, "scheduleMask": 127,
@@ -86,7 +86,7 @@ class BackupData {
 /// Restore replaces all existing data; there is no merge. The version
 /// field exists from the first release so future formats can migrate.
 abstract final class BackupCodec {
-  static const int currentVersion = 3;
+  static const int currentVersion = 4;
   static const int minSupportedVersion = 1;
 
   static String encode(BackupData data) {
@@ -142,6 +142,7 @@ abstract final class BackupCodec {
             'note': todo.note,
             'dueDate': todo.dueDate.toString(),
             'dueMinutes': todo.dueMinutes,
+            'reminderMinutes': todo.reminderMinutes,
             'priority': todo.priority.name,
             'completedAt': todo.completedAt?.toUtc().toIso8601String(),
             'sortOrder': todo.sortOrder,
@@ -159,6 +160,8 @@ abstract final class BackupCodec {
             'repeat': countdown.repeat.name,
             'colorValue': countdown.colorValue,
             'note': countdown.note,
+            'reminderDaysBefore': countdown.reminderDaysBefore,
+            'reminderMinutes': countdown.reminderMinutes,
             'archivedAt': countdown.archivedAt?.toUtc().toIso8601String(),
             'sortOrder': countdown.sortOrder,
             'createdAt': countdown.createdAt.toUtc().toIso8601String(),

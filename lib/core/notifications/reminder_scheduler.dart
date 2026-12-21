@@ -50,6 +50,8 @@ abstract interface class ReminderScheduler {
   /// Schedules (or replaces) the notification with [id] for local time
   /// [when]. Timing may drift slightly on Android, where inexact
   /// scheduling is used to avoid exact-alarm permission requirements.
+  /// [showCheckInAction] adds the habit check-in button; todo and
+  /// countdown reminders pass false (tap just opens the app).
   Future<void> schedule({
     required int id,
     required String title,
@@ -58,6 +60,7 @@ abstract interface class ReminderScheduler {
     required DateTime when,
     required String payload,
     required String checkInActionLabel,
+    bool showCheckInAction = true,
   });
 
   /// Cancels the pending notification with [id], if any.

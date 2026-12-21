@@ -3,6 +3,7 @@ import 'package:habit_tracker/core/database/database_provider.dart';
 import 'package:habit_tracker/features/countdowns/data/drift_countdown_repository.dart';
 import 'package:habit_tracker/features/countdowns/domain/countdown.dart';
 import 'package:habit_tracker/features/habits/application/habit_providers.dart';
+import 'package:habit_tracker/features/habits/application/reminder_coordinator.dart';
 
 final countdownRepositoryProvider = Provider<DriftCountdownRepository>((ref) {
   return DriftCountdownRepository(ref.watch(appDatabaseProvider));
@@ -24,9 +25,10 @@ final upcomingCountdownsProvider = Provider<AsyncValue<List<Countdown>>>((ref) {
 });
 
 class CountdownActions {
-  CountdownActions(this._repository);
+  CountdownActions(this._repository, [this._reminders]);
 
   final DriftCountdownRepository _repository;
+  final ReminderCoordinator? _reminders;
 
   Future<Countdown> create({
     required String title,
@@ -35,29 +37,46 @@ class CountdownActions {
     CountdownRepeat repeat = CountdownRepeat.none,
     required int colorValue,
     String? note,
-  }) => _repository.createCountdown(
-    title: title,
-    targetAt: targetAt,
-    allDay: allDay,
-    repeat: repeat,
-    colorValue: colorValue,
-    note: note,
-  );
+    int? reminderDaysBefore,
+    int? reminderMinutes,
+  }) async {
+    final countdown = await _repository.createCountdown(
+      title: title,
+      targetAt: targetAt,
+      allDay: allDay,
+      repeat: repeat,
+      colorValue: colorValue,
+      note: note,
+      reminderDaysBefore: reminderDaysBefore,
+      reminderMinutes: reminderMinutes,
+    );
+    await _reminders?.refreshCountdown(countdown.id);
+    return countdown;
+  }
 
-  Future<void> update(Countdown countdown) =>
-      _repository.updateCountdown(countdown);
+  Future<void> update(Countdown countdown) async {
+    await _repository.updateCountdown(countdown);
+    await _reminders?.refreshCountdown(countdown.id);
+  }
 
-  Future<void> setArchived(Countdown countdown, bool archived) =>
-      _repository.updateCountdown(
-        archived
-            ? countdown.copyWith(archivedAt: DateTime.now().toUtc())
-            : countdown.copyWith(clearArchivedAt: true),
-      );
+  Future<void> setArchived(Countdown countdown, bool archived) async {
+    await _repository.updateCountdown(
+      archived
+          ? countdown.copyWith(archivedAt: DateTime.now().toUtc())
+          : countdown.copyWith(clearArchivedAt: true),
+    );
+    await _reminders?.refreshCountdown(countdown.id);
+  }
 
-  Future<void> delete(String countdownId) =>
-      _repository.deleteCountdown(countdownId);
+  Future<void> delete(String countdownId) async {
+    await _repository.deleteCountdown(countdownId);
+    await _reminders?.cancelCountdown(countdownId);
+  }
 }
 
 final countdownActionsProvider = Provider<CountdownActions>((ref) {
-  return CountdownActions(ref.watch(countdownRepositoryProvider));
+  return CountdownActions(
+    ref.watch(countdownRepositoryProvider),
+    ref.watch(reminderCoordinatorProvider),
+  );
 });

@@ -187,6 +187,7 @@ class LocalNotificationsReminderScheduler implements ReminderScheduler {
     required DateTime when,
     required String payload,
     required String checkInActionLabel,
+    bool showCheckInAction = true,
   }) async {
     await initialize();
     if (!_initialized) return;
@@ -196,7 +197,16 @@ class LocalNotificationsReminderScheduler implements ReminderScheduler {
       if (delay.isNegative) return;
       _windowsTimers[id] = Timer(delay, () {
         _windowsTimers.remove(id);
-        unawaited(_showWindows(id, title, body, payload, checkInActionLabel));
+        unawaited(
+          _showWindows(
+            id,
+            title,
+            body,
+            payload,
+            checkInActionLabel,
+            showCheckInAction,
+          ),
+        );
       });
       return;
     }
@@ -212,24 +222,30 @@ class LocalNotificationsReminderScheduler implements ReminderScheduler {
             channelName,
             importance: Importance.high,
             priority: Priority.high,
-            actions: [
-              AndroidNotificationAction(
-                checkInNotificationActionId,
-                checkInActionLabel,
-                showsUserInterface: true,
-              ),
-            ],
+            actions: showCheckInAction
+                ? [
+                    AndroidNotificationAction(
+                      checkInNotificationActionId,
+                      checkInActionLabel,
+                      showsUserInterface: true,
+                    ),
+                  ]
+                : null,
           ),
-          iOS: const DarwinNotificationDetails(
-            categoryIdentifier: reminderNotificationCategoryId,
+          iOS: DarwinNotificationDetails(
+            categoryIdentifier: showCheckInAction
+                ? reminderNotificationCategoryId
+                : null,
           ),
           windows: WindowsNotificationDetails(
-            actions: [
-              WindowsAction(
-                content: checkInActionLabel,
-                arguments: '$checkInNotificationActionId:$payload',
-              ),
-            ],
+            actions: showCheckInAction
+                ? [
+                    WindowsAction(
+                      content: checkInActionLabel,
+                      arguments: '$checkInNotificationActionId:$payload',
+                    ),
+                  ]
+                : const [],
           ),
         ),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
@@ -312,6 +328,7 @@ class LocalNotificationsReminderScheduler implements ReminderScheduler {
     String body,
     String payload,
     String checkInActionLabel,
+    bool showCheckInAction,
   ) async {
     try {
       await _plugin.show(
@@ -320,12 +337,14 @@ class LocalNotificationsReminderScheduler implements ReminderScheduler {
         body: body,
         notificationDetails: NotificationDetails(
           windows: WindowsNotificationDetails(
-            actions: [
-              WindowsAction(
-                content: checkInActionLabel,
-                arguments: '$checkInNotificationActionId:$payload',
-              ),
-            ],
+            actions: showCheckInAction
+                ? [
+                    WindowsAction(
+                      content: checkInActionLabel,
+                      arguments: '$checkInNotificationActionId:$payload',
+                    ),
+                  ]
+                : const [],
           ),
         ),
         payload: payload,

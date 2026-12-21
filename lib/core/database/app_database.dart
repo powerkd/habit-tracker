@@ -15,7 +15,9 @@ part 'app_database.g.dart';
 /// - v1: habits, check-ins, settings (Daymark 1.0).
 /// - v2: + focus_sessions, todos, countdowns (Daymark 1.1).
 /// - v3: + daily_notes, weekly_reflections (Daymark 1.2).
-///   Purely additive — existing rows are never touched.
+/// - v4: + nullable reminder columns on todos/countdowns
+///   (Daymark 2.3). Purely additive — existing rows are never
+///   touched and read back with reminders off.
 @DriftDatabase(
   tables: [
     Habits,
@@ -33,7 +35,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'habit_tracker'));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -52,6 +54,14 @@ class AppDatabase extends _$AppDatabase {
         // settings keep every row exactly as they were.
         await migrator.createTable(dailyNotes);
         await migrator.createTable(weeklyReflections);
+      }
+      if (from == 2 || from == 3) {
+        // v3 -> v4: nullable reminder columns only. (From v1 the
+        // todos/countdowns tables were just created above with
+        // the current definition, columns included.)
+        await migrator.addColumn(todos, todos.reminderMinutes);
+        await migrator.addColumn(countdowns, countdowns.reminderDaysBefore);
+        await migrator.addColumn(countdowns, countdowns.reminderMinutes);
       }
     },
     beforeOpen: (details) async {

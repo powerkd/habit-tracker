@@ -46,6 +46,7 @@ void main() {
     id: 'todo-1',
     title: 'Buy milk',
     dueDate: LocalDate(2026, 12, 15),
+    reminderMinutes: 9 * 60,
     priority: TodoPriority.high,
     sortOrder: 0,
     createdAt: DateTime.utc(2026, 12, 14, 8),
@@ -57,6 +58,8 @@ void main() {
     targetAt: DateTime.utc(2027, 3, 6),
     repeat: CountdownRepeat.yearly,
     colorValue: 0xFF007AFF,
+    reminderDaysBefore: 3,
+    reminderMinutes: 17 * 60,
     sortOrder: 0,
     createdAt: DateTime.utc(2026, 12, 14, 8),
     updatedAt: DateTime.utc(2026, 12, 14, 8),
@@ -91,7 +94,7 @@ void main() {
     final encoded = BackupCodec.encode(data);
     final decoded = BackupCodec.decode(encoded);
 
-    expect(jsonDecode(encoded)['version'], 3);
+    expect(jsonDecode(encoded)['version'], 4);
     expect(decoded.exportedAt, data.exportedAt);
     expect(decoded.habits, [habit]);
     expect(decoded.checkIns, [checkIn]);
@@ -105,7 +108,7 @@ void main() {
 
   test('rejects unsupported version', () {
     final map = jsonDecode(BackupCodec.encode(data)) as Map<String, Object?>;
-    map['version'] = 4;
+    map['version'] = 5;
     expect(
       () => BackupCodec.decode(jsonEncode(map)),
       throwsA(isA<BackupFormatException>()),
@@ -138,6 +141,41 @@ void main() {
     expect(decoded.focusSessions, [focusSession]);
     expect(decoded.dailyNotes, isEmpty);
     expect(decoded.weeklyReflections, isEmpty);
+  });
+
+  test('imports a v3 backup with reminders off', () {
+    final map = jsonDecode(BackupCodec.encode(data)) as Map<String, Object?>;
+    map['version'] = 3;
+    for (final entry in map['todos']! as List<Object?>) {
+      (entry! as Map<String, Object?>).remove('reminderMinutes');
+    }
+    for (final entry in map['countdowns']! as List<Object?>) {
+      (entry! as Map<String, Object?>)
+        ..remove('reminderDaysBefore')
+        ..remove('reminderMinutes');
+    }
+    final decoded = BackupCodec.decode(jsonEncode(map));
+    expect(decoded.todos.single.reminderMinutes, isNull);
+    expect(decoded.countdowns.single.reminderDaysBefore, isNull);
+    expect(decoded.countdowns.single.reminderMinutes, isNull);
+  });
+
+  test('rejects invalid reminder fields', () {
+    for (final mutate in [
+      (Map<String, Object?> m) =>
+          ((m['todos']! as List).single as Map)['reminderMinutes'] = 1440,
+      (Map<String, Object?> m) =>
+          ((m['countdowns']! as List).single as Map)['reminderDaysBefore'] = 2,
+      (Map<String, Object?> m) =>
+          ((m['countdowns']! as List).single as Map)['reminderMinutes'] = '9',
+    ]) {
+      final map = jsonDecode(BackupCodec.encode(data)) as Map<String, Object?>;
+      mutate(map);
+      expect(
+        () => BackupCodec.decode(jsonEncode(map)),
+        throwsA(isA<BackupFormatException>()),
+      );
+    }
   });
 
   test('rejects duplicate daily notes and invalid mood/energy', () {

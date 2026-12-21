@@ -10,6 +10,7 @@ class Todos extends Table {
   /// Local date string, `YYYY-MM-DD`.
   TextColumn get dueDate => text()();
   IntColumn get dueMinutes => integer().nullable()();
+  IntColumn get reminderMinutes => integer().nullable()();
 
   /// TodoPriority index.
   IntColumn get priority => integer().withDefault(const Constant(1))();

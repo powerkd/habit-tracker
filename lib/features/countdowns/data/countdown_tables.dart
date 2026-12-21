@@ -14,6 +14,8 @@ class Countdowns extends Table {
   TextColumn get repeatRule => text().withDefault(const Constant('none'))();
   IntColumn get colorValue => integer()();
   TextColumn get note => text().nullable()();
+  IntColumn get reminderDaysBefore => integer().nullable()();
+  IntColumn get reminderMinutes => integer().nullable()();
   IntColumn get archivedAt => integer().nullable()();
   IntColumn get sortOrder => integer()();
   IntColumn get createdAt => integer()();

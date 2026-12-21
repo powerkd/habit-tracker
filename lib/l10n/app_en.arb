@@ -322,6 +322,51 @@
   "countdownArchive": "Archive",
   "countdownUnarchive": "Unarchive",
   "countdownDeleteConfirmTitle": "Delete this countdown?",
+  "planningReminderChannelName": "Task & countdown reminders",
+  "todoReminderBody": "Task reminder",
+  "todoReminderExplanation": "Reminds at {time}; if still open, again tomorrow at the same time.",
+  "@todoReminderExplanation": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderAt": "Reminder {time}",
+  "@reminderAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "countdownReminderAdvanceLabel": "Remind",
+  "countdownReminderSameDay": "On the day",
+  "countdownReminderDaysBefore": "{days} days before",
+  "@countdownReminderDaysBefore": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "countdownReminderExplanation": "Reminds at {time} on the chosen day.",
+  "@countdownReminderExplanation": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "countdownReminderBodyToday": "Today is the day.",
+  "countdownReminderBodyDays": "{days} days left.",
+  "@countdownReminderBodyDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "shortcutNewTodo": "New task (Focus tab)",
   "shortcutStartFocus": "Go to Focus / start timer",
   "trayFocusRemaining": "Focus: {time} left",
@@ -427,7 +472,7 @@
   "exportDailyNotesMarkdown": "Daily marks (Markdown)",
   "exportFooter": "CSV and Markdown are for reading and analysis; they cannot be imported back. Keep the JSON backup above for restore.",
   "exportDataFailedMessage": "The export file could not be created or shared.",
-  "backupFooterV3": "Export saves habits, check-ins, focus sessions, tasks, countdowns, daily marks, and settings as a JSON file (format v3). Importing replaces all current data; v1 and v2 backups still import.",
+  "backupFooterV4": "Export saves habits, check-ins, focus sessions, tasks, countdowns, daily marks, and settings as a JSON file (format v4). Importing replaces all current data; v1–v3 backups still import.",
   "hotkeyLabel": "Global quick-capture hotkey",
   "hotkeyFooter": "Press the hotkey in any app to open quick capture (todo, daily mark, check-in, focus).",
   "hotkeyRecord": "Record hotkey",

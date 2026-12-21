@@ -70,6 +70,11 @@ Todo _decodeTodo(Map<String, Object?> map) {
         map['dueMinutes'],
         'todo.dueMinutes',
       ),
+      // Absent in v1–v3 backups: reminder off.
+      reminderMinutes: BackupCodec._asNullableInt(
+        map['reminderMinutes'],
+        'todo.reminderMinutes',
+      ),
       priority: TodoPriority.values.byName(
         BackupCodec._asString(map['priority'], 'todo.priority'),
       ),
@@ -98,6 +103,16 @@ Countdown _decodeCountdown(Map<String, Object?> map) {
       ),
       colorValue: BackupCodec._asInt(map['colorValue'], 'countdown.colorValue'),
       note: BackupCodec._asNullableString(map['note'], 'countdown.note'),
+      // Absent in v1–v3 backups: reminder off. Domain validation
+      // rejects offsets other than 0/1/3/7 and bad times.
+      reminderDaysBefore: BackupCodec._asNullableInt(
+        map['reminderDaysBefore'],
+        'countdown.reminderDaysBefore',
+      ),
+      reminderMinutes: BackupCodec._asNullableInt(
+        map['reminderMinutes'],
+        'countdown.reminderMinutes',
+      ),
       archivedAt: BackupCodec._asNullableDateTime(
         map['archivedAt'],
         'countdown.archivedAt',
